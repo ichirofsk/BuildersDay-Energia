@@ -78,6 +78,7 @@ Se alguém travar mais de 20 minutos, avisa o Ichiro, que decide entre ajudar, s
 | 0 | `00-escopo-completo.md` | Mapa do produto completo: cada funcionalidade, se está Construída, Mostrada ou Documentada, e onde a banca vê | Todos | Antes de escrever README, slide ou fala; garante que o produto aparece inteiro |
 | 0 | `13-pivo-prova-e-acao-conjunta.md` | **O pivô:** cliente condomínio, dossiê, casos semelhantes, ação conjunta, escada de reclamação, o que saiu do build | Todos | Logo depois deste arquivo; prevalece sobre os outros |
 | 0 | `passo-a-passo.md` | O que cada pessoa faz a partir das 11h30, com os arquivos para o seu Claude e os checkpoints | Todos | Antes de começar o build |
+| 0 | `deploynoar.md` | Deploy no Render agora (12h35): passo a passo para o Claude que implementa e quem faz o quê até as 14h | Todos; o Claude do deploy executa a seção 2 | Antes de qualquer outra coisa, até o link estar no ar |
 | 0 | `boaspraticas.md` | Versionamento, integração, checklists | Todos | Antes do primeiro commit e antes de cada merge |
 | 1 | `01-problema.md` | Dor, números com fonte, o que não dizer | Ichiro, Plácido | README, textos e pitch |
 | 2 | `02-solucao.md` | Produto, fontes, frentes, regra de árvores | Todos | Entender o porquê de cada peça |
