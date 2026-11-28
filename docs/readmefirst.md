@@ -21,7 +21,7 @@ Esta pasta é copiada para `docs/` no repositório para que o Claude Code de cad
 ## 1. O projeto em 30 segundos
 
 - **Problema:** a falta de luz é crônica na Zona Sul do Rio. O prejuízo (bomba, elevador, portão, eletrodoméstico queimado, comida perdida, gerador alugado) cai no condomínio e no morador, e quase nunca é ressarcido, porque falta prova e falta fôlego para reclamar sozinho.
-- **Produto:** [Nome] (o nome é decidido pelo time no evento): **a prova da falta de luz, para o condomínio**. Um registro independente, medido por sensores do bairro, que vira dossiê do prejuízo e ação conjunta entre os prédios atingidos.
+- **Produto:** BREU (nome decidido pelo time em 28/11): **a prova da falta de luz, para o condomínio**. Um registro independente, medido por sensores do bairro, que vira dossiê do prejuízo e ação conjunta entre os prédios atingidos.
 - **Como:** um **sensor âncora por trecho de rede**, a confirmação do síndico e o botão **"Estou sem luz"** alimentam um **agente de IA** que detecta a queda, estima a causa com o motor estatístico, avisa a concessionária (o protocolo vira prova), monta o **dossiê do prejuízo** de cada prédio, aponta **casos semelhantes** reais, propõe a **ação conjunta** aos prédios do mesmo trecho e prepara cada degrau da **escada de reclamação**. Quem decide agir é o síndico.
 - **Recorte:** Laranjeiras, rede aérea. Usuário real: o tio do Ichiro, síndico de um prédio lá.
 - **Quem paga:** o condomínio, via administradora (assinatura proporcional ao R$/m² do bairro). A concessionária não é cliente.
@@ -141,7 +141,7 @@ O sensor do modelo de negócio (ESP32 com ZMPT101B ou PZEM-004T, R$100 a R$150 p
 
 | # | Ponto | Padrão em vigor | Status |
 |---|---|---|---|
-| 1 | Nome do produto | `[Nome]` numa constante única até o time decidir | **Pendente: o time decide no evento** |
+| 1 | Nome do produto | BREU | **Decidido pelo time em 28/11** |
 | 2 | Ticket | Proporcional ao R$/m² do bairro: R$100/mês em Laranjeiras (~R$13 mil/m²), piso R$60, teto R$180, todos ajustáveis | **Fechado (Ichiro, 28/11)** |
 | 3 | Sensor: venda ou comodato | Comodato incluído na assinatura | **Fechado (Ichiro, 28/11)** |
 | 4 | Relatos que contam como incidente | 3 em até 500 m e 10 min, ou 1 que bata com sensor ou clima | **Fechado (Ichiro, 28/11)** |

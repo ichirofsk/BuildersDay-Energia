@@ -1,4 +1,4 @@
-# [Nome]: a prova da falta de luz, para o condomínio
+# BREU: a prova da falta de luz, para o condomínio
 
 Um sensor por trecho mede a queda; um agente transforma isso em dossiê do prejuízo e junta os prédios atingidos para agir em conjunto. Começamos por Laranjeiras. Builders Day Rio, 28/11/2026, Trilha 2 (Aberta).
 

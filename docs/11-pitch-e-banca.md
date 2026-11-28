@@ -18,7 +18,7 @@ Deck: o deck do time (link privado, fora do repositório; 11 slides, visual escu
 
 | Slide | O que está | Corrigir para |
 |---|---|---|
-| Todos | `[NOME]` | O nome que o time decidir no evento |
+| Todos | BREU | Nome decidido pelo time em 28/11 |
 | solucao | "ANEEL, 1746, Alerta Rio e INMET" | "ANEEL, 1746 e Alerta Rio" |
 | backtest | Rodapé "Dados: Alerta Rio, INMET, 1746" | "Dados: Alerta Rio, 1746, ANEEL" |
 | backtest | "Agente apontou [__] · [__]%" | Resultado real, ou "rodando no evento" |
@@ -43,7 +43,7 @@ A demo roda **no deploy público**, ao vivo. Frase-tese: **"Um prédio sozinho n
 | Tempo | Quem | Tela | Fala |
 |---|---|---|---|
 | 0:00–0:40 | Ichiro | Problema + usuário | "Em julho, um vendaval deixou 1,1 milhão de clientes da Light sem luz. [Nome do síndico, com autorização] é síndico em Laranjeiras: [como resolve hoje] e [quanto custa]. Bomba, elevador e portão queimados quase nunca são ressarcidos, porque falta prova e falta fôlego." (preencher após a entrevista; nunca estimar) |
-| 0:40–1:00 | Ichiro | Solução | "O [Nome] é um registro independente da energia para o condomínio. Um sensor por trecho mede a queda; um agente transforma isso em prova e junta os prédios atingidos." |
+| 0:40–1:00 | Ichiro | Solução | "O BREU é um registro independente da energia para o condomínio. Um sensor por trecho mede a queda; um agente transforma isso em prova e junta os prédios atingidos." |
 | 1:00–2:15 | Luiz na tela, Ichiro narra | Mapa no deploy; tirar o carregador; "Estou sem luz" no celular; mensagem simulada ao síndico | "O sensor mede na hora. O síndico confirma com um toque e repassa o link. Agora o agente trabalha, ao vivo." |
 | 2:15–2:50 | Samuel | Raciocínio do agente e "Por que isso fortalece seu caso" | "Agenda, trechos juntos, vento de 60,4 km/h no Vidigal, chamado de árvore: árvore na rede, força da prova forte, com as fontes. E isso importa para o caso: o tribunal do Rio já tratou vegetação na rede como risco da própria distribuidora, não como força maior. Se fosse só este prédio, o agente diria: é interno, chame o eletricista. O protocolo vai para a concessionária e entra na prova." |
 | 2:50–3:50 | Luiz e Ichiro | **Dossiê** e **Ação conjunta** | "Para cada prédio, o dossiê do prejuízo: hora, duração, causa, protocolo, e o síndico lista os danos. O agente acha casos parecidos e vê que 9 prédios caíram na mesma queda: agir juntos? Um toque e o dossiê vira conjunto." |

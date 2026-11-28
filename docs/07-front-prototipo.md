@@ -9,7 +9,7 @@
 > 4. **Tiles (regra oficial):** os tiles recoloridos e a receita de recolorir foram feitos antes do evento e **não entram no repositório**. O mapa usa os tiles do OpenStreetMap direto (`tile.openstreetmap.org`), com a atribuição "© OpenStreetMap" visível; um filtro CSS escrito no dia pode escurecer a camada. Onde este arquivo fala em tiles locais ou em "offline", leia "tiles OSM online". O deploy público é a entrega; offline é só reserva do palco.
 > 5. **Nada é resultado fixo apresentado como ao vivo:** os textos de passo, a causa e os números vêm da resposta real do agente e do motor no deploy; os valores daqui são os esperados no cenário, não strings para fixar na tela. O botão "Avançar até o prazo (demo)" é controle de demonstração e fica rotulado assim.
 > 6. **"DEC estimado evitado"** é estimativa e aparece rotulado. A conta usa 40 unidades por prédio e o estudo de mercado (`10`) usa 30 apartamentos; o Plácido escolhe um valor e alinha os dois.
-> 7. **Nome:** `[Nome]` numa constante única; o time decide.
+> 7. **Nome:** BREU (decidido pelo time em 28/11), numa constante única.
 > 8. Lacunas de contrato: `docs/04-arquitetura-e-contratos.md` §6 (inclui a confirmação do síndico, §6f, proposta v1.2); para corrigir o contrato, `docs/boaspraticas.md` §4.1.
 > 9. Dados de 29/07 conferidos nos arquivos brutos em 28/11: vento de 60,4 km/h no Vidigal às 16h45 e 0,0 mm de chuva em Laranjeiras.
 > 10. O link do protótipo HTML abaixo é privado e fica fora do repositório; é só referência visual, nunca fonte de código.
@@ -176,7 +176,7 @@ Use ícones de traço (Lucide ou equivalente): traço 2, cantos arredondados, 16
 ### 2.1 Cabeçalho (sticky no topo)
 
 - Fundo `rgba(11,15,23,.8)` com `backdrop-filter: blur(12px)` e borda inferior `--line`. Uma linha só.
-- Esquerda: um quadrado âmbar de 14 px (raio 4) que "respira" (o glow pulsa a cada 3 s), depois "[Nome]" em Space Grotesk 700 19px e o subtítulo "Registro independente da qualidade da energia · Laranjeiras" em 13px `--soft`. **O nome do produto ainda é `[Nome]`**; deixe numa constante única.
+- Esquerda: um quadrado âmbar de 14 px (raio 4) que "respira" (o glow pulsa a cada 3 s), depois "BREU" em Space Grotesk 700 19px e o subtítulo "Registro independente da qualidade da energia · Laranjeiras" em 13px `--soft`. **O nome do produto é BREU**, numa constante única.
 - Centro: as abas como controle segmentado (fundo `--ink2`, borda `--line`, raio 12, padding 4). Cada aba tem ícone + texto, 14px 600:
   - Nesta ordem: "Mapa da queda" (`#mapa`), "Seu caso" (`#dos`, ícone `shield-check`), "Provas" (`#rel`) e "Estou sem luz" (`#mob`).
   - Aba ativa: fundo `--card`, ícone âmbar e sombra leve.
@@ -351,7 +351,7 @@ Celular simulado (fixo no canto inferior esquerdo, acima da barra da demo; 320 p
 - Cabeçalho da conversa (fundo `#1A2620`): avatar âmbar "RI", "Registro independente · Laranjeiras" e "para: síndico · Cond. Pires de Almeida 120" (12px `#8696A0`).
 - Balões recebidos (fundo `#1E2A24`, texto `#E9EDEF`, 13px, hora à direita em 11px):
   1. "**Queda de energia no seu trecho**" / "Os sensores identificaram queda no trafo-lrj-07 às HH:MM. O Cond. Pires de Almeida 120 está sem luz? Confirme com um toque."
-  2. "Para os moradores, encaminhe no grupo do prédio. Cada um avisa com um toque e diz se há equipamento médico em casa:" e o link mono ciano `[nome]/sem-luz/lrj-07`, que abre `#mob` e fecha o celular.
+  2. "Para os moradores, encaminhe no grupo do prédio. Cada um avisa com um toque e diz se há equipamento médico em casa:" e o link mono ciano `breu/sem-luz/lrj-07`, que abre `#mob` e fecha o celular.
 - Botões de resposta (largura total, fundo `#1E2A24`, texto ciano 14px 600): "Sim, estamos sem luz" e "Não, temos luz". Abaixo, em 12px: "Sem resposta em 5 min, o registro segue só com sensores e relatos."
 - Depois de "Sim": balão enviado (fundo `#1F4F3A`, à direita, "✓✓") e a resposta "Obrigado. Confirmação registrada com peso alto, porque vem de quem está no prédio. Encaminhe o link acima no grupo dos moradores." Depois de "Não": "Registrado. Os sensores seguem como fonte e vamos conferir o seu ponto."
 - Sem resposta em 5 min: a nota vira "Sem resposta em 5 min. O registro seguiu com sensores e relatos; a confirmação ainda pode chegar." e os botões continuam.
@@ -551,7 +551,7 @@ Esta é a página pública de verdade (link web, sem app e sem cadastro). Na dem
 ### 6.1 Moldura de apresentação
 
 - Celular de 360 × 740 px (330 × 680 abaixo de 600 px), raio 44, fundo `#05070B`, padding 12, sombra em camadas (`0 0 0 2px #2A3649, 0 0 0 9px #0B0F17, 0 0 0 10px #2A3649` + sombra longa).
-- A tela interna tem raio 34: a barra de status "14:06" / "4G ▮▮▮" e uma barra de URL "semluz.[nome].app/laranjeiras".
+- A tela interna tem raio 34: a barra de status "14:06" / "4G ▮▮▮" e uma barra de URL "semluz.breu.app/laranjeiras".
 - Ao lado (máximo de 420 px): o título "Página “Estou sem luz”", o texto "Link web, sem app e sem cadastro. O morador recebe pelo grupo do prédio e toca uma vez." e os chips de estado (só na demo): "Inicial", "Localizando", "GPS negado", "Enviado", "Já relatado" e "Sem internet".
 - Depois vem a lista numerada que explica cada estado e a nota "Não existe botão “voltou”: a volta vem do sensor âncora, do fim dos relatos ou da concessionária."
 
