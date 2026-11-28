@@ -1,7 +1,7 @@
 {
-  "versao": "v1.2-calibrado-aneel-2024-2026",
-  "gerado_em": "2026-11-28T15:13:09-03:00",
-  "fonte": "ANEEL, interrupções de energia elétrica 2024–2026 (Light, Zona Sul); Alerta Rio 2024–2026; 1746",
+  "versao": "v1.3-calibrado-aneel-2024-2026-bdgd",
+  "gerado_em": "2026-11-28T15:36:29-03:00",
+  "fonte": "ANEEL, interrupções de energia elétrica 2024–2026 (Light, Zona Sul); Alerta Rio 2024–2026; 1746 a até 500 m da rede (BDGD Light 2025)",
   "pi_base": {
     "aerea": {
       "arvore": 0.1448,
@@ -69,13 +69,13 @@
       0.0097
     ],
     "chamado_1746": [
-      0.1401,
+      0.1853,
       0.0665,
       0.0312,
-      0.0524,
-      0.062,
+      0.0723,
+      0.1489,
       0.2105,
-      0.105
+      0.1463
     ],
     "instabilidade_previa": [
       0.05,
@@ -110,18 +110,19 @@
     "k": 50.0,
     "gamma": 0.0,
     "beta": 0.75,
-    "tau": 0.84,
+    "tau": 0.85,
     "limiar": 0.5
   },
   "limiares": {
     "vento_kmh": 30.0,
     "chuva_mm_h": 5.0,
     "calor_c": 32.0,
-    "janela_1746_depois_h": 6.0,
+    "janela_1746_depois_h": 12.0,
     "folga_clima_min": 30.0,
     "subtipos_1746": [
       "Retirada de árvore caída"
-    ]
+    ],
+    "raio_1746_m": 2000
   },
   "r_1746_conjunto": {
     "BOTAFOGO": 1.007,
@@ -140,10 +141,10 @@
   "metricas_teste": {
     "motor_calibrado": {
       "n": 3378,
-      "acerto_top1": 0.7305,
-      "log_loss": 0.8009,
-      "brier": 0.4107,
-      "ece": 0.0307
+      "acerto_top1": 0.7293,
+      "log_loss": 0.7984,
+      "brier": 0.4098,
+      "ece": 0.0309
     },
     "linha_base_so_prior": {
       "n": 3378,
@@ -161,31 +162,31 @@
     },
     "motor_v0_estimativa_inicial": {
       "n": 3378,
-      "acerto_top1": 0.7142,
-      "log_loss": 1.2408,
-      "brier": 0.6121,
-      "ece": 0.302
+      "acerto_top1": 0.7145,
+      "log_loss": 1.2381,
+      "brier": 0.6123,
+      "ece": 0.3076
     },
-    "anterior_v1.1-calibrado-aneel-2026_otimista_viu_2026": {
+    "anterior_v1.3-calibrado-aneel-2024-2026-bdgd_otimista_viu_2026": {
       "n": 3378,
-      "acerto_top1": 0.7349,
-      "log_loss": 0.7942,
-      "brier": 0.4095,
-      "ece": 0.0221
+      "acerto_top1": 0.7322,
+      "log_loss": 0.7933,
+      "brier": 0.4082,
+      "ece": 0.0276
     },
     "comparacao_corte_estrito_jan_jun_para_jul_set": {
       "n": 1202,
-      "acerto_top1": 0.6251,
-      "log_loss": 1.0148,
-      "brier": 0.5357,
-      "ece": 0.1147
+      "acerto_top1": 0.6243,
+      "log_loss": 1.0104,
+      "brier": 0.5334,
+      "ece": 0.1089
     }
   },
   "metricas_arvore_rede_aerea": {
     "motor_calibrado": {
       "n": 2554,
       "taxa_base_arvore": 0.157,
-      "auc": 0.613,
+      "auc": 0.626,
       "regra_do_motor": {
         "sensibilidade": 0.0,
         "precisao": 0.0,
@@ -193,9 +194,9 @@
       },
       "melhor_limiar_f1": {
         "limiar_p_arvore": 0.15,
-        "sensibilidade": 0.552,
-        "precisao": 0.246,
-        "f1": 0.341
+        "sensibilidade": 0.542,
+        "precisao": 0.243,
+        "f1": 0.336
       }
     },
     "linha_base_so_prior": {
@@ -233,33 +234,33 @@
     "motor_v0_estimativa_inicial": {
       "n": 2554,
       "taxa_base_arvore": 0.157,
-      "auc": 0.549,
+      "auc": 0.565,
       "regra_do_motor": {
-        "sensibilidade": 0.037,
-        "precisao": 0.675,
-        "f1": 0.07
+        "sensibilidade": 0.035,
+        "precisao": 0.42,
+        "f1": 0.064
       },
       "melhor_limiar_f1": {
         "limiar_p_arvore": 0.15,
-        "sensibilidade": 0.195,
-        "precisao": 0.289,
-        "f1": 0.233
+        "sensibilidade": 0.232,
+        "precisao": 0.313,
+        "f1": 0.266
       }
     },
-    "anterior_v1.1-calibrado-aneel-2026_otimista_viu_2026": {
+    "anterior_v1.3-calibrado-aneel-2024-2026-bdgd_otimista_viu_2026": {
       "n": 2554,
       "taxa_base_arvore": 0.157,
-      "auc": 0.622,
+      "auc": 0.643,
       "regra_do_motor": {
-        "sensibilidade": 0.003,
-        "precisao": 1.0,
-        "f1": 0.006
+        "sensibilidade": 0.0,
+        "precisao": 0.0,
+        "f1": 0.0
       },
       "melhor_limiar_f1": {
         "limiar_p_arvore": 0.15,
-        "sensibilidade": 0.533,
-        "precisao": 0.25,
-        "f1": 0.34
+        "sensibilidade": 0.542,
+        "precisao": 0.243,
+        "f1": 0.335
       }
     }
   }

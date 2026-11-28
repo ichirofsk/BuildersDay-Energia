@@ -24,6 +24,7 @@ from .motor import LIMIARES  # noqa: E402  (limiares da versão do motor em uso:
 LIMIAR_VENTO, LIMIAR_CHUVA, LIMIAR_CALOR = LIMIARES["vento_kmh"], LIMIARES["chuva_mm_h"], LIMIARES["calor_c"]
 JANELA_1746_DEPOIS_H = LIMIARES["janela_1746_depois_h"]
 SUBTIPOS_1746 = set(LIMIARES["subtipos_1746"]) if LIMIARES.get("subtipos_1746") else None
+RAIO_1746_M = float(LIMIARES.get("raio_1746_m") or 500)
 
 # Chamado 1746 do cenário (docs/07 §3.3): SIMULADO, a ~300 m do trafo-lrj-07.
 CHAMADO_SIMULADO = {"id_chamado": "sim-1746-0001", "subtipo": "Queda de árvore sobre a rede (simulado)",
@@ -132,7 +133,7 @@ def _chamados_1746() -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def buscar_chamados_1746(lat: float, lon: float, trecho_ids: list[str], raio_m: float = 500) -> dict:
+def buscar_chamados_1746(lat: float, lon: float, trecho_ids: list[str], raio_m: float = RAIO_1746_M) -> dict:
     """Chamados de árvore a até 500 m, de 6 h antes a JANELA_1746_DEPOIS_H depois do corte.
     Na versão calibrada, só os subtipos que o treino usou (ex.: "Retirada de árvore caída")."""
     ini, fim = INSTANTE - timedelta(hours=6), INSTANTE + timedelta(hours=JANELA_1746_DEPOIS_H)

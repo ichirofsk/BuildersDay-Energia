@@ -24,3 +24,6 @@ dataset/aneel_brutos/
 
 # Alerta Rio 2024-2025 (formulário de exportação do websempre, baixado em 28/11 à tarde)
 dataset/alertario_brutos/
+
+# BDGD da Light (ANEEL, ~1,1 GB), baixada em 28/11 à tarde
+dataset/bdgd_brutos/

@@ -106,3 +106,20 @@ Leitura: com três anos, a pergunta "foi árvore?" melhora um pouco (AUC 0,603 �
 O que os três anos mostram sobre cada sinal (θ árvore × θ desgaste): vento forte 18% × 7,5%; chuva forte 14% × 5,8%; chamado de árvore caída no 1746 14% × 5,2%; quedas simultâneas 4,0% × 3,2% (quase sem informação com mais dados).
 
 **Atenção para a demo:** o cenário da demo continua em árvore → acionar, mas com margem menor: árvore 54,7% (v1.1: 60%). Se algum sinal do cenário mudar (por exemplo, o 1746 vier 0), a decisão vira "investigar". Com instabilidade antes do corte, desgaste 97%.
+
+## v1.3 (28/11, tarde): localização pela BDGD da Light
+
+Base geográfica da distribuidora (BDGD Light, base 31/12/2025, ANEEL, 1,14 GB, fora do git em `dataset/bdgd_brutos/`), lida com `treino/preparar_bdgd.py`. Cada interrupção é ligada ao seu alimentador (2026: pelo código `CTMT.COD_ID`, 79% das quedas; 2024–2025: pelo nome `CTMT.NOME`, 37–40%), e o sinal do 1746 passa a contar os chamados de árvore caída perto dos trechos de média tensão (`SSDMT`) daquele alimentador. Sem ligação, o sinal continua pelos bairros do conjunto.
+
+| 1746 contado… (fora do mês, 2026, por evento) | Log-loss | Brier | AUC "foi árvore?" |
+|---|---|---|---|
+| Pelos bairros do conjunto (v1.2) | 0,801 | 0,411 | 0,613 |
+| A até 500 m da rede do alimentador | 0,805 | 0,413 | 0,599 |
+| A até 1.000 m da rede | 0,803 | 0,413 | 0,612 |
+| **A até 2.000 m da rede (v1.3)** | **0,798** | **0,410** | **0,626** |
+
+Leitura honesta: a localização exata **não melhorou** o motor. Com 500 m ficou um pouco pior; o melhor raio é 2.000 m, que já é escala de bairro, e o ganho sobre a v1.2 está na faixa do ruído. O chamado de árvore no 1746 funciona como sinal de "dia de árvore caindo na região", não de "árvore sobre este cabo" (o chamado costuma ser aberto horas depois e no endereço da árvore, não do cabo; a janela escolhida passou a ser de 6 h antes a 12 h depois).
+
+Efeito no produto: a ferramenta `buscar_chamados_1746` passa a usar o mesmo raio do treino (2.000 m). No cenário da demo ela agora encontra 5 chamados **reais** de árvore caída em 29/07/2026 perto do trecho, além do chamado simulado; a demo deixa de depender só do simulado. Decisão da demo: árvore 53,8%, acionar.
+
+O que sobra para subir a precisão de verdade é o que não está em base pública: os sinais do sensor antes do corte e as confirmações de causa no local.

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import bisect
 import csv
+import json
 import zipfile
 from datetime import datetime, timedelta
 from functools import lru_cache
@@ -168,3 +169,29 @@ def cobertura_clima(t: datetime) -> bool:
     """Alerta Rio disponível: 2024 e 2025 (se baixados) e jan–nov/2026."""
     ini = datetime(2024, 1, 1) if len(ZIP_MET) > 1 else datetime(2026, 1, 1)
     return ini <= t <= datetime(2026, 11, 28)
+
+
+# ---------------------------------------------------------------- BDGD (localização exata)
+ARQ_BDGD = RAIZ / "data" / "treino" / "alimentador_chamados_1746.json"
+
+
+@lru_cache(maxsize=None)
+def _bdgd() -> dict:
+    if not ARQ_BDGD.exists():
+        return {"chave_para_cod": {}, "chamados_por_alimentador": {}}
+    d = json.loads(ARQ_BDGD.read_text(encoding="utf-8"))
+    d["_tempos"] = {c: sorted(datetime.fromisoformat(t) for t in ts)
+                    for c, ts in d["chamados_por_alimentador"].items()}
+    return d
+
+
+def chamados_arvore_rede(alimentador: str, t: datetime, antes_h: float = 6, depois_h: float = 2) -> int | None:
+    """Chamados de árvore caída a até 500 m da rede de média tensão do alimentador (BDGD).
+    None quando o alimentador da interrupção não existe na BDGD (o treino cai no bairro)."""
+    d = _bdgd()
+    cod = d["chave_para_cod"].get(str(alimentador))
+    if cod is None:
+        return None
+    ts = d["_tempos"].get(cod, [])
+    ini, fim = t - timedelta(hours=antes_h), t + timedelta(hours=depois_h)
+    return bisect.bisect_right(ts, fim) - bisect.bisect_left(ts, ini)

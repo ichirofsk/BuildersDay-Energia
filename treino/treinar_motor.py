@@ -50,7 +50,7 @@ SAIDA_RELATORIO = RAIZ / "data" / "treino" / "relatorio_treino.json"
 CAUSAS = motor_v0.CAUSAS
 SINAIS = motor_v0.SINAIS
 SINAIS_HISTORICOS = ["vento_forte", "chuva_forte", "calor_pico", "chamado_1746", "simultaneidade"]
-VERSAO = "v1.2-calibrado-aneel-2024-2026"
+VERSAO = "v1.3-calibrado-aneel-2024-2026-bdgd"
 JANELA_EVENTO_MIN = 10  # quedas encadeadas em até 10 min na Zona Sul formam um evento
 # Item 3 testado nos dois lugares (28/11), ambos fora do mês: pesar por evento também no AJUSTE
 # melhorou log-loss (0,802 contra 0,814), Brier, ECE e a sensibilidade para árvore (52% contra 39%).
@@ -60,6 +60,10 @@ PONDERAR_AJUSTE = os.getenv("PONDERAR_AJUSTE", "1") == "1"
 # de 2024–2025 e a avaliação continua em 2026, um mês de fora por vez). THETA_COM_HISTORICO=0 refaz
 # a variante só com 2026, para comparação.
 THETA_COM_HISTORICO = os.getenv("THETA_COM_HISTORICO", "1") == "1" and len(sh.ZIP_MET) > 1
+# BDGD: 1746 contado a até 500 m da rede de média tensão do alimentador da queda (quando a
+# interrupção liga a um alimentador da BDGD); senão, pelos bairros do conjunto. FONTE_1746=bairro
+# refaz a variante antiga.
+FONTE_1746 = os.getenv("FONTE_1746", "rede")
 
 GRADE = {
     "vento_kmh": [30.0, 40.0, 50.0, 60.0],
@@ -121,7 +125,13 @@ def medidas(df: pd.DataFrame) -> pd.DataFrame:
     m["temp"] = [sh.temp_max(t) if c else None for t, c in zip(ini, clima)]
     m["hora"] = df.inicio.dt.hour
     for h in GRADE["janela_1746_depois_h"]:
-        m[f"n1746_{h:g}"] = [sh.chamados_arvore(cj, t, 6, h) for cj, t in zip(df.conjunto, ini)]
+        bairro = [sh.chamados_arvore(cj, t, 6, h) for cj, t in zip(df.conjunto, ini)]
+        if FONTE_1746 == "rede":
+            rede = [sh.chamados_arvore_rede(al, t, 6, h) for al, t in zip(df.alimentador, ini)]
+            m[f"n1746_{h:g}"] = [r if r is not None else b for r, b in zip(rede, bairro)]
+            m["fonte_1746_rede"] = [r is not None for r in rede]
+        else:
+            m[f"n1746_{h:g}"] = bairro
     m["simult"] = simultaneidade(df)
     return m
 
@@ -426,7 +436,8 @@ def main() -> None:
         "versao": VERSAO,
         "gerado_em": datetime.now().astimezone().isoformat(timespec="seconds"),
         "fonte": "ANEEL, interrupções de energia elétrica 2024–2026 (Light, Zona Sul); Alerta Rio "
-                 + ("2024–2026" if THETA_COM_HISTORICO else "2026") + "; 1746",
+                 + ("2024–2026" if THETA_COM_HISTORICO else "2026") + "; 1746"
+                 + (" a até 500 m da rede (BDGD Light 2025)" if FONTE_1746 == "rede" else " por bairro"),
         "pi_base": {t: {c: round(v, 4) for c, v in d.items()} for t, d in pi_tipo.items()},
         "theta": theta_final,
         "theta_origem": {n: (("calibrado em 2024–2026" if THETA_COM_HISTORICO else "calibrado em 2026")
@@ -434,7 +445,8 @@ def main() -> None:
                              if n in SINAIS_HISTORICOS
                              else "estimativa inicial v0 (sem histórico de sensor)") for n in SINAIS},
         "parametros": {"k": k, "gamma": gamma, "beta": beta, "tau": tau, "limiar": 0.50},
-        "limiares": {**lim, "subtipos_1746": sorted(sh.SUBTIPOS_ARVORE_CAIDA)},
+        "limiares": {**lim, "subtipos_1746": sorted(sh.SUBTIPOS_ARVORE_CAIDA),
+                     "raio_1746_m": (sh._bdgd().get("raio_m", 500) if FONTE_1746 == "rede" else 500)},
         "r_1746_conjunto": {c: round(v, 3) for c, v in r.items()},
         "conjunto_laranjeiras": "SAMARITANO AEREO URBANO (a confirmar)",
         "metricas_teste": {kk: {x: v[x] for x in ("n", "acerto_top1", "log_loss", "brier", "ece")}
@@ -453,6 +465,9 @@ def main() -> None:
         "teste_por_linha_sem_agrupar": resultado_por_linha,
         "arvore_ou_nao_rede_aerea": arvore_aerea,
         "theta_com_historico_2024_2025": THETA_COM_HISTORICO,
+        "fonte_1746": FONTE_1746,
+        "fracao_quedas_2026_com_1746_pela_rede": (round(float(m.loc[a26.index, "fonte_1746_rede"].mean()), 3)
+                                                  if "fonte_1746_rede" in m else 0.0),
         "agrupamento": {"janela_min": JANELA_EVENTO_MIN, "ajuste_ponderado": PONDERAR_AJUSTE, "quedas_2026": len(a26),
                         "eventos_2026": int(a26.evento.nunique()), "maior_evento": int(a26.evento.value_counts().max())},
         "vendaval_29_07_2026": vendaval,
