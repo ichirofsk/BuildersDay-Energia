@@ -7,6 +7,7 @@ if(location.pathname==='/app'&&matchMedia('(max-width:700px)').matches&&!new URL
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/trilha.js"></script>
 <style>
 :root{--ink:#0B0F17;--ink2:#121A27;--card:#18212F;--line:#2A3649;--paper:#F2EEE4;--soft:#A9B4C2;--softd:#6E7A8C;--amber:#FFB627;--cyan:#4CC9F0;--green:#5BD68A;--green2:#1E9E5A;--red:#FF6B57}
 *{box-sizing:border-box}
@@ -251,7 +252,7 @@ function trata(d){
       if(antes!==d.status&&d.status==='sem_energia') ev(p.ancora?`last_gasp ${p.trecho_id} (âncora ${p.ponto_id})`:`last_gasp ${p.ponto_id}`, p.ancora?'amber':'');
       if(antes==='sem_energia'&&d.status==='energizado'&&p.ancora) ev(`energia_voltou ${p.trecho_id} (âncora ${p.ponto_id})`,'cyan');
       renderKpis(); break; }
-  case 'incidente_aberto': S.inc={...d,status:'aberto',predio_ids:[]}; S.oc=null; prejuizos=null; escada={feito:0,horas:[]}; S.acao=null; S.passos=[]; S.erro=null; S.fim=null; S.confirmado=null;
+  case 'incidente_aberto': S.inc={...d,status:'aberto',predio_ids:[]}; S.oc=null; prejuizos=null; escada={feito:0,horas:[]}; if(window.Trilha) Trilha.reiniciar(); S.acao=null; S.passos=[]; S.erro=null; S.fim=null; S.confirmado=null;
       j('/incidentes?abertos=true').then(l=>{ const i=l.find(x=>x.incidente_id===d.incidente_id); if(i){S.inc=i; render();} });
       ev(`incidente aberto · falha ${d.tipo_falha} · ${d.predios_afetados} prédios`,'amber'); desenharArea(); if(d.tipo_falha==='rede') momentoQueda(d); render(); break;
   case 'agente_passo': S.passos.push(d); ev(`agente → ${d.ferramenta}`); render(); break;
@@ -424,6 +425,7 @@ async function renderCaso(){
    <p class="soft" style="font-size:14px">Causa provável: ${cat} (${oc.causa_confirmada?'confirmada':'provável'}). O que importa para você não é o diagnóstico, é que ele derruba as defesas da distribuidora:</p>
    <div class="g2" style="gap:10px">${argumentos(m).map(x=>`<div class="item"><b style="font-size:14px">${x[0]?'✓':'○'} ${esc(x[1])}</b><div class="s13 soft">${esc(x[2])}</div><div class="amber" style="font-size:12px">derruba: “${esc(x[3])}”</div></div>`).join('')}</div>
    <p class="s13 softd">Confirmar a causa com foto (em Provas) aumenta o peso. O agente organiza provas; não é orientação jurídica.</p></div>
+  <div class="painel" id="trilha" style="margin-bottom:16px"></div>
   <div class="g2" style="grid-template-columns:1.1fr 1fr"><div class="col">
    <div class="painel"><div class="ph">▤ Dossiê do prejuízo</div>
     <div class="cyan s13" style="font-weight:600;text-transform:uppercase">Linha do tempo</div>
@@ -464,6 +466,7 @@ async function renderCaso(){
     ${a.aderiram?`<a class="cyan s13" target="_blank" href="${a.dossie_conjunto_url}">Abrir dossiê conjunto ↗</a>`:''}
     <p class="s13 softd">Cada síndico decide. Os dados de um prédio só entram na ação com o aceite dele. Nomes simulados.</p></div>
   </div></div>`;
+  if(window.Trilha) Trilha.montar($('#trilha'),{protocolo:m.protocolo_concessionaria,predios:m.predios_afetados});
 }
 function argumentos(m){ const pv=provas(); return [
   [pv[0].ok,'Falha na rede da rua, não dentro do prédio',`${m.predios_afetados} prédios caíram juntos, medidos pelos sensores âncora. Falha interna do prédio não dá pedido; esta dá.`,'o problema é na instalação do prédio'],
