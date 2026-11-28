@@ -67,6 +67,7 @@ Builders Day Rio · 1565 × Taicor · 28/11/2026 · **Trilha 2 (Aberta)**
 3. **Veja o agente trabalhar ao vivo** (passo a passo, com a fonte de cada dado) e abra:
    - **Provas:** a causa provável, a "Força da prova" e o "Por quê";
    - **Seu caso:** o dossiê com a linha do tempo medida, os prejuízos (que o síndico preenche), o pedido de ressarcimento, os casos semelhantes reais (com link) e a ação conjunta com os 9 prédios.
+   - **Como o seu caso pode evoluir** (no Seu caso; visão do produto, simulação): escolha um cenário (resposta rápida, resposta demorada ou negativa) e veja o agente acompanhar os prazos e levar o caso até a ANEEL, o Procon e, se o síndico decidir, o advogado parceiro. As respostas da distribuidora e dos órgãos são encenadas.
    - **Relatório pago (R$ 27,90, checkout simulado):** botão "Pedir relatório" no Seu caso. Para ver o resultado sem derrubar a rede nem passar pelo checkout, abra o [relatório de exemplo](https://buildersday-energia.onrender.com/relatorio/exemplo).
 
 Se o mapa já mostrar uma queda em andamento, ela é de outro jurado: clique em **"Reiniciar"** e comece do passo 2. Para repetir, clique em **"Reiniciar"** também. É um disparo por vez, com limite por minuto, para proteger os créditos quando vários jurados testam juntos.
