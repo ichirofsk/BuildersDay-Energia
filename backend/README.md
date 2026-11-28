@@ -1,4 +1,4 @@
-# Backend [Nome]
+# Backend BREU
 
 FastAPI + SQLite + WebSocket. Ingestão → agrupador → agente (LLM orquestra, motor calcula) → API mock da concessionária/Comlurb.
 

@@ -6,7 +6,7 @@
 
 ## Estrutura do README (nesta ordem)
 
-1. **Título e uma linha:** "[Nome]: a prova da falta de luz, para o condomínio. Um prédio sozinho não consegue provar nada; nove prédios com a mesma prova medida conseguem."
+1. **Título e uma linha:** "BREU: a prova da falta de luz, para o condomínio. Um prédio sozinho não consegue provar nada; nove prédios com a mesma prova medida conseguem."
 2. **Topo:** o link do deploy em destaque, um GIF curto do fluxo e, se houver, o vídeo (opcional, **até 60 s**).
 3. **Time e trilha:** nome do time, os quatro integrantes com o papel de cada um (Ichiro: PO/PM, agente e integração; Plácido: dados, backtest e números; Samuel: back e motor de causa; Luiz: front) e **Trilha 2 (Aberta)**.
 4. **Teste em 3 passos para o jurado** (no deploy, sem ajuda):

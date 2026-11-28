@@ -1,4 +1,4 @@
-"""Backend [Nome] — ingestão de eventos, estado ao vivo e tempo real."""
+"""Backend BREU — ingestão de eventos, estado ao vivo e tempo real."""
 import asyncio
 import os
 from pathlib import Path
@@ -41,7 +41,7 @@ async def ciclo_de_vida(_app):
         sim.ligar_heartbeats(float(os.getenv("HEARTBEAT_S", "10")))
     yield
 
-app = FastAPI(title="[Nome] backend", version=os.getenv("RENDER_GIT_COMMIT", "0.2")[:7], lifespan=ciclo_de_vida)
+app = FastAPI(title="BREU backend", version=os.getenv("RENDER_GIT_COMMIT", "0.2")[:7], lifespan=ciclo_de_vida)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o for o in os.getenv("FRONT_URL", "*").split(",") if o],
@@ -81,7 +81,7 @@ def saude():
 
 @app.get("/api")
 def raiz():
-    return {"ok": True, "servico": "[Nome] backend", "versao": app.version}
+    return {"ok": True, "servico": "BREU backend", "versao": app.version}
 
 
 @app.post("/eventos", status_code=201)

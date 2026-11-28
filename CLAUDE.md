@@ -1,4 +1,4 @@
-# CLAUDE.md — [Nome] · Builders Day 1565 × Taicor
+# CLAUDE.md — BREU · Builders Day 1565 × Taicor
 
 > **PIVÔ (28/11, 11h50), já incorporado neste arquivo:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório são a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build; a concessionária é destinatária da reclamação. Resumo em `docs/13-pivo-prova-e-acao-conjunta.md`, que prevalece onde ainda houver conflito.
 
@@ -384,7 +384,7 @@ Também entram a metodologia do motor de causa (com as fórmulas), a visão da p
 - Nunca dar conselho jurídico nem inventar decisão judicial: casos semelhantes só reais e coletados à mão, ou o placeholder rotulado "exemplo".
 
 ## 11. Decisões em aberto (preencher no evento)
-- Nome do produto: o time decide no evento. Até lá, `[Nome]` numa constante única. "Rede de Pontos de Chakra" está aposentado.
+- Nome do produto: **BREU** (decidido pelo time em 28/11). "Rede de Pontos de Chakra" está aposentado.
 - Provedor e modelo do LLM: fechado, Claude Sonnet 5.5 (`claude-sonnet-5-5`).
 - Lacunas de contrato (seção 5.6), v1.1 (5.5), v1.2 e v1.3 (5.7): proposta pronta, `[Samuel valida]`
 - Casos semelhantes: **prontos** (28/11, 12h), 13 decisões públicas reais em `dataset/jurisprudencia.csv`, com os limites em `dataset/jurisprudencia.md` (números mascarados, ré nem sempre nomeada); recorte para `/data` no dia
