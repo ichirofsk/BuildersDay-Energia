@@ -680,6 +680,7 @@ O cenário é determinístico (seed fixa). Os dados reais do cenário são o ven
 - [ ] Nenhum texto abaixo de 13 px; contraste ≥ 4,5:1 em todo texto de leitura.
 - [ ] Âmbar aparece só em: sem energia, probabilidade da causa, botão primário, passo em andamento e badge de novidade.
 - [ ] Layout funciona em 1440, 1000, 800 e 390 px, sem rolagem lateral da página.
+- [ ] Versão mobile (28/11, 14h20): `/m`, mesmas rotas e o mesmo WebSocket do `/app`. Barra de abas embaixo (Mapa, Seu caso, Provas, Sem luz), mapa em tela cheia com a gaveta do incidente por cima, controle da demo numa gaveta (botão Demo no mapa; nas outras abas, o selo do topo). O `/app` redireciona telas de até 700 px para o `/m` (`?completa=1` mantém o completo). `/m?morador` mostra só "Estou sem luz"; GPS fora de Laranjeiras pede o endereço do bairro, sem inventar posição.
 - [ ] Tudo o que é simulado está rotulado ("simulação", "Histórico simulado", "Cenário simulado").
 - [ ] Nenhuma menção ao INMET. Vento = Alerta Rio, Vidigal, 60,4 km/h. Chuva = 0,0 mm, estação Laranjeiras.
 - [ ] Nenhuma tela diz "remoção de árvore" como ação. A Comlurb aparece com "desobstrução e poda".
