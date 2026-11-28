@@ -9,7 +9,7 @@
 > 4. **Tiles (regra oficial):** os tiles recoloridos e a receita de recolorir foram feitos antes do evento e **não entram no repositório**. O mapa usa os tiles do OpenStreetMap direto (`tile.openstreetmap.org`), com a atribuição "© OpenStreetMap" visível; um filtro CSS escrito no dia pode escurecer a camada. Onde este arquivo fala em tiles locais ou em "offline", leia "tiles OSM online". O deploy público é a entrega; offline é só reserva do palco.
 > 5. **Nada é resultado fixo apresentado como ao vivo:** os textos de passo, a causa e os números vêm da resposta real do agente e do motor no deploy; os valores daqui são os esperados no cenário, não strings para fixar na tela. O botão "Avançar até o prazo (demo)" é controle de demonstração e fica rotulado assim.
 > 6. **"DEC estimado evitado"** é estimativa e aparece rotulado. A conta usa 40 unidades por prédio e o estudo de mercado (`10`) usa 30 apartamentos; o Plácido escolhe um valor e alinha os dois.
-> 7. **Nome:** `[Nome]` numa constante única; o time decide.
+> 7. **Nome:** BREU (decidido pelo time em 28/11), numa constante única.
 > 8. Lacunas de contrato: `docs/04-arquitetura-e-contratos.md` §6 (inclui a confirmação do síndico, §6f, proposta v1.2); para corrigir o contrato, `docs/boaspraticas.md` §4.1.
 > 9. Dados de 29/07 conferidos nos arquivos brutos em 28/11: vento de 60,4 km/h no Vidigal às 16h45 e 0,0 mm de chuva em Laranjeiras.
 > 10. O link do protótipo HTML abaixo é privado e fica fora do repositório; é só referência visual, nunca fonte de código.
@@ -176,7 +176,7 @@ Use ícones de traço (Lucide ou equivalente): traço 2, cantos arredondados, 16
 ### 2.1 Cabeçalho (sticky no topo)
 
 - Fundo `rgba(11,15,23,.8)` com `backdrop-filter: blur(12px)` e borda inferior `--line`. Uma linha só.
-- Esquerda: um quadrado âmbar de 14 px (raio 4) que "respira" (o glow pulsa a cada 3 s), depois "[Nome]" em Space Grotesk 700 19px e o subtítulo "Registro independente da qualidade da energia · Laranjeiras" em 13px `--soft`. **O nome do produto ainda é `[Nome]`**; deixe numa constante única.
+- Esquerda: um quadrado âmbar de 14 px (raio 4) que "respira" (o glow pulsa a cada 3 s), depois "BREU" em Space Grotesk 700 19px e o subtítulo "Registro independente da qualidade da energia · Laranjeiras" em 13px `--soft`. **O nome do produto é BREU**, numa constante única.
 - Centro: as abas como controle segmentado (fundo `--ink2`, borda `--line`, raio 12, padding 4). Cada aba tem ícone + texto, 14px 600:
   - Nesta ordem: "Mapa da queda" (`#mapa`), "Seu caso" (`#dos`, ícone `shield-check`), "Provas" (`#rel`) e "Estou sem luz" (`#mob`).
   - Aba ativa: fundo `--card`, ícone âmbar e sombra leve.
@@ -351,7 +351,7 @@ Celular simulado (fixo no canto inferior esquerdo, acima da barra da demo; 320 p
 - Cabeçalho da conversa (fundo `#1A2620`): avatar âmbar "RI", "Registro independente · Laranjeiras" e "para: síndico · Cond. Pires de Almeida 120" (12px `#8696A0`).
 - Balões recebidos (fundo `#1E2A24`, texto `#E9EDEF`, 13px, hora à direita em 11px):
   1. "**Queda de energia no seu trecho**" / "Os sensores identificaram queda no trafo-lrj-07 às HH:MM. O Cond. Pires de Almeida 120 está sem luz? Confirme com um toque."
-  2. "Para os moradores, encaminhe no grupo do prédio. Cada um avisa com um toque e diz se há equipamento médico em casa:" e o link mono ciano `[nome]/sem-luz/lrj-07`, que abre `#mob` e fecha o celular.
+  2. "Para os moradores, encaminhe no grupo do prédio. Cada um avisa com um toque e diz se há equipamento médico em casa:" e o link mono ciano `breu/sem-luz/lrj-07`, que abre `#mob` e fecha o celular.
 - Botões de resposta (largura total, fundo `#1E2A24`, texto ciano 14px 600): "Sim, estamos sem luz" e "Não, temos luz". Abaixo, em 12px: "Sem resposta em 5 min, o registro segue só com sensores e relatos."
 - Depois de "Sim": balão enviado (fundo `#1F4F3A`, à direita, "✓✓") e a resposta "Obrigado. Confirmação registrada com peso alto, porque vem de quem está no prédio. Encaminhe o link acima no grupo dos moradores." Depois de "Não": "Registrado. Os sensores seguem como fonte e vamos conferir o seu ponto."
 - Sem resposta em 5 min: a nota vira "Sem resposta em 5 min. O registro seguiu com sensores e relatos; a confirmação ainda pode chegar." e os botões continuam.
@@ -532,6 +532,13 @@ Sem "% de semelhança". Rótulo obrigatório: "Amostra de casos públicos, colet
 
 **Direita, painel 3 (último): Ação conjunta · opcional** (ícone `users`, selo "opcional", borda tracejada): "**8 outros prédios tiveram a mesma queda, às HH:MM. Quer agir junto?** Seu pedido individual continua valendo. Juntos, os 9 registros viram um caso só, com mais peso." Grade de 9 blocos (3 colunas; 2 abaixo de 1000 px): "R. Pires de Almeida 120 / você" (borda âmbar), "Prédio 2 · trecho 07" a "Prédio 4 · trecho 07" "na ação" (borda e texto verdes), os demais "convidado". Linha "3 de 9 prédios na ação" + botão âmbar "Entrar na ação conjunta" → "4 de 9" e "✓ Você entrou. O agente avisa os outros síndicos pelo WhatsApp (simulado)." Nota: "Cada síndico decide. Os dados de um prédio só entram na ação com o aceite dele."
 
+### 5.2b Levantamento de danos dos moradores (v1.4, 28/11)
+Página própria, `backend/app/static/levantamento.html`, com os mesmos tokens desta spec, para não mexer no `app.html` além de um bloco. Contrato em `docs/04-arquitetura-e-contratos.md` §6h.
+- **No "Seu caso"**, logo abaixo dos prejuízos do síndico, o bloco "Prejuízo dos moradores": antes de consolidar, um cartão com "Abrir levantamento de danos ↗" (leva a `/sindico/levantamento?predio=<meu>&oc=<ocorrencia_id>`); depois, a lista por apartamento ("Apto 302 · Ar-condicionado, Comida perdida · R$ 2.850", com "(exemplo)" em âmbar), o total e o aviso "Bens dos moradores são pedidos de cada morador; o condomínio pede só os bens comuns."
+- **Área do síndico** (`/sindico/levantamento`): sem levantamento, cartão "Levantamento de danos" com o prazo (2 h, 24 h, 3 dias, 7 dias), o apartamento do síndico e o botão âmbar "Gerar link para os moradores". Com levantamento: cabeçalho com o prazo e a `simtag` "SIMULAÇÃO · NOMES SIMULADOS"; faixa de 4 números (apartamentos que responderam, aguardando revisão, bens do condomínio aprovados, bens dos moradores aprovados); painel do link (Copiar, Abrir, "Estender +24 h", "Encerrar agora"); dois painéis lado a lado, "Bens do condomínio" (áreas comuns) e "Sua unidade"; lista das respostas com chip de status e botões "Aprovar" e "Duvidoso"; painel "Levar para o caso" com "Consolidar no caso" (âmbar) e "Exportar CSV". "Preencher exemplo (demo)" nos dois lugares, rotulado.
+- **Formulário do morador** (`/morador/{token}`, celular): "O que você perdeu na falta de luz?", apartamento, itens (descrição e R$, "+ item"), foto opcional (reduzida no aparelho para 1024 px), consentimento LGPD obrigatório ("Não pedimos nome nem documento aqui."), "Enviar" e depois "Salvar alterações" até o prazo. Prazo vencido: "Prazo encerrado".
+- **Roteiro de demo (30 s):** no "Seu caso", "Abrir levantamento de danos" → "Gerar link" → "Preencher exemplo (demo)" nos bens do condomínio e nas respostas → aprovar 3, marcar 1 como duvidoso → "Consolidar no caso" → "Abrir seu caso": prejuízo do condomínio somado e bloco dos moradores por apartamento.
+
 ### 5.3 Fora do build
 O centro de operações da distribuidora (fila, SLA visual, despacho, KPIs, mapa de calor) saiu no pivô. A regra de prazos (seção 0.1) continua no agente e aparece no relatório e no dossiê. Sem a tela da distribuidora, o aceite não acontece na demo: aos 90 s o reenvio aparece no log; a escalada é narrada.
 
@@ -544,7 +551,7 @@ Esta é a página pública de verdade (link web, sem app e sem cadastro). Na dem
 ### 6.1 Moldura de apresentação
 
 - Celular de 360 × 740 px (330 × 680 abaixo de 600 px), raio 44, fundo `#05070B`, padding 12, sombra em camadas (`0 0 0 2px #2A3649, 0 0 0 9px #0B0F17, 0 0 0 10px #2A3649` + sombra longa).
-- A tela interna tem raio 34: a barra de status "14:06" / "4G ▮▮▮" e uma barra de URL "semluz.[nome].app/laranjeiras".
+- A tela interna tem raio 34: a barra de status "14:06" / "4G ▮▮▮" e uma barra de URL "semluz.breu.app/laranjeiras".
 - Ao lado (máximo de 420 px): o título "Página “Estou sem luz”", o texto "Link web, sem app e sem cadastro. O morador recebe pelo grupo do prédio e toca uma vez." e os chips de estado (só na demo): "Inicial", "Localizando", "GPS negado", "Enviado", "Já relatado" e "Sem internet".
 - Depois vem a lista numerada que explica cada estado e a nota "Não existe botão “voltou”: a volta vem do sensor âncora, do fim dos relatos ou da concessionária."
 
@@ -673,6 +680,7 @@ O cenário é determinístico (seed fixa). Os dados reais do cenário são o ven
 - [ ] Nenhum texto abaixo de 13 px; contraste ≥ 4,5:1 em todo texto de leitura.
 - [ ] Âmbar aparece só em: sem energia, probabilidade da causa, botão primário, passo em andamento e badge de novidade.
 - [ ] Layout funciona em 1440, 1000, 800 e 390 px, sem rolagem lateral da página.
+- [ ] Versão mobile (28/11, 14h20): `/m`, mesmas rotas e o mesmo WebSocket do `/app`. Barra de abas embaixo (Mapa, Seu caso, Provas, Sem luz), mapa em tela cheia com a gaveta do incidente por cima, controle da demo numa gaveta (botão Demo no mapa; nas outras abas, o selo do topo). O `/app` redireciona telas de até 700 px para o `/m` (`?completa=1` mantém o completo). `/m?morador` mostra só "Estou sem luz"; GPS fora de Laranjeiras pede o endereço do bairro, sem inventar posição.
 - [ ] Tudo o que é simulado está rotulado ("simulação", "Histórico simulado", "Cenário simulado").
 - [ ] Nenhuma menção ao INMET. Vento = Alerta Rio, Vidigal, 60,4 km/h. Chuva = 0,0 mm, estação Laranjeiras.
 - [ ] Nenhuma tela diz "remoção de árvore" como ação. A Comlurb aparece com "desobstrução e poda".

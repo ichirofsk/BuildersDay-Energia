@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BREU · Levantamento de danos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Mesmos tokens do app.html (docs/07 §1). Página própria para não conflitar com o front principal. */
+:root{--ink:#0B0F17;--ink2:#121A27;--card:#18212F;--line:#2A3649;--paper:#F2EEE4;--soft:#A9B4C2;--softd:#6E7A8C;--amber:#FFB627;--cyan:#4CC9F0;--green:#5BD68A;--red:#FF6B57}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#16213A 0,transparent 60%),var(--ink);color:var(--paper);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,.sg{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+.mono{font-family:"JetBrains Mono",monospace}
+.soft{color:var(--soft)}.softd{color:var(--softd)}.amber{color:var(--amber)}.cyan{color:var(--cyan)}.green{color:var(--green)}.red{color:var(--red)}
+.s13{font-size:13px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,15,23,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}.logo i{width:14px;height:14px;border-radius:4px;background:var(--amber);box-shadow:0 0 14px var(--amber)}
+.logo b{font:700 19px "Space Grotesk"}
+header a{color:var(--cyan);font-size:14px;margin-left:auto;text-decoration:none}
+main{max-width:1100px;margin:0 auto;padding:16px}
+main.mor{max-width:520px}
+.painel{background:linear-gradient(180deg,#1A2433,#161E2B);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.ph{font-size:14px;font-weight:600;color:var(--soft);margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:600 14px Inter;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--paper)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+button.ok{background:var(--green);color:var(--ink);border-color:var(--green)}
+button.peq{padding:5px 10px;font-size:13px}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+input,select{font:16px Inter;background:var(--ink2);color:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+label{font-size:13px;color:var(--soft);display:block;margin:10px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.chip.pendente{color:var(--soft)}.chip.aprovado{color:var(--green);border-color:var(--green)}.chip.duvidoso{color:var(--amber);border-color:var(--amber)}
+.linha{display:grid;grid-template-columns:1fr 120px 36px;gap:6px;margin:6px 0;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:860px){.g2{grid-template-columns:1fr}}
+.faixa{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:0 0 16px}
+.faixa>div{padding:12px 14px;border-right:1px solid var(--line)}.faixa>div:last-child{border:0}
+.faixa b{display:block;font:700 26px "Space Grotesk"}
+@media(max-width:700px){.faixa{grid-template-columns:1fr 1fr}.faixa>div{border-bottom:1px solid var(--line)}}
+.resp{display:grid;grid-template-columns:70px 1fr 110px auto;gap:10px;align-items:center;background:var(--ink2);border-radius:10px;padding:10px 12px;margin:6px 0}
+@media(max-width:700px){.resp{grid-template-columns:60px 1fr}.resp .acoes{grid-column:1/-1}}
+.link{display:flex;gap:6px}.link input{font:13px "JetBrains Mono"}
+.erro{color:var(--red);font-size:13px;min-height:1em}
+.aviso{border:1px dashed var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--soft)}
+</style></head>
+<body>
+<header><div class="logo"><i></i><b>BREU</b><span class="soft s13" id="sub">Levantamento de danos</span></div><a id="voltar" href="/app#dos">← Seu caso</a></header>
+<main id="m"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=v=>v==null?'—':'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2});
+const quando=iso=>new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const j=(u,o)=>fetch(u,o).then(async r=>{const b=await r.json().catch(()=>({}));if(!r.ok) throw new Error(b.detail||r.status);return b;});
+const env=(m,u,b)=>j(u,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+function isoLocal(d){const o=-d.getTimezoneOffset(),s=o>=0?'+':'-',p=n=>String(Math.floor(Math.abs(n))).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+s+p(o/60)+':'+p(o%60);}
+function linhasHtml(id,itens){return `<div id="${id}">${(itens.length?itens:[{descricao:'',valor_estimado:null}]).map(i=>linha(i)).join('')}</div>
+  <button class="peq" onclick="this.previousElementSibling.insertAdjacentHTML('beforeend',linha({}))">+ item</button>`;}
+function linha(i){return `<div class="linha"><input placeholder="O que queimou ou se perdeu" value="${esc(i.descricao||'')}"><input type="number" min="0" step="0.01" placeholder="R$" value="${i.valor_estimado??''}"><button class="peq" aria-label="remover" onclick="this.parentElement.remove()">✕</button></div>`;}
+function lerLinhas(id){return [...document.querySelectorAll('#'+id+' .linha')].map(l=>{const [d,v]=l.querySelectorAll('input');return {descricao:d.value.trim(),valor_estimado:v.value===''?null:Number(v.value)};}).filter(i=>i.descricao);}
+function lerFoto(input){return new Promise(res=>{const f=input.files&&input.files[0];if(!f) return res(null);
+  const img=new Image();img.onload=()=>{const k=Math.min(1,1024/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7));};
+  img.onerror=()=>res(null);img.src=URL.createObjectURL(f);});}
+
+/* ================= MORADOR ================= */
+const tokenMor=(location.pathname.match(/^\/morador\/([^/]+)/)||[])[1];
+async function morador(){
+  document.body.querySelector('#voltar').style.display='none'; $('#m').className='mor';
+  const chave='lev_edicao_'+tokenMor, ed=ls.get(chave);
+  let p; try{p=await j('/levantamentos-publico/'+tokenMor+(ed?'?edicao_token='+encodeURIComponent(ed):''));}catch(e){ $('#m').innerHTML=`<div class="painel"><h2>Link inválido</h2><p class="soft">${esc(e.message)}</p></div>`; return; }
+  const minha=p.minha_resposta;
+  if(!p.aberto){ $('#m').innerHTML=`<div class="painel"><h2>Prazo encerrado</h2><p class="soft">O levantamento de danos do ${esc(p.nome_simulado)} terminou em ${quando(p.prazo)}. Fale com o síndico.</p>${minha?`<p>Sua resposta (apto ${esc(minha.apartamento)}): ${brl(minha.total)}.</p>`:''}</div>`; return; }
+  $('#m').innerHTML=`<div class="painel">
+   <div class="mono softd s13">${esc(p.nome_simulado)} · nome simulado</div>
+   <h1 style="font-size:26px;margin:6px 0">O que você perdeu na falta de luz?</h1>
+   <p class="soft" style="margin:0">O síndico está juntando os prejuízos do prédio. Um formulário por apartamento. Você pode editar até <b style="color:var(--paper)">${quando(p.prazo)}</b>, neste aparelho.</p>
+   <label for="apto">Apartamento</label><input id="apto" inputmode="numeric" placeholder="ex.: 302" value="${esc(minha?minha.apartamento:'')}" ${minha?'readonly':''}>
+   <label>O que queimou ou se perdeu, e quanto vale (estimativa sua)</label>${linhasHtml('itens',minha?minha.itens:[])}
+   <label for="foto">Foto ou nota fiscal (opcional)</label><input id="foto" type="file" accept="image/*">${minha&&minha.tem_foto?'<div class="s13 softd">Já há uma foto enviada; mande outra só se quiser trocar.</div>':''}
+   <label style="display:flex;gap:8px;align-items:flex-start;color:var(--paper);margin-top:14px"><input id="lgpd" type="checkbox" style="width:auto;margin-top:4px" ${minha?'checked':''}> <span class="s13">Autorizo o uso destes dados pelo síndico para o pedido de ressarcimento (LGPD). Não pedimos nome nem documento aqui.</span></label>
+   <div class="erro" id="erro"></div>
+   <button class="pri" id="enviar" style="width:100%;margin-top:6px">${minha?'Salvar alterações':'Enviar'}</button>
+   ${minha?`<div class="green s13" style="margin-top:8px">✓ Recebido. Status: ${esc(minha.status)}.</div>`:''}
+  </div>
+  <div class="aviso">Os bens do apartamento são seu pedido: o síndico os organiza no dossiê do prédio, separados dos bens do condomínio. Valores são estimativas suas. Não é aconselhamento jurídico.</div>`;
+  $('#enviar').onclick=async()=>{ $('#erro').textContent=''; const b=$('#enviar'); b.disabled=true;
+    try{ const foto=await lerFoto($('#foto'));
+      const r=await env('PUT','/levantamentos-publico/'+tokenMor,{apartamento:$('#apto').value,itens:lerLinhas('itens'),foto,consentimento_lgpd:$('#lgpd').checked,edicao_token:ls.get(chave)});
+      ls.set(chave,r.edicao_token); morador();
+    }catch(e){ $('#erro').textContent=e.message; b.disabled=false; } };
+}
+
+/* ================= SÍNDICO ================= */
+const q=new URLSearchParams(location.search);
+const PREDIO=q.get('predio')||'cond-rua-pires-almeida-120';
+let L=null;
+async function sindico(){
+  const lid=q.get('lev')||ls.get('lev_'+PREDIO);
+  if(lid){ try{ L=await j('/levantamentos/'+lid); }catch(e){ L=null; } }
+  if(!L){ const lista=await j('/levantamentos?predio_id='+encodeURIComponent(PREDIO)).catch(()=>[]); L=lista[0]||null; }
+  if(L) ls.set('lev_'+PREDIO,L.levantamento_id);
+  render();
+}
+function nomeSim(p){const a=p.replace(/^cond-/,'').split('-');const n=/^\d+$/.test(a[a.length-1])?a.pop():'';return 'Cond. '+a.filter(w=>w!=='rua').map(w=>['da','das','de','do','dos'].includes(w)?w:w[0].toUpperCase()+w.slice(1)).join(' ')+(n?' '+n:'');}
+function render(){
+  const m=$('#m');
+  if(!L){ m.innerHTML=`<div class="painel" style="max-width:560px">
+   <div class="mono softd s13">${esc(nomeSim(PREDIO))} · nome simulado</div>
+   <h1 style="font-size:28px;margin:6px 0">Levantamento de danos</h1>
+   <p class="soft">Gere um link para o grupo do prédio. Cada apartamento informa o que perdeu; você revisa e consolida no seu caso.</p>
+   <label for="prazo">Aceitar respostas por</label><select id="prazo"><option value="2">2 horas</option><option value="24">24 horas</option><option value="72" selected>3 dias</option><option value="168">7 dias</option></select>
+   <label for="meu">Seu apartamento (opcional)</label><input id="meu" placeholder="ex.: 501">
+   <div class="erro" id="erro"></div><button class="pri" onclick="criar()">Gerar link para os moradores</button></div>`; return; }
+  const link=location.origin+L.link_morador, cons=!!L.consolidado_em;
+  const cond=L.respostas.find(r=>r.apartamento==='condominio'), meu=L.sindico_apartamento&&L.respostas.find(r=>r.apartamento===L.sindico_apartamento);
+  const mor=L.respostas.filter(r=>r.apartamento!=='condominio');
+  m.innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start;margin-bottom:14px">
+   <div><div class="mono softd s13">${esc(nomeSim(L.predio_id))} · ${esc(L.levantamento_id)}${L.ocorrencia_id?' · '+esc(L.ocorrencia_id):''}</div>
+   <h1 style="font-size:28px;margin:6px 0">Levantamento de danos</h1>
+   <div class="soft">${cons?`<span class="green">✓ Consolidado no caso em ${quando(L.consolidado_em)}.</span>`:L.aberto?`Recebendo respostas até <b style="color:var(--paper)">${quando(L.prazo)}</b>.`:`Prazo encerrado em ${quando(L.prazo)}.`}</div></div>
+   <span class="chip softd">SIMULAÇÃO · NOMES SIMULADOS</span></div>
+  <div class="faixa">
+   <div><small class="soft">apartamentos responderam</small><b>${mor.length}</b></div>
+   <div><small class="soft">aguardando revisão</small><b class="amber">${L.contagem.pendente}</b></div>
+   <div><small class="soft">bens do condomínio (aprovado)</small><b class="cyan">${brl(L.total_aprovado_condominio)}</b></div>
+   <div><small class="soft">bens dos moradores (aprovado)</small><b class="cyan">${brl(L.total_aprovado_moradores)}</b></div></div>
+  ${cons?'':`<div class="painel"><div class="ph">🔗 Link para os moradores <span class="s13 softd">um formulário por apartamento, editável até o prazo</span></div>
+   <div class="link"><input readonly value="${esc(link)}" onclick="this.select()"><button onclick="copiar('${esc(link)}',this)">Copiar</button><a href="${esc(L.link_morador)}" target="_blank"><button>Abrir ↗</button></a></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><button class="peq" onclick="prazo(24)">Estender +24 h</button><button class="peq" onclick="prazo(0)">Encerrar agora</button></div></div>`}
+  <div class="g2">
+   <div class="painel"><div class="ph">🏢 Bens do condomínio <span class="s13 softd">áreas comuns: elevador, bomba, portão, interfone</span></div>
+    ${cons?lista(cond):`${linhasHtml('cond',cond?cond.itens:[])}<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="pri peq" onclick="salvarSind('condominio','cond')">Salvar</button>${cond?'':`<button class="peq" onclick="exemploCond()">Preencher exemplo (demo)</button>`}</div>`}
+    <p class="s13 softd">É o pedido do condomínio. Entra nos prejuízos do seu caso ao consolidar.</p></div>
+   <div class="painel"><div class="ph">🏠 Sua unidade ${L.sindico_apartamento?'(apto '+esc(L.sindico_apartamento)+')':''}</div>
+    ${!L.sindico_apartamento?(cons?'<p class="soft s13">Não informada.</p>':`<label for="meuapto">Seu apartamento</label><div class="link"><input id="meuapto" placeholder="ex.: 501"><button onclick="definirApto()">Definir</button></div>`):cons?lista(meu):`${linhasHtml('meu',meu?meu.itens:[])}<button class="pri peq" style="margin-top:8px" onclick="salvarSind('${esc(L.sindico_apartamento)}','meu')">Salvar</button>`}
+    <p class="s13 softd">Seus bens pessoais são um pedido seu, como o de qualquer morador.</p></div>
+  </div>
+  <div class="painel"><div class="ph">📋 Respostas dos apartamentos ${cons||mor.length?'':'<button class="peq" onclick="exemplo()">Preencher exemplo (demo)</button>'}</div>
+   ${mor.length?mor.map(r=>`<div class="resp"><b class="mono">${esc(r.apartamento)}</b>
+     <div class="s13">${r.itens.map(i=>esc(i.descricao)+' · '+brl(i.valor_estimado)).join('<br>')}${r.tem_foto?` · <a class="cyan" href="#" onclick="verFoto('${r.resposta_id}');return false">foto</a>`:''}<div class="softd">${r.origem==='sindico'?'síndico':'morador'}${r.exemplo?' · <span class="amber">exemplo</span>':''} · ${quando(r.atualizado_em)}</div></div>
+     <b>${brl(r.total)}</b>
+     <div class="acoes" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="chip ${r.status}">${r.status}</span>${cons||r.origem==='sindico'?'':`<button class="peq ok" onclick="revisar('${r.resposta_id}','aprovado')" ${r.status==='aprovado'?'disabled':''}>Aprovar</button><button class="peq" onclick="revisar('${r.resposta_id}','duvidoso')" ${r.status==='duvidoso'?'disabled':''}>Duvidoso</button>`}</div></div>`).join('')
+   :'<p class="soft s13">Nenhuma resposta ainda. Mande o link no grupo do prédio.</p>'}
+   <p class="s13 softd">Só as respostas aprovadas entram no caso. Duvidosas e pendentes ficam de fora (e no CSV).</p></div>
+  <div class="painel" style="border-color:rgba(255,182,39,.35)"><div class="ph">↗ Levar para o caso</div>
+   ${cons?`<p style="margin-top:0">Pronto. Os bens do condomínio entraram nos prejuízos do pedido; os dos moradores aparecem no dossiê, agrupados por apartamento.</p><div style="display:flex;gap:6px;flex-wrap:wrap"><a href="/app#dos"><button class="pri">Abrir seu caso</button></a><a href="/levantamentos/${L.levantamento_id}/csv"><button>Exportar CSV</button></a></div>`
+   :`<p style="margin-top:0" class="soft">Ao fim do prazo, as respostas aprovadas entram sozinhas no caso. Se já revisou tudo, consolide agora.</p>
+   <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="pri" onclick="consolidar()">Consolidar no caso</button><a href="/levantamentos/${L.levantamento_id}/csv"><button>Exportar CSV</button></a></div>`}
+   <div class="erro" id="erro"></div>
+   <p class="s13 softd">O condomínio pede só os bens dele. Os bens dos moradores são pedidos de cada morador, organizados no dossiê para o pedido conjunto ou individual. O produto organiza a prova; não é aconselhamento jurídico.</p></div>`;
+}
+function lista(r){return r?r.itens.map(i=>`<div class="s13">${esc(i.descricao)} · ${brl(i.valor_estimado)}</div>`).join(''):'<p class="soft s13">Nada informado.</p>';}
+const erro=e=>{const x=$('#erro'); if(x) x.textContent=e.message; else alert(e.message);};
+async function acao(f){ try{ L=await f(); ls.set('lev_'+L.predio_id,L.levantamento_id); render(); }catch(e){ erro(e); } }
+const criar=()=>acao(()=>env('POST','/levantamentos',{predio_id:PREDIO,prazo_horas:Number($('#prazo').value),sindico_apartamento:$('#meu').value.trim()||null,ocorrencia_id:q.get('oc')||null}));
+const prazo=h=>acao(()=>env('PATCH','/levantamentos/'+L.levantamento_id,{prazo:isoLocal(new Date(h?Math.max(Date.now(),new Date(L.prazo))+h*3600e3:Date.now()))}));
+const definirApto=()=>{const v=$('#meuapto').value.trim(); if(v) acao(()=>env('PATCH','/levantamentos/'+L.levantamento_id,{sindico_apartamento:v}));};
+const salvarSind=(apto,id)=>acao(()=>env('PUT','/levantamentos/'+L.levantamento_id+'/sindico',{apartamento:apto,itens:lerLinhas(id)}));
+const exemploCond=()=>acao(()=>env('PUT','/levantamentos/'+L.levantamento_id+'/sindico',{apartamento:'condominio',itens:[{descricao:'Placa do elevador (exemplo)',valor_estimado:8500},{descricao:"Bomba d'água (exemplo)",valor_estimado:3200},{descricao:'Motor do portão (exemplo)',valor_estimado:1900}]}));
+const exemplo=()=>acao(()=>env('POST','/levantamentos/'+L.levantamento_id+'/exemplo'));
+const revisar=(rid,st)=>acao(()=>env('PATCH','/levantamentos/'+L.levantamento_id+'/respostas/'+rid,{status:st}));
+const consolidar=()=>acao(()=>env('POST','/levantamentos/'+L.levantamento_id+'/consolidar',{ocorrencia_id:q.get('oc')||null}));
+async function verFoto(rid){ try{ const f=await j('/levantamentos/'+L.levantamento_id+'/respostas/'+rid+'/foto'); const w=window.open(); w.document.write('<img style="max-width:100%" src="'+f.foto+'">'); }catch(e){ erro(e); } }
+function copiar(t,b){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='Copiado ✓';},()=>{b.textContent='Selecione e copie';}); }
+
+if(tokenMor) morador(); else sindico();
+</script>
+</body></html>

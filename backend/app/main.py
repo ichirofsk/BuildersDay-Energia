@@ -1,4 +1,4 @@
-"""Backend [Nome] — ingestão de eventos, estado ao vivo e tempo real."""
+"""Backend BREU — ingestão de eventos, estado ao vivo e tempo real."""
 import asyncio
 import os
 from pathlib import Path
@@ -41,7 +41,7 @@ async def ciclo_de_vida(_app):
         sim.ligar_heartbeats(float(os.getenv("HEARTBEAT_S", "10")))
     yield
 
-app = FastAPI(title="[Nome] backend", version=os.getenv("RENDER_GIT_COMMIT", "0.2")[:7], lifespan=ciclo_de_vida)
+app = FastAPI(title="BREU backend", version=os.getenv("RENDER_GIT_COMMIT", "0.2")[:7], lifespan=ciclo_de_vida)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[o for o in os.getenv("FRONT_URL", "*").split(",") if o],
@@ -67,6 +67,11 @@ async def _fechar_ocorrencia(inc: dict) -> None:
 
 agrupador.ao_fechar.append(_fechar_ocorrencia)
 
+# Levantamento de danos do síndico (contrato v1.4, aditivo; rotas em levantamento.py)
+from .levantamento import criar_router as _lev_router  # noqa: E402
+lev = _lev_router(con, repo, prova, agrupador)
+app.include_router(lev)
+
 
 async def _agente_energia_voltou(inc: dict) -> None:
     # Em segundo plano: a volta da energia não espera o LLM.
@@ -84,7 +89,7 @@ def saude():
 
 @app.get("/api")
 def raiz():
-    return {"ok": True, "servico": "[Nome] backend", "versao": app.version}
+    return {"ok": True, "servico": "BREU backend", "versao": app.version}
 
 
 @app.post("/eventos", status_code=201)
@@ -218,6 +223,7 @@ def reiniciar():
     agrupador.zerar()
     repo.zerar()
     prova.zerar()
+    lev.zerar()
     motor.semear()
     return {"ok": True}
 
@@ -388,6 +394,7 @@ def obter_dossie(oc_id: str, predio_id: str | None = None):
     d = prova.dossie(oc_id, predio_id)
     if not d:
         raise HTTPException(404, "ocorrência ou incidente não encontrado")
+    d["danos_moradores"] = lev.anexo(oc_id, d["predio_id"])  # v1.4: levantamento consolidado ou null
     return d
 
 
@@ -479,6 +486,12 @@ def listar_casos(categoria: str | None = None, dano: str | None = None):
 @app.get("/semluz", include_in_schema=False)
 def front():
     return FileResponse(Path(__file__).parent / "static" / "app.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/m", include_in_schema=False)
+def front_mobile():
+    """Front mobile (390 px): mesmas rotas e o mesmo WebSocket do /app."""
+    return FileResponse(Path(__file__).parent / "static" / "mobile.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/", include_in_schema=False)

@@ -1,4 +1,4 @@
-# CLAUDE.md — [Nome] · Builders Day 1565 × Taicor
+# CLAUDE.md — BREU · Builders Day 1565 × Taicor
 
 > **PIVÔ (28/11, 11h50), já incorporado neste arquivo:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório são a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build; a concessionária é destinatária da reclamação. Resumo em `docs/13-pivo-prova-e-acao-conjunta.md`, que prevalece onde ainda houver conflito.
 
@@ -39,7 +39,7 @@ Três fontes de verdade do produto:
 | Relato gratuito | Link web, sem app, um toque em "Estou sem luz" | Abrangência em tempo real; voz para quem não paga |
 | Dados públicos | ANEEL, 1746, Alerta Rio (chuva e vento), agenda da concessionária. O INMET ficou fora do ar e não é citado | Prior por trecho e evidências de causa |
 
-Quem paga: o condomínio, desde o dia 1, via administradora (assinatura por R$/m²). Parcerias com advogados e associações de consumidores recebem casos com prova organizada (modelo depois do evento, dentro das regras da OAB). Vender para a Light está fora; outras concessionárias são roadmap, não moat. No pitch não se fala em "fase 1" e "fase 2".
+Quem paga: o condomínio, desde o dia 1, via administradora (assinatura de R$100 a R$300/mês, por faixa de consumo da área comum e estrutura de internet). Parcerias com advogados e associações de consumidores recebem casos com prova organizada (modelo depois do evento, dentro das regras da OAB). Vender para a Light está fora; outras concessionárias são roadmap, não moat. No pitch não se fala em "fase 1" e "fase 2".
 
 ## 2. Escopo congelado do MVP (27/11/2026, revisto no pivô de 28/11)
 
@@ -384,7 +384,7 @@ Também entram a metodologia do motor de causa (com as fórmulas), a visão da p
 - Nunca dar conselho jurídico nem inventar decisão judicial: casos semelhantes só reais e coletados à mão, ou o placeholder rotulado "exemplo".
 
 ## 11. Decisões em aberto (preencher no evento)
-- Nome do produto: o time decide no evento. Até lá, `[Nome]` numa constante única. "Rede de Pontos de Chakra" está aposentado.
+- Nome do produto: **BREU** (decidido pelo time em 28/11). "Rede de Pontos de Chakra" está aposentado.
 - Provedor e modelo do LLM: fechado, Claude Sonnet 5.5 (`claude-sonnet-5-5`).
 - Lacunas de contrato (seção 5.6), v1.1 (5.5), v1.2 e v1.3 (5.7): proposta pronta, `[Samuel valida]`
 - Casos semelhantes: **prontos** (28/11, 12h), 13 decisões públicas reais em `dataset/jurisprudencia.csv`, com os limites em `dataset/jurisprudencia.md` (números mascarados, ré nem sempre nomeada); recorte para `/data` no dia
@@ -395,6 +395,6 @@ Também entram a metodologia do motor de causa (com as fórmulas), a visão da p
 - Seed da demo: `20260729` (decidido em 28/11)
 - Contrato v1.1 aceito; para corrigir, versão e changelog conforme `docs/boaspraticas.md` §4.1
 - Escalonamento em dois degraus: reiterar a cobrança à concessionária em 30 min; ANEEL e Procon em 2 h. Em crise (mais de 20% dos trechos sem energia ao mesmo tempo, ou alerta de temporal do Alerta Rio), até 2 h a mais. Todos ajustáveis (decidido em 28/11)
-- Ticket: proporcional ao R$/m² do bairro, R$100/mês em Laranjeiras (~R$13 mil/m²), piso R$60 e teto R$180, parâmetros ajustáveis (decidido em 28/11)
+- Ticket: base por faixa de kWh da área comum (R$100 / R$130 / R$160), +R$20 se precisa de 4G, +R$30 por sensor extra, piso R$100, teto R$300; portaria remota não encarece, só dispensa o 4G (decidido em 28/11, tarde; substitui o R$/m²)
 - Na tela, "Força da prova" (Forte 3–4, Média 2, Fraca 0–1 de 4 provas) no lugar do anel, das barras e do "teto"; a % do motor fica no back, no contrato e na metodologia (28/11, 12h35)
 - Tempo de pitch e critérios da banca: fechados pelo README oficial (6 min; pesos em `docs/readmefirst.md` §2)
