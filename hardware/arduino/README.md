@@ -2,7 +2,13 @@
 
 > **Ilustração para a banca, não o sensor do produto.** Este Arduino existe para mostrar, na mesa, o caminho real de um evento: a "luz" cai → o sensor avisa → o back registra → o agente monta a prova. O botão faz o papel da rede elétrica, e os LEDs fazem o papel do prédio e de um eletrodoméstico. **O sensor de produção é diferente:** ver [Do protótipo ao sensor real](#do-protótipo-ao-sensor-real).
 
-**Vídeo (44 s):** [`video-prototipo.mp4`](video-prototipo.mp4). **É só uma representação:** o Arduino na protoboard ilustra como o Breu registra uma queda e ajuda no ressarcimento. Não é o sensor do produto, não está ligado à rede elétrica e não mede energia de verdade.
+## Demo
+
+<p align="center"><a href="video-prototipo.mp4"><img src="demo.gif" width="240" alt="Demonstração do protótipo: o botão derruba a luz, o LED da rede apaga e o sistema registra a queda"></a></p>
+
+<p align="center"><sub>Prévia em GIF, sem som. Vídeo completo com som (44 s): <a href="video-prototipo.mp4"><code>video-prototipo.mp4</code></a> · versão leve (3 MB): <a href="video-prototipo-leve.mp4"><code>video-prototipo-leve.mp4</code></a></sub></p>
+
+**É só uma representação:** o Arduino na protoboard ilustra como o Breu registra uma queda e ajuda no ressarcimento. Não é o sensor do produto, não está ligado à rede elétrica e não mede energia de verdade.
 
 O que é igual ao produto é o **contrato**: o Arduino manda, pela ponte, os mesmos eventos `POST /eventos` (`heartbeat`, `last_gasp`, `energia_voltou`) que o simulador e o sensor real mandariam. Trocar um pelo outro não muda o back nem o front.
 
