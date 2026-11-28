@@ -101,6 +101,7 @@ Além das 17 ferramentas anteriores (o `06` reescrito, em 28/11 12h15, organiza 
 - **Parcerias:** advogados e associações de consumidores recebem casos com prova organizada; o modelo de remuneração com eles segue as regras da OAB e fica para depois do evento.
 - **Roadmap, não moat:** com a base de quedas medidas, chegar a outras concessionárias com menos controle regulatório. Fala do pitch: "isso é roadmap; hoje defendemos o que já fazemos: a prova e a ação conjunta".
 - Seguradoras continuam como canal possível (prova de hora e duração para sinistro).
+- **Seguradora e direito de regresso (modelo possível, roadmap, não moat; verificado em 28/11):** quem paga o sinistro pode cobrar da distribuidora (Lei 15.040/2024 art. 94, em vigor desde dez/2025; Súmula 188 do STF), mas precisa provar o nexo causal, porque não herda a inversão do ônus do CDC (STJ Tema 1282, J15). Por isso a prova independente vale para ela: (1) dossiê B2B para instruir o regresso; (2) canal de venda junto do seguro condominial. Limites: laudo unilateral já foi derrubado (J12), consertar antes da vistoria pode prejudicar o pedido, o regresso vai só até o valor pago, e J14 (sem pedido administrativo prévio) é decisão isolada. Detalhe em `dataset/jurisprudencia.md`. Sem número de receita e sem parecer jurídico.
 
 ## 8. Pitch (6 min)
 

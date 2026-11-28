@@ -57,6 +57,7 @@ Contas: TAM C1 = 327.248 × R$1.200. SAM C1 = 1.025.417 ÷ 30 ≈ 34.200 prédio
 | Administradoras de condomínio | Principal | Um acordo abre centenas de prédios; comissão ou revenda | O prédio de Laranjeiras é administrado pela **Masset**. Apresentação possível, **não feita; não há parceria**. Carteira a confirmar |
 | Venda direta | Secundário | Autogestão ou síndico profissional | Depois do piloto |
 | Seguradoras | Canal e pagador | Desconto no seguro do condomínio com sensor; prova de hora e duração para sinistro | Hipótese, sem conversa |
+| Seguradoras (direito de regresso) | Modelo possível, roadmap, não moat | O seguro condominial costuma cobrir dano elétrico. Quem paga o sinistro pode cobrar da distribuidora (Lei 15.040/2024 art. 94; Súmula 188 do STF), mas precisa provar o nexo causal, porque não herda a inversão do ônus do CDC (STJ Tema 1282, J15 da amostra). Dois ângulos: (1) dossiê e prova B2B para a seguradora instruir o regresso; (2) canal de venda junto do seguro condominial. O condomínio recebe mais rápido e a seguradora recupera o que pagou | Verificado na lei e na amostra (10 de 15 casos são de seguradora); sem conversa, sem número de receita |
 | Advogados e associações de consumidores | Parceiros, não clientes | Recebem casos com o dossiê conjunto quando o administrativo não resolve | Modelo de remuneração depois do evento, dentro das regras da OAB; o produto não capta cliente |
 | Outras concessionárias | Roadmap, não moat | Com a base de quedas medidas, concessionárias com menos controle regulatório | Não é o plano de hoje |
 
@@ -82,3 +83,4 @@ Frase do pitch: "Vendemos via administradoras, sem custo de entrada pro condomí
 - *Qual número é chute?* 30 apartamentos por prédio, ticket de R$100, adoção de 5%, R$1 por apólice e R$300 mil por Prefeitura.
 - *E a Light?* Ela é destinatária da reclamação, não cliente. O produto funciona sem ela; a escada vai do pedido de ressarcimento à ouvidoria, à ANEEL e ao Procon, e depois ao advogado parceiro.
 - *Masset?* "Um canal possível", nunca "parceira".
+- *E a seguradora?* Quando paga o sinistro, ela pode cobrar da distribuidora (direito de regresso), mas tem de provar o nexo causal (STJ Tema 1282). O dossiê serve para ela também: é um modelo possível, roadmap, sem número. Limites em `dataset/jurisprudencia.md`: laudo unilateral já foi derrubado (J12), consertar antes da vistoria pode prejudicar o pedido, e o regresso vai só até o valor pago. Não é parecer jurídico.
