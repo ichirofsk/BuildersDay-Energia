@@ -66,6 +66,11 @@ async def _fechar_ocorrencia(inc: dict) -> None:
 
 agrupador.ao_fechar.append(_fechar_ocorrencia)
 
+# Levantamento de danos do síndico (contrato v1.4, aditivo; rotas em levantamento.py)
+from .levantamento import criar_router as _lev_router  # noqa: E402
+lev = _lev_router(con, repo, prova, agrupador)
+app.include_router(lev)
+
 
 @app.get("/saude")
 def saude():
@@ -210,6 +215,7 @@ def reiniciar():
     agrupador.zerar()
     repo.zerar()
     prova.zerar()
+    lev.zerar()
     motor.semear()
     return {"ok": True}
 
@@ -377,6 +383,7 @@ def obter_dossie(oc_id: str, predio_id: str | None = None):
     d = prova.dossie(oc_id, predio_id)
     if not d:
         raise HTTPException(404, "ocorrência ou incidente não encontrado")
+    d["danos_moradores"] = lev.anexo(oc_id, d["predio_id"])  # v1.4: levantamento consolidado ou null
     return d
 
 
