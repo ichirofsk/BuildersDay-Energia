@@ -110,10 +110,9 @@ body.semluz header,body.semluz #demo{display:none}body.semluz main{padding:0}bod
 <header>
   <div class="logo"><i></i><b id="nome">[Nome]</b><span class="soft s13">Registro independente da qualidade da energia · Laranjeiras</span></div>
   <nav>
-    <a href="#mapa" data-t="mapa">Mapa ao vivo</a>
-    <a href="#rel" data-t="rel">Relatório<span class="bd" id="bd-rel">1</span></a>
-    <a href="#dossie" data-t="dossie">Dossiê do prejuízo<span class="bd" id="bd-dossie">1</span></a>
-    <a href="#acao" data-t="acao">Ação conjunta</a>
+    <a href="#mapa" data-t="mapa">Mapa da queda</a>
+    <a href="#dos" data-t="dos">Seu caso<span class="bd" id="bd-dos">1</span></a>
+    <a href="#rel" data-t="rel">Provas<span class="bd" id="bd-rel">1</span></a>
     <a href="#mob" data-t="mob">Estou sem luz</a>
   </nav>
   <span id="relogio">--:--:--</span>
@@ -138,11 +137,8 @@ body.semluz header,body.semluz #demo{display:none}body.semluz main{padding:0}bod
 <!-- ================= RELATÓRIO ================= -->
 <section id="t-rel"></section>
 
-<!-- ================= DOSSIÊ ================= -->
-<section id="t-dossie"></section>
-
-<!-- ================= AÇÃO CONJUNTA ================= -->
-<section id="t-acao"></section>
+<!-- ================= SEU CASO ================= -->
+<section id="t-dos"></section>
 
 <!-- ================= ESTOU SEM LUZ ================= -->
 <section id="t-mob"><div class="g2" style="align-items:start">
@@ -253,13 +249,13 @@ function trata(d){
       if(antes!==d.status&&d.status==='sem_energia') ev(p.ancora?`last_gasp ${p.trecho_id} (âncora ${p.ponto_id})`:`last_gasp ${p.ponto_id}`, p.ancora?'amber':'');
       if(antes==='sem_energia'&&d.status==='energizado'&&p.ancora) ev(`energia_voltou ${p.trecho_id} (âncora ${p.ponto_id})`,'cyan');
       renderKpis(); break; }
-  case 'incidente_aberto': S.inc={...d,status:'aberto',predio_ids:[]}; S.oc=null; S.passos=[]; S.erro=null; S.fim=null; S.confirmado=null;
+  case 'incidente_aberto': S.inc={...d,status:'aberto',predio_ids:[]}; S.oc=null; prejuizos=null; escada={feito:0,horas:[]}; S.acao=null; S.passos=[]; S.erro=null; S.fim=null; S.confirmado=null;
       j('/incidentes?abertos=true').then(l=>{ const i=l.find(x=>x.incidente_id===d.incidente_id); if(i){S.inc=i; render();} });
       ev(`incidente aberto · falha ${d.tipo_falha} · ${d.predios_afetados} prédios`,'amber'); desenharArea(); if(d.tipo_falha==='rede') momentoQueda(d); render(); break;
   case 'agente_passo': S.passos.push(d); ev(`agente → ${d.ferramenta}`); render(); break;
   case 'agente_erro': S.erro=d; ev('agente indisponível, tente de novo','red'); render(); break;
   case 'ocorrencia_enviada': S.oc=d; ev(`POST /ocorrencias → 201 ${d.protocolo}`,'amber'); if(d.acionamentos.includes('comlurb')) ev('Comlurb: pedido de desobstrução e poda enviado');
-      ['rel','dossie'].forEach(t=>{ if(location.hash!=='#'+t) $('#bd-'+t).style.display='flex'; }); desenharArea(); render(); break;
+      ['rel','dos'].forEach(t=>{ if(location.hash!=='#'+t) $('#bd-'+t).style.display='flex'; }); desenharArea(); render(); break;
   case 'relato_recebido': S.relatos.push(d); ev(`relato ${d.canal} · ${d.origem_local}${d.relato_id===meuRelato()?' · você':''}`); desenharRelatos(); renderKpis(); break;
   case 'causa_confirmada': S.confirmado=d; if(S.oc){S.oc.causa_confirmada=d.causa_confirmada;S.oc.confirmado_por=d.confirmado_por;S.oc.confirmado_em=d.confirmado_em;} ev(`causa confirmada · ${d.causa_confirmada} · ${d.confirmado_por}`,'green'); render(); break;
   case 'energia_voltou': S.fim=d; if(S.inc) S.inc.status='fechado'; if(S.oc){S.oc.fim=d.fim;S.oc.duracao_min=d.duracao_min;} ev(`relatório fechado · duração ${mmss(d.duracao_min*60)} · pergunta ao síndico a causa real`,'cyan'); desenharArea(); render(); break;
@@ -273,7 +269,7 @@ function renderKpis(){ const ps=Object.values(S.pontos); const sem=ps.filter(p=>
   $('#sub-mapa').textContent = sem&&S.inc ? `Queda em ${S.inc.trecho_ids.length} trecho(s) desde ${hm(S.inc.inicio)}` : S.fim ? `Energia voltou às ${hm(S.fim.fim)} · registro fechado` : 'Todos os trechos com energia · fontes: sensores próprios, relatos e dados públicos';
 }
 function decorrido(){ if(!S.inc) return 0; const fim=S.fim?new Date(S.fim.fim):new Date(); return (fim-new Date(S.inc.inicio))/1000; }
-function tituloCausa(){ if(!S.oc) return 'Falha de rede'; const c=S.oc.causa_confirmada||S.oc.causa_provavel.categoria; const n=CAUSA[c]||c; return S.oc.causa_confirmada? n+' · confirmada' : S.oc.causa_provavel.confianca!=null? n+' · '+pct(S.oc.causa_provavel.confianca) : 'Causa em investigação'; }
+function tituloCausa(){ if(!S.oc) return 'Falha de rede'; const c=S.oc.causa_confirmada||S.oc.causa_provavel.categoria; const n=CAUSA[c]||c; return S.oc.causa_confirmada? n+' · confirmada' : S.oc.causa_provavel.confianca!=null? n+' · provável' : 'Causa em investigação'; }
 function renderInc(){
   const p=$('#p-inc'); const i=S.inc;
   if(!i){ p.className='painel'; p.innerHTML='<div class="ph">Incidente</div><div class="soft">Nenhuma queda agora. Use “Derrubar trafo-lrj-07” para simular o vendaval.</div>'; return; }
@@ -288,25 +284,12 @@ function renderInc(){
    <div class="sg" style="font-size:20px;margin:6px 0">${esc(i.tipo_falha==='rede'?tituloCausa():'Falha local · um prédio só')}</div>
    <div class="s13 soft">${i.pontos_afetados} pontos · ${i.predios_afetados} prédios · ${S.relatos.filter(r=>r.incidente_id===i.incidente_id).length} relatos · desde ${hm(i.inicio)}</div>
    <div class="s13" style="margin:10px 0">${status}</div>
-   ${S.oc?'<a href="#rel"><button class="pri">Ver relatório</button></a>':''}`;
+   ${S.oc?'<a href="#dos"><button class="pri">Ver seu caso</button></a> <a href="#rel"><button>Ver provas</button></a>':''}`;
 }
 function porque(){
   const ms = S.oc ? S.oc.motivos : [];
   if(!ms.length){ const vistos=S.passos.filter(p=>/sinal|vento|chamado|simult/.test(p.resultado||'')); if(!vistos.length) return '<div class="item softd">Aguardando os sinais<br><small>Sensores, clima e 1746</small></div>'; return vistos.map(p=>`<div class="item"><b style="font-size:14px">${esc(p.titulo)}</b><br><small class="soft">${esc(p.resultado)}</small></div>`).join(''); }
-  return ms.map(m=>{ const s=SINAL[m.sinal]||[m.sinal,'']; return `<div class="item"><b style="font-size:14px">${esc(s[0])}${m.medida?' · '+esc(m.medida):''}</b><br><small class="soft">${esc(m.fonte||s[1])} · ×${m.fator}</small></div>`; }).join('');
-}
-function barras(){
-  const pr=S.oc&&S.oc.motor&&S.oc.motor.probabilidades; if(!pr) return '';
-  const topo=S.oc.causa_provavel.confianca; let outras=0; const linhas=[];
-  pr.forEach((p,k)=>{ const v = k===0 && topo!=null ? topo : p.prob; if(k>0&&p.prob<.01){outras+=p.prob;return;} linhas.push([CAUSA[p.causa]||p.causa,v,k===0]); });
-  if(outras) linhas.push(['Outras',outras,false]);
-  return '<div class="ph" style="margin-top:14px">Causas consideradas</div>'+linhas.map(([n,v,t])=>`<div class="barra"><span>${n}</span><div class="trilho"><i style="width:${Math.max(1.2,v*100)}%;background:${t?'var(--amber)':'var(--softd)'}"></i></div><span class="mono" style="font-size:12px;font-weight:700">${(v*100).toFixed(v<.1?1:0)}%</span></div>`).join('');
-}
-function anel(){
-  const oc=S.oc; const conf=oc?oc.causa_provavel.confianca:null; const conf2=oc&&oc.causa_confirmada;
-  const c=2*Math.PI*60, f=conf2?1:(conf||0), cor=conf2?(oc.confirmado_por==='concessionaria'?'var(--green2)':'var(--green)'):'var(--amber)';
-  return `<div style="text-align:center"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="60" fill="none" stroke="var(--ink2)" stroke-width="12"/><circle cx="66" cy="66" r="60" fill="none" stroke="${cor}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 66 66)" style="transition:stroke-dasharray .6s"/><text x="66" y="77" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="32" fill="${conf2?cor:'var(--paper)'}">${conf2?'✓':conf!=null?pct(conf):'—'}</text></svg>
-   <div class="s13 soft">${conf2?'causa confirmada':oc?(conf!=null?'chance de ser '+(CAUSA[oc.causa_provavel.categoria]||'').toLowerCase():'causa em investigação'):'calculando'}</div><div class="s13 softd">${conf2?'o motor previa '+pct(conf):conf!=null?'(teto sem confirmação)':''}</div></div>`;
+  return ms.map(m=>{ const s=SINAL[m.sinal]||[m.sinal,'']; return `<div class="item"><b style="font-size:14px">${esc(s[0])}${m.medida?' · '+esc(m.medida):''}</b><br><small class="soft">${esc(m.fonte||s[1])}</small></div>`; }).join('');
 }
 function renderRel(){
   const el=$('#t-rel'); const i=S.inc, oc=S.oc;
@@ -314,7 +297,7 @@ function renderRel(){
   const cat=oc?(oc.causa_confirmada||oc.causa_provavel.categoria):null;
   const titulo=!oc?'Analisando queda em Laranjeiras':cat==='arvore'?'Queda por árvore na rede aérea':cat==='desconhecida'?'Queda de rede · causa em investigação':'Queda por '+(CAUSA[cat]||cat).toLowerCase();
   const g=oc?oc.gravidade:null;
-  const selo=!oc?'':oc.causa_confirmada?(oc.confirmado_por==='concessionaria'?'<span class="chip" style="background:var(--green2);border-color:var(--green2)">✓✓ Confirmada pela concessionária</span>':'<span class="chip green" style="border-color:var(--green);background:rgba(91,214,138,.15)">✓ Confirmada no local</span>'):oc.causa_provavel.confianca!=null?`<span class="chip amber" style="border-color:rgba(255,182,39,.5);background:rgba(255,182,39,.15)">Provável · ${pct(oc.causa_provavel.confianca)}</span>`:'<span class="chip softd">Em investigação</span>';
+  const selo=!oc?'':oc.causa_confirmada?(oc.confirmado_por==='concessionaria'?'<span class="chip" style="background:var(--green2);border-color:var(--green2)">✓✓ Confirmada pela concessionária</span>':'<span class="chip green" style="border-color:var(--green);background:rgba(91,214,138,.15)">✓ Confirmada no local</span>'):oc.causa_provavel.confianca!=null?'<span class="chip amber" style="border-color:rgba(255,182,39,.5);background:rgba(255,182,39,.15)">Provável</span>':'<span class="chip softd">Em investigação</span>';
   const tit=S.passos.map(p=>`<div class="passo"><div class="n">✓</div><div><b style="font-size:15px">${esc(p.titulo)}</b> <span class="mono softd" style="font-size:12px">${esc(p.ferramenta)}</span><div class="soft" style="font-size:15px">${esc(p.resultado)}${p.fonte?` · <span class="mono cyan" style="font-size:12px">${esc(p.fonte)}</span>`:''}</div></div>${p.conclusao?`<span class="pil ${p.ferramenta==='calcular_probabilidades'?'a':''}">${esc(p.conclusao)}</span>`:'<span></span>'}</div>`).join('')
      + (!oc&&!S.erro?'<div class="passo and"><div class="n">…</div><div class="soft">Agente trabalhando…</div><span></span></div>':'')
      + (S.erro&&!oc?`<div class="item red">Agente indisponível, tente de novo. <button onclick="tentar()">Tentar de novo</button><br><small class="softd">${esc(S.erro.detalhe||'')}</small></div>`:'');
@@ -334,11 +317,12 @@ function renderRel(){
   <div class="g-rel"><div class="col">
    <div class="painel"><div style="display:grid;grid-template-columns:1fr 150px;gap:12px;align-items:center"><div>
      <div class="ph">Causa ${selo}</div><div class="sg" style="font-size:34px">${oc?(CAUSA[cat]||cat):'Calculando…'}</div>
-     ${oc?`<div class="s13 soft">Categoria <span class="mono">${cat}</span> · uma de 8${oc.causa_confirmada&&oc.causa_confirmada!==oc.causa_provavel.categoria?` · o motor previa <span class="mono">${oc.causa_provavel.categoria}</span> (${pct(oc.causa_provavel.confianca)})`:''}</div>`:''}
-    </div>${anel()}</div>
-    <div class="ph" style="margin-top:14px">Por quê</div>${porque()}${barras()}
+     ${oc?`<div class="s13 soft">Categoria <span class="mono">${cat}</span> · uma de 8${oc.causa_confirmada&&oc.causa_confirmada!==oc.causa_provavel.categoria?` · o motor previa <span class="mono">${oc.causa_provavel.categoria}</span>`:''}</div>`:''}
+    </div></div>
+    ${forca()}
+    <div class="ph" style="margin-top:14px">Por quê</div>${porque()}
     ${oc&&oc.explicacao?`<p class="soft" style="font-size:14px">${esc(oc.explicacao)}</p>`:''}
-    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px" class="s13"><span class="soft">${oc&&oc.causa_confirmada?'':'Estimativa. Confirmada quando o síndico mandar foto ou a concessionária fechar a ocorrência.'}</span><a class="cyan" target="_blank" href="https://github.com/ichirofsk/BuildersDay-Energia/blob/main/docs/05b-metodologia-motor-de-causa.md">Ver metodologia ↗</a></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px" class="s13"><span class="soft">${oc&&oc.causa_confirmada?'':'Causa provável. Uma foto do síndico ou o fechamento da distribuidora confirmam e aumentam o peso.'}</span><a class="cyan" target="_blank" href="https://github.com/ichirofsk/BuildersDay-Energia/blob/main/docs/05b-metodologia-motor-de-causa.md">Ver metodologia ↗</a></div>
     ${oc?caixaConfirmacao():''}
    </div>
    <div class="painel"><div class="ph">Como o agente chegou lá</div>${tit||'<div class="soft">Aguardando</div>'}</div>
@@ -348,7 +332,8 @@ function renderRel(){
    <div class="painel"><div class="ph">Acionamentos</div>
      <div class="item" style="display:flex;justify-content:space-between"><span>Light · API proposta</span><span class="mono cyan" style="font-size:12px;font-weight:700">${oc?oc.protocolo:'pendente'}</span></div>
      <div class="item" style="display:flex;justify-content:space-between"><span>Comlurb · desobstrução e poda</span><span class="mono cyan" style="font-size:12px;font-weight:700">${oc?(oc.acionamentos.includes('comlurb')?'pedido enviado':'não se aplica'):'pendente'}</span></div>
-     <div class="item soft s13" style="display:flex;justify-content:space-between"><span>Dossiê do prejuízo e ação conjunta</span><a class="cyan" href="#dossie">${oc?'pronto →':'aguardando'}</a></div></div>
+     </div>
+   ${oc?'<a href="#dos"><button class="pri" style="width:100%">Montar dossiê de ressarcimento →</button></a>':''}
    <div class="painel" style="border-color:rgba(76,201,240,.25)"><div class="ph cyan">🛡 Registro independente</div><p class="soft" style="font-size:14px;margin-top:0">Medido pelos sensores do bairro, não pela concessionária. Vale como prova para ressarcimento.</p>
      <div class="tl">
       <span class="mono cyan">${hhmm(i.inicio)}</span><span>Queda medida por ${i.trecho_ids.length} sensor(es) âncora (${i.trecho_ids.join(', ')})</span>
@@ -376,66 +361,117 @@ function caixaConfirmacao(){
 async function confirmar(c){ modoErrou=false; await j('/ocorrencias/'+S.oc.ocorrencia_id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({causa_confirmada:c,confirmado_por:'sindico'})}); }
 async function tentar(){ S.erro=null; S.passos=[]; render(); try{ await post('/agente/'+S.inc.incidente_id+'/rodar'); }catch(e){ alert(e.message); } }
 
-/* ---------- dossiê ---------- */
-let dossieCache=null, casosCache=null;
-async function renderDossie(){
-  const el=$('#t-dossie');
-  if(!S.oc){ el.innerHTML='<div class="vazio"><h2 style="font-size:28px;color:var(--paper)">Nenhum dossiê ainda</h2><p>O dossiê do prejuízo nasce do relatório, quando o agente registra uma queda de rede.</p></div>'; return; }
-  const pid=S.dossiePredio||'';
-  try{ dossieCache=await j(`/dossies/${S.oc.ocorrencia_id}${pid?'?predio_id='+pid:''}`); }catch(e){ el.innerHTML='<div class="vazio">'+esc(e.message)+'</div>'; return; }
+/* ---------- força da prova (sem %; a confiança fica no back) ---------- */
+function provas(){
+  const oc=S.oc, i=S.inc, ps=S.passos;
+  const passo=f=>ps.find(p=>p.ferramenta===f);
+  const trecho=passo('consultar_trecho'), c1746=passo('buscar_chamados_1746'), vento=passo('buscar_vento'), motor=passo('calcular_probabilidades');
+  const nConf = oc&&oc.motor&&oc.motor.priors_usados ? Object.values(oc.motor.priors_usados.n_confirmadas||{}).reduce((a,b)=>a+b,0) : 0;
+  const motivo = s => oc && (oc.motor&&oc.motor.probabilidades) && (oc.motivos||[]).find(m=>m.sinal===s);
+  return [
+    {txt:'Falha na rede da rua, não no prédio', ok: !!(i&&i.tipo_falha==='rede'&&(trecho||oc)), det: i?`${i.predios_afetados} prédios caíram juntos, medidos pelos sensores âncora`:''},
+    {txt:'Quedas repetidas no mesmo trecho', ok: nConf>0, det: nConf?`${nConf} quedas com causa confirmada no ${i.trecho_ids[0]} (histórico simulado)`:(motor||oc?'sem histórico no trecho':'')},
+    {txt:'Vento abaixo de temporal', ok:false, det: vento?`${(vento.resultado.match(/\(([^)]+)\)/)||[])[1]||''} · limiar de temporal a validar`:''},
+    {txt:'Pedido de poda ignorado (1746)', ok: !!((c1746&&/= 1/.test(c1746.resultado))||motivo('chamado_1746')), det: c1746?c1746.resultado.replace(/^chamado_1746 = \d \(|\)$/g,''):''},
+  ];
+}
+function forca(duas){
+  const pv=provas(), n=pv.filter(p=>p.ok).length, comecou=S.passos.length||S.oc;
+  const [nivel,cor]= !comecou?['—','var(--softd)']: n>=3?['Forte','var(--green)']: n===2?['Média','var(--amber)']:['Fraca','var(--red)'];
+  const oc=S.oc; const regra=oc&&oc.motor&&oc.motor.regra_aplicada;
+  const selo = oc&&oc.causa_confirmada ? (oc.confirmado_por==='concessionaria'?'<span class="chip" style="background:var(--green2);border-color:var(--green2)">✓✓ Confirmada pela concessionária</span>':'<span class="chip green" style="border-color:var(--green);background:rgba(91,214,138,.15)">✓ Confirmada no local</span>') : '';
+  return `<div style="margin-top:12px;max-width:${duas?'none':'420px'}"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><span class="s13 soft">Força da prova</span><span class="sg" style="font-size:30px;color:${cor}">${regra?'Decidido pela regra':nivel}</span>${selo}</div>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0">${[0,1,2,3].map(k=>`<i style="height:8px;border-radius:4px;background:${k<n&&comecou?cor:'var(--ink2)'};transition:background .4s"></i>`).join('')}</div>
+   <div style="display:grid;grid-template-columns:${duas?'1fr 1fr':'1fr'};gap:2px 16px" class="s13">${pv.map(p=>`<div style="color:${p.ok?'var(--paper)':'var(--softd)'}">${p.ok?'✓':'○'} ${p.txt}${p.det?`<br><small class="softd" style="margin-left:16px">${esc(p.det)}</small>`:''}</div>`).join('')}</div></div>`;
+}
+
+/* ---------- Seu caso (#dos) ---------- */
+let dossieCache=null, casosCache=null, escada={feito:0,horas:[]}, prejuizos=null;
+const PREJ_EXEMPLO=[["Bomba d’água: motor queimado na volta da energia",2800],["Placa do portão eletrônico",1200],["Elevador: chamada técnica e reparo",1900],["Alimentos perdidos (4 apartamentos)",950]];
+const DEGRAUS=[["Pedido de ressarcimento à distribuidora","O agente monta o pedido com o dossiê e as provas. O síndico revisa e envia.","Gerar pedido"],["Ouvidoria da distribuidora","Se o pedido for negado ou ficar sem resposta no prazo da distribuidora.","Abrir na ouvidoria"],["ANEEL e Procon","Reclamação com a linha do tempo medida pelos sensores, não pela distribuidora.","Preparar reclamação"],["Advogado parceiro","Se o síndico quiser levar adiante, o agente encaminha o dossiê completo.","Encaminhar dossiê"]];
+const CASOS_DEMO=['J08','J10','J12','J13'];
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+async function renderCaso(){
+  const el=$('#t-dos');
+  if(!S.oc||!S.inc||S.inc.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><div style="font-size:40px">🛡</div><h2 style="font-size:28px;color:var(--paper)">Nenhum dossiê ainda</h2><p>Quando os sensores registram uma queda, o agente monta aqui o dossiê do prejuízo do condomínio.</p></div>'; return; }
+  const meu = S.inc.predio_ids.includes('cond-rua-pires-almeida-120')?'cond-rua-pires-almeida-120':S.inc.predio_ids[0];
+  try{ dossieCache=await j(`/dossies/${S.oc.ocorrencia_id}?predio_id=${meu}`); }catch(e){ el.innerHTML='<div class="vazio">'+esc(e.message)+'</div>'; return; }
   if(!casosCache) casosCache=await j('/casos-semelhantes?categoria='+S.oc.causa_provavel.categoria);
-  const d=dossieCache, m=d.medido; S.dossiePredio=d.predio_id;
-  const preds=(S.inc&&S.inc.predio_ids)||[d.predio_id];
-  el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end">
-   <div><div class="mono soft s13">${d.ocorrencia_id} · hash ${d.hash_registro}</div><h1 style="font-size:clamp(28px,3.5vw,42px);margin:6px 0">Dossiê do prejuízo</h1>
-   <span class="chip selo">🛡 ${esc(d.selo)}</span> <span class="chip softd">nomes simulados</span></div>
-   <div style="min-width:260px"><small class="soft">Prédio</small><select onchange="S.dossiePredio=this.value;renderDossie()">${preds.map(p=>`<option value="${p}" ${p===d.predio_id?'selected':''}>${esc(nomeSim(p))}</option>`).join('')}</select></div></div>
-  <div class="g2" style="margin-top:16px"><div class="col">
-   <div class="painel"><div class="ph cyan">Medido pelos sensores</div>
-    <div class="tl"><span class="soft">Início</span><span class="mono">${hm(m.inicio)}</span><span class="soft">Volta</span><span class="mono">${m.fim?hm(m.fim):'ainda sem energia'}</span>
-     <span class="soft">Duração</span><span class="mono">${m.duracao_min!=null?mmss(m.duracao_min*60):mmss(decorrido())+' (contando)'}</span>
-     <span class="soft">Abrangência</span><span>${m.pontos_afetados} pontos · ${m.predios_afetados} prédios · ${m.trecho_ids.join(', ')}</span>
-     <span class="soft">Causa</span><span>${CAUSA[m.causa_provavel.categoria]} · ${m.causa_provavel.confianca!=null?'provável, '+pct(m.causa_provavel.confianca):'em investigação'}</span>
-     <span class="soft">Protocolo</span><span class="mono">${m.protocolo_concessionaria} · ${hm(m.protocolo_enviado_em)}</span></div>
-    <div class="ph" style="margin-top:12px">Evidências</div>${(m.causa_provavel.evidencias||[]).map(e=>`<div class="item s13">${esc(e)}</div>`).join('')}
-    <div class="ph" style="margin-top:12px">Linha do tempo do registro (${d.linha_do_tempo.length} eventos)</div>
-    <div style="max-height:180px;overflow:auto" class="mono s13">${d.linha_do_tempo.map(e=>`<div><span class="cyan">${hm(e.timestamp)}</span> ${e.tipo} ${e.ponto_id} <span class="softd">#${e.hash}</span></div>`).join('')}</div></div>
-   <div class="painel"><div class="ph">Casos semelhantes <span class="chip softd">${casosCache.rotulo==='exemplo'?'exemplo':'amostra'}</span></div><p class="s13 soft" style="margin-top:0">${esc(casosCache.aviso)}</p>
-    ${casosCache.casos.map(c=>`<div class="item s13">${c.processo?`<b class="mono">${esc(c.processo)}</b> · ${esc(c.tribunal)} · ${esc(c.data)}<br>`:'<span class="softd">exemplo · </span>'}${esc(c.resumo)}${c.link?` <a class="cyan" target="_blank" href="${esc(c.link)}">link</a>`:''}</div>`).join('')}</div>
+  if(!S.acao||S.acao.incidente_id!==S.inc.incidente_id) S.acao=await j('/acao-conjunta/'+S.inc.incidente_id);
+  if(prejuizos===null) prejuizos=(dossieCache.danos||[]).map(d=>[d.descricao,d.valor_estimado_pelo_sindico]);
+  const d=dossieCache, m=d.medido, oc=S.oc, a=S.acao;
+  const total=prejuizos.reduce((s,p)=>s+(Number(p[1])||0),0);
+  const dur=m.duracao_min!=null?m.duracao_min*60:decorrido();
+  const hmm=s=>{s=Math.floor(s/60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+  const cat=CAUSA[oc.causa_confirmada||oc.causa_provavel.categoria];
+  const casos=(casosCache.rotulo==='exemplo'?casosCache.casos:CASOS_DEMO.map(id=>casosCache.casos.find(c=>c.id===id)).filter(Boolean));
+  const statusPedido = escada.feito>0?['Pedido enviado às '+escada.horas[0],'prazo de resposta da distribuidora correndo',true]: total?['Pedido pronto para enviar','ressarcimento à distribuidora',false]:['Pedido aguardando os prejuízos','',false];
+  const eu=a.predios.find(p=>p.predio_id===meu);
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
+   <div><div class="mono softd s13">${esc(nomeSim(meu))} · ${m.trecho_ids[0]} · ${oc.ocorrencia_id}</div>
+   <h1 style="font-size:30px;margin:6px 0">Seu prédio ficou sem luz às ${hhmm(m.inicio)}</h1>
+   <div class="soft" style="font-size:15px">O agente juntou as provas e montou o pedido. Falta você: confira os prejuízos e envie.</div></div>
+   <span class="chip softd">DADOS DE CENÁRIO</span></div>
+  <div class="faixa">
+   <div><small class="soft">${m.fim?'duração medida':'sem energia até agora'}</small><b class="amber" style="font-size:28px">${hmm(dur)}</b></div>
+   <div><small class="soft">prédios caíram juntos</small><b class="amber" style="font-size:28px">${m.predios_afetados}</b></div>
+   <div>${total?`<small class="soft">prejuízo declarado</small><b class="amber" style="font-size:28px">R$ ${total.toLocaleString('pt-BR')}</b>`:`<small class="soft">prejuízo</small><div style="font-size:16px;margin:6px 0">Ainda não informado</div><small class="softd">liste os danos (elevador, equipamentos, alimentos)</small><br><button class="pri" style="margin-top:6px" onclick="document.getElementById('prej-novo').scrollIntoView({block:'center'});document.getElementById('prej-desc').focus()">Adicionar prejuízo</button>`}</div>
+   <div style="${statusPedido[2]?'border:1px solid var(--green)':''}"><small class="soft">status do pedido</small><div style="font-size:17px;margin:6px 0;${statusPedido[2]?'color:var(--green)':''}">${statusPedido[0]}</div><small class="soft">${statusPedido[1]}</small></div>
+  </div>
+  <div class="painel" style="border-color:rgba(255,182,39,.35);margin-bottom:16px"><div class="ph">🛡 Por que isso fortalece seu caso</div>${forca(true)}
+   <p class="soft" style="font-size:14px">Causa provável: ${cat} (${oc.causa_confirmada?'confirmada':'provável'}). O que importa para você não é o diagnóstico, é que ele derruba as defesas da distribuidora:</p>
+   <div class="g2" style="gap:10px">${argumentos(m).map(x=>`<div class="item"><b style="font-size:14px">${x[0]?'✓':'○'} ${esc(x[1])}</b><div class="s13 soft">${esc(x[2])}</div><div class="amber" style="font-size:12px">derruba: “${esc(x[3])}”</div></div>`).join('')}</div>
+   <p class="s13 softd">Confirmar a causa com foto (em Provas) aumenta o peso. O agente organiza provas; não é orientação jurídica.</p></div>
+  <div class="g2" style="grid-template-columns:1.1fr 1fr"><div class="col">
+   <div class="painel"><div class="ph">▤ Dossiê do prejuízo</div>
+    <div class="cyan s13" style="font-weight:600;text-transform:uppercase">Linha do tempo</div>
+    <div class="tl" style="margin-bottom:12px">
+     <span class="mono cyan">${hhmm(m.inicio)}</span><span>Queda medida pelos sensores âncora (${m.trecho_ids.join(', ')})</span>
+     <span class="mono cyan">${hhmm(m.protocolo_enviado_em)}</span><span>Protocolo ${m.protocolo_concessionaria} entregue à distribuidora</span>
+     ${oc.acionamentos.includes('comlurb')?`<span class="mono cyan">${hhmm(m.protocolo_enviado_em)}</span><span>Pedido à Comlurb: desobstrução e poda (simulado)</span>`:''}
+     ${oc.causa_confirmada?`<span class="mono green">${hhmm(oc.confirmado_em)}</span><span class="green">Causa confirmada: ${CAUSA[oc.causa_confirmada]}</span>`:''}
+     ${m.fim?`<span class="mono cyan">${hhmm(m.fim)}</span><span>Energia voltou, medida pelos sensores âncora</span>`:'<span class="softd">—</span><span class="softd">Volta: aguardando os sensores âncora</span>'}</div>
+    <div class="cyan s13" style="font-weight:600;text-transform:uppercase">Prejuízos (o síndico preenche)</div>
+    <div id="prej">${prejuizos.map((p,k)=>`<div style="display:grid;grid-template-columns:1fr 120px 32px;gap:6px;margin:6px 0;align-items:center"><input value="${esc(p[0])}" onchange="prejuizos[${k}][0]=this.value"><input type="number" value="${p[1]??''}" placeholder="R$" oninput="prejuizos[${k}][1]=this.value?Number(this.value):null;atualizarTotal()" onchange="renderCaso()"><button onclick="prejuizos.splice(${k},1);salvarPrej()">✕</button></div>`).join('')}</div>
+    <div id="prej-novo" style="display:grid;grid-template-columns:1fr 120px auto;gap:6px;margin:6px 0"><input id="prej-desc" placeholder="Outro prejuízo (ex.: geladeira do zelador)"><input id="prej-val" type="number" placeholder="R$"><button onclick="addPrej()">Adicionar</button></div>
+    ${prejuizos.length?'':'<button onclick="prejuizos=PREJ_EXEMPLO.map(x=>[...x]);salvarPrej()">Preencher exemplo (demo)</button>'}
+    <p class="s13 softd">Valores de exemplo. No produto, cada item leva foto e nota fiscal.</p>
+    <div class="cyan s13" style="font-weight:600;text-transform:uppercase">Trilha de evidências</div>
+    <div class="s13">${[
+      [true,`Queda e volta medidas pelos âncoras (registro independente · hash ${d.hash_registro})`],
+      [true,`Protocolo na distribuidora: ${m.protocolo_concessionaria}`],
+      [S.relatos.length>0,`${S.relatos.length} relato(s) pelo link "Estou sem luz"`],
+      [false,'Confirmação do síndico: sem resposta (o dossiê segue sem ela)'],
+      ...(m.causa_provavel.evidencias||[]).map(e=>[true,e]),
+      [false,'Fotos e notas fiscais (ilustrativas)']].map(([ok,t])=>`<div style="color:${ok?'var(--paper)':'var(--softd)'}">${ok?'✓':'○'} ${esc(t)}</div>`).join('')}</div></div>
   </div><div class="col">
-   <div class="painel"><div class="ph">Danos · preenchido pelo síndico</div><p class="s13 soft" style="margin-top:0">O agente nunca estima valores. Campos em branco até o síndico preencher.</p>
-    <div id="danos">${(d.danos.length?d.danos:[{}]).map(linhaDano).join('')}</div>
-    <button onclick="$('#danos').insertAdjacentHTML('beforeend',linhaDano({}))">+ Dano</button> <button class="pri" onclick="salvarDanos()">Salvar danos</button> <span id="danos-ok" class="s13 green"></span></div>
-   <div class="painel acao"><div class="ph amber">Escada de reclamação</div>
-    ${d.escada.degraus.map(g=>`<div class="item" style="${g.degrau===d.escada.degrau_atual?'border:1px solid var(--amber)':''}"><b>${g.degrau}. ${esc(g.titulo)}</b><br><small class="soft">quem envia: ${g.quem_envia}${g.prazo?' · prazo: '+esc(g.prazo):''}</small></div>`).join('')}
-    <div class="ph" style="margin-top:12px">Pedido pronto (degrau ${d.escada.degrau_atual})</div><div class="item s13">${esc(d.escada.pedido_pronto)}</div>
-    <p class="s13 softd">${esc(d.escada.aviso)}</p>
-    <a href="#acao"><button class="pri">Agir junto com os outros prédios →</button></a></div>
+   <div class="painel"><div class="ph">↗ Seu pedido de ressarcimento</div><p class="soft" style="font-size:14px;margin-top:0">Começa só com o seu prédio: o agente leva o seu dossiê pela via administrativa, um degrau de cada vez.</p>
+    ${DEGRAUS.map((g,k)=>{ const feito=k<escada.feito, atual=k===escada.feito; return `<div style="display:grid;grid-template-columns:30px 1fr;gap:10px;margin:10px 0;opacity:${feito||atual?1:.55}"><div class="n" style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:${feito?'var(--green)':atual?'var(--amber)':'var(--card)'};color:var(--ink)">${feito?'✓':k+1}</div><div><b>${g[0]}</b><div class="s13 soft">${g[1]}</div>${feito?`<div class="s13 green">${k===0?'pedido enviado':'feito'} às ${escada.horas[k]} (simulado)</div>`:atual?`<button class="${k===0?'pri':''}" style="margin-top:6px" onclick="degrau(${k})" ${k===0&&!total?'disabled title="informe os prejuízos primeiro"':''}>${g[2]}</button>`:''}</div></div>`; }).join('')}
+    ${escada.feito===0?`<details class="s13"><summary class="cyan">Ver o pedido pronto</summary><div class="item">${esc(d.escada.pedido_pronto)}${total?` Prejuízo declarado pelo síndico: R$ ${total.toLocaleString('pt-BR')}.`:''}</div></details>`:''}
+    <p class="s13 softd">O agente organiza provas, prazos e documentos. Ele não dá orientação jurídica; a decisão de cada passo é do síndico.</p></div>
+   <div class="painel"><div class="ph">↗ Casos semelhantes</div>
+    ${casos.map(c=>{ const fav=c.favoravel_consumidor!=='nao'; const dt=c.data?MESES[Number(c.data.slice(5,7))-1]+'/'+c.data.slice(0,4):'data a confirmar';
+      return `<div class="item s13"><div style="display:flex;justify-content:space-between;gap:6px"><span class="mono" style="font-size:12px;padding:2px 6px;border-radius:6px;${fav?'color:var(--amber)':'color:var(--red);background:#2A0F0B'}">${esc(c.tribunal)} · ${dt} · ${fav?'favorável':'desfavorável'}</span>${c.link?`<a class="cyan" target="_blank" href="${esc(c.link)}">fonte ↗</a>`:''}</div>
+      <div style="margin:4px 0;color:var(--paper)">${esc(c.resumo)}</div><div class="softd">${c.processo?esc(c.processo)+' · ':''}${esc(c.resultado||'')}${c.valor?' · '+esc(c.valor):''}</div></div>`; }).join('')}
+    <p class="s13 softd">${casosCache.rotulo==='exemplo'?esc(casosCache.aviso):'Amostra de casos públicos, coletada à mão; não é aconselhamento jurídico. Números de processo parciais, como na fonte.'}</p></div>
+   <div class="painel" style="border-style:dashed"><div class="ph">👥 Ação conjunta <span class="chip softd">opcional</span></div>
+    <p style="margin-top:0"><b>${a.predios.length-1} outros prédios tiveram a mesma queda, às ${hhmm(m.inicio)}. Quer agir junto?</b> <span class="soft">Seu pedido individual continua valendo. Juntos, os ${a.predios.length} registros viram um caso só, com mais peso.</span></p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${a.predios.map(p=>{ const sou=p.predio_id===meu; return `<div class="item s13" style="margin:0;border:1px solid ${sou?'var(--amber)':p.aderiu?'var(--green)':'var(--line)'}"><b>${esc(p.nome_simulado.replace('Cond. ',''))}</b><br><span class="${p.aderiu?'green':'softd'}">${sou?(p.aderiu?'você · na ação':'você'):p.aderiu?'na ação':'convidado'}</span></div>`; }).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap"><span>${a.aderiram} de ${a.predios.length} prédios na ação</span>${eu&&eu.aderiu?'<span class="green s13">✓ Você entrou. O agente avisa os outros síndicos pelo WhatsApp (simulado).</span>':`<button class="pri" onclick="aderir('${meu}')">Entrar na ação conjunta</button>`}</div>
+    ${a.aderiram?`<a class="cyan s13" target="_blank" href="${a.dossie_conjunto_url}">Abrir dossiê conjunto ↗</a>`:''}
+    <p class="s13 softd">Cada síndico decide. Os dados de um prédio só entram na ação com o aceite dele. Nomes simulados.</p></div>
   </div></div>`;
 }
-const TIPOS_DANO={equipamento_queimado:'Equipamento queimado',bomba:'Bomba d\'água',elevador:'Elevador',comida:'Comida perdida',gerador:'Contratação de gerador',outro:'Outro'};
-function linhaDano(x){ return `<div class="dano" style="display:grid;grid-template-columns:1fr 1.4fr 110px;gap:6px;margin:6px 0"><select>${Object.entries(TIPOS_DANO).map(([k,v])=>`<option value="${k}" ${x.tipo===k?'selected':''}>${v}</option>`).join('')}</select><input placeholder="descrição" value="${esc(x.descricao||'')}"><input placeholder="R$" type="number" value="${x.valor_estimado_pelo_sindico??''}"></div>`; }
-async function salvarDanos(){ const danos=[...document.querySelectorAll('.dano')].map(r=>{ const [t,dsc,v]=r.querySelectorAll('select,input'); return {tipo:t.value,descricao:dsc.value||null,valor_estimado_pelo_sindico:v.value?Number(v.value):null}; }).filter(x=>x.descricao||x.valor_estimado_pelo_sindico);
-  await j('/dossies/'+S.oc.ocorrencia_id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({predio_id:S.dossiePredio,danos})}); $('#danos-ok').textContent='✓ salvo no dossiê'; }
+function argumentos(m){ const pv=provas(); return [
+  [pv[0].ok,'Falha na rede da rua, não dentro do prédio',`${m.predios_afetados} prédios caíram juntos, medidos pelos sensores âncora. Falha interna do prédio não dá pedido; esta dá.`,'o problema é na instalação do prédio'],
+  [pv[3].ok,'Árvore na rede com pedido de poda ignorado',`${pv[3].det||'Chamado de árvore no 1746'}. O TJRJ já tratou vegetação na rede como fortuito interno (caso abaixo).`,'foi força maior'],
+  [pv[2].ok,'Vento abaixo de temporal',`${pv[2].det||'Vento medido pelo Alerta Rio'}. A rede deveria aguentar esse vento.`,'foi um evento climático extremo'],
+  [pv[1].ok,'Quedas repetidas no mesmo trecho',`${pv[1].det||'Histórico do trecho'}. Indica falta de manutenção.`,'foi um caso isolado']]; }
+function atualizarTotal(){ /* total recalcula no próximo render */ }
+async function salvarPrej(){ await j('/dossies/'+S.oc.ocorrencia_id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({predio_id:dossieCache.predio_id,danos:prejuizos.map(p=>({tipo:'outro',descricao:p[0],valor_estimado_pelo_sindico:p[1]}))})}); S.acao=null; renderCaso(); }
+function addPrej(){ const dsc=$('#prej-desc').value.trim(); if(!dsc) return; const v=$('#prej-val').value; prejuizos.push([dsc,v?Number(v):null]); salvarPrej(); }
+function degrau(k){ escada.horas[k]=hhmm(new Date()); escada.feito=k+1; ev(`ressarcimento · ${DEGRAUS[k][0].toLowerCase()} (simulado)`); renderCaso(); }
 function nomeSim(p){ const a=p.replace(/^cond-/,'').split('-'); const n=/^\d+$/.test(a[a.length-1])?a.pop():''; return 'Cond. '+a.filter(w=>w!=='rua').map(w=>['da','das','de','do','dos'].includes(w)?w:w[0].toUpperCase()+w.slice(1)).join(' ')+(n?' '+n:''); }
-
-/* ---------- ação conjunta ---------- */
-async function renderAcao(){
-  const el=$('#t-acao');
-  if(!S.inc||S.inc.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><h2 style="font-size:28px;color:var(--paper)">Nenhuma ação conjunta</h2><p>Quando vários prédios caem na mesma queda, o agente propõe agir juntos.</p></div>'; return; }
-  const a=S.acao&&S.acao.incidente_id===S.inc.incidente_id?S.acao:await j('/acao-conjunta/'+S.inc.incidente_id); S.acao=a;
-  el.innerHTML=`<div class="mono soft s13">${a.incidente_id}${a.ocorrencia_id?' · '+a.ocorrencia_id:''}</div>
-  <h1 style="font-size:clamp(28px,3.5vw,42px);margin:6px 0 4px">${esc(a.proposta)}</h1>
-  <p class="soft" style="margin:0 0 16px">Um prédio sozinho não consegue provar nada. Nove prédios com a mesma prova medida conseguem. <span class="chip softd">nomes simulados</span></p>
-  <div class="g2"><div class="painel"><div class="ph">Prédios do mesmo incidente · ${a.aderiram}/${a.predios.length} aderiram</div>
-   <div class="trilho" style="margin-bottom:10px"><i style="width:${a.aderiram/a.predios.length*100}%;background:var(--green)"></i></div>
-   ${a.predios.map(p=>`<div class="predio"><div><b>${esc(p.nome_simulado)}</b><br><small class="soft mono">${p.predio_id}${p.danos_informados?` · ${p.danos_informados} dano(s) informado(s)`:''}</small></div>${p.aderiu?`<span class="chip green" style="border-color:var(--green)">✓ entrou ${hhmm(p.aderiu_em)}</span>`:`<button class="pri" onclick="aderir('${p.predio_id}')">Entrar</button>`}</div>`).join('')}</div>
-  <div class="col"><div class="painel"><div class="ph cyan">Dossiê conjunto</div>
-   <p class="soft" style="margin-top:0">A mesma prova medida pelos sensores para todos, e os danos somados por prédio. Quem decide agir é o síndico.</p>
-   <div class="faixa" style="grid-template-columns:1fr 1fr;margin:8px 0"><div><small class="soft">Prédios na ação</small><b>${a.aderiram}</b></div><div><small class="soft">Valor informado pelos síndicos</small><b>${a.predios.reduce((s,p)=>s+(p.aderiu&&p.valor_informado_pelo_sindico||0),0)?'R$ '+a.predios.reduce((s,p)=>s+(p.aderiu&&p.valor_informado_pelo_sindico||0),0).toLocaleString('pt-BR'):'—'}</b></div></div>
-   ${a.ocorrencia_id&&a.aderiram?`<a class="cyan" target="_blank" href="${a.dossie_conjunto_url}">Abrir dossiê conjunto (JSON) ↗</a>`:'<small class="softd">O dossiê conjunto fica disponível quando o primeiro prédio entra.</small>'}</div>
-   <div class="painel acao"><div class="ph amber">Próximo passo</div><div class="sg" style="font-size:19px;font-weight:600">Pedido administrativo de ressarcimento à distribuidora, com o dossiê conjunto. Se não resolver: ouvidoria, ANEEL e Procon, e depois advogado ou associação parceira.</div><p class="s13 softd">O produto organiza a prova; não é aconselhamento jurídico.</p></div></div></div>`;
-}
 async function aderir(p){ S.acao=await post('/acao-conjunta/'+S.inc.incidente_id+'/adesao',{predio_id:p}); render(); }
 
 /* ---------- Estou sem luz ---------- */
@@ -455,7 +491,7 @@ function renderMob(){
     <div class="softd s13">Nunca usamos o endereço de internet (IP) para localizar você.</div><button class="pri" onclick="enviar({origem_local:'endereco',endereco:$('#end').value})">Enviar aviso</button><div id="erro-end" class="red s13"></div>`;
   else if(mob.estado==='offline') t.innerHTML=`${c}<h2 style="font-size:24px"><span class="red">●</span> Sem internet agora</h2><div class="soft">Seu aviso ficou salvo neste aparelho e vai ser enviado sozinho quando a conexão voltar.</div><button class="pri" onclick="reenviar()">Tentar de novo</button><small class="softd">Não precisa tocar de novo no botão: o aviso já conta a partir de agora.</small>`;
   else if(mob.estado==='enviado'&&r){ const oc=S.oc&&S.oc.ocorrencia_id===r.ocorrencia_id?S.oc:(S.oc||null);
-    const causa=oc?(oc.causa_confirmada?`<b>${CAUSA[oc.causa_confirmada]}</b> · confirmada`:oc.causa_provavel.confianca!=null?`<b>${CAUSA[oc.causa_provavel.categoria]}</b> · provável, ${pct(oc.causa_provavel.confianca)}`:'<b>Em investigação</b>'):null;
+    const causa=oc?(oc.causa_confirmada?`<b>${CAUSA[oc.causa_confirmada]}</b> · confirmada`:oc.causa_provavel.confianca!=null?`<b>${CAUSA[oc.causa_provavel.categoria]}</b> · provável`:'<b>Em investigação</b>'):null;
     t.innerHTML=`${c}<h2 style="font-size:24px"><span class="cyan">✓</span> ${r.ja_relatado?'Você já avisou':'Aviso recebido'}</h2>
     <div class="soft">${r.ja_relatado?`Seu aviso das ${hhmm(r.recebido_em)} já conta para esta queda. Vale um por aparelho.`:r.vizinhos_na_area?`Você e mais ${r.vizinhos_na_area} vizinhos avisaram nesta área.`:'Você é o primeiro aviso nesta área.'}</div>
     ${S.fim?`<div class="resp"><small class="soft">Situação</small><br><b>Energia voltou às ${hhmm(S.fim.fim)}</b> · queda de ${mmss(S.fim.duracao_min*60)}</div>`:oc?`<div class="resp"><small class="soft">Causa</small><br>${causa}</div><div class="resp"><small class="soft">Concessionária</small><br><b>Avisada às ${hhmm(oc.recebido_em)}</b> · ${oc.protocolo}</div><div class="resp"><small class="soft">Previsão de volta</small><br><b>Ainda não informada</b></div>`
@@ -479,12 +515,12 @@ window.addEventListener('online',reenviar);
 /* ---------- controle da demo ---------- */
 $('#b-derrubar').onclick=async()=>{ try{ await post('/simulador/vendaval'); location.hash='#mapa'; }catch(e){ alert(e.message); } };
 $('#b-religar').onclick=async()=>{ try{ await post('/simulador/religar'); }catch(e){ alert(e.message); } };
-$('#b-reiniciar').onclick=async()=>{ await post('/reiniciar'); Object.assign(S,{inc:null,oc:null,passos:[],relatos:[],erro:null,fim:null,confirmado:null,acao:null,dossiePredio:null}); casosCache=null; mob={estado:'inicial',resp:null}; try{localStorage.removeItem('meu_relato')}catch(e){} $('#eventos').innerHTML=''; Object.values(S.pontos).forEach(p=>{p.status='energizado';desenharPonto(p);}); desenharArea(); desenharRelatos(); enquadrar(); render(); };
+$('#b-reiniciar').onclick=async()=>{ await post('/reiniciar'); Object.assign(S,{inc:null,oc:null,passos:[],relatos:[],erro:null,fim:null,confirmado:null,acao:null,dossiePredio:null}); casosCache=null; prejuizos=null; escada={feito:0,horas:[]}; mob={estado:'inicial',resp:null}; try{localStorage.removeItem('meu_relato')}catch(e){} $('#eventos').innerHTML=''; Object.values(S.pontos).forEach(p=>{p.status='energizado';desenharPonto(p);}); desenharArea(); desenharRelatos(); enquadrar(); render(); };
 
 function render(){
   renderKpis(); renderInc();
   const t=(location.hash||'#mapa').slice(1);
-  if(t==='rel') renderRel(); if(t==='dossie') renderDossie(); if(t==='acao') renderAcao(); if(t==='mob') renderMob();
+  if(t==='rel') renderRel(); if(t==='dos') renderCaso(); if(t==='mob') renderMob();
   const sem=Object.values(S.pontos).some(p=>p.status==='sem_energia');
   $('#b-derrubar').disabled=sem; $('#b-religar').disabled=!sem;
 }
