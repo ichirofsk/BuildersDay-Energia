@@ -22,6 +22,8 @@ Builders Day Rio · 1565 × Taicor · 28/11/2026 · **Trilha 2 (Aberta)**
 
 <p align="center"><b><a href="demo/demo-com-legendas.md">▶ Ver a demo com legendas (10 telas)</a></b><br><sub>Prints em <a href="demo/prints"><code>demo/prints</code></a></sub></p>
 
+<p align="center"><b><a href="https://youtu.be/DLdmcLX3wWo">▶ Assistir à demo em vídeo, com legendas (59 s)</a></b><br><sub>Gravada do deploy, com o agente ao vivo. O link abre o vídeo no YouTube, em outra página do navegador.</sub></p>
+
 ### 2. O protótipo físico do sensor (ilustração)
 
 <p align="center"><a href="https://youtube.com/shorts/vG0LzRotAQw"><img src="https://img.youtube.com/vi/vG0LzRotAQw/hqdefault.jpg" width="360" alt="Vídeo do protótipo no YouTube"></a></p>
