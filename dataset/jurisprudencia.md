@@ -6,7 +6,7 @@ Levantado em 28/11/2026 por busca web normal e leitura página a página (sem sc
 
 ## O que tem
 
-13 decisões. 12 acórdãos/sentenças com consumidor ou seguradora contra concessionária, e 1 liminar coletiva.
+15 decisões. 14 acórdãos/sentenças com consumidor ou seguradora contra concessionária (10 de seguradora, coluna `tags`), e 1 liminar coletiva.
 
 | id | tribunal | data | tema | valor |
 |---|---|---|---|---|
@@ -23,6 +23,8 @@ Levantado em 28/11/2026 por busca web normal e leitura página a página (sem sc
 | J11 | TJRJ | 27/08/2025 | Ampla: elevadores de condomínios, perícia | não informado |
 | J12 | TJRJ | 27/11/2025 | **Desfavorável**: laudo unilateral não prova nexo | — |
 | J13 | TJRJ | 01/2026 | **ACP da Defensoria contra a Light** (Copacabana/Leme, 48 h+) | multa R$ 200 mil/dia |
+| J14 | TJRJ | 16/09/2025 | Seguradora: **dispensa pedido administrativo prévio** | não informado |
+| J15 | STJ | 19/02/2025 | Tema 1282: seguradora não herda foro nem inversão do ônus do consumidor | — |
 
 Colunas: `id, tribunal, orgao_julgador, relator, processo, numero_completo, data_julgamento, tipo_decisao, autor, reu_concessionaria, condominio, categoria, causa_relatada, tese, resultado, favoravel_consumidor, valor_brl, valor_detalhe, fonte_url, fonte_tipo, verificado_em, observacao`.
 
@@ -33,7 +35,7 @@ Colunas: `id, tribunal, orgao_julgador, relator, processo, numero_completo, data
 - **Números mascarados.** O LegJur mostra a ementa de graça mas esconde os 7 primeiros dígitos do processo (`XXXXXXX-12.2024.8.19.0001`). Câmara, relator, data e valor batem com a ementa. Só J09 e J10 têm número completo. Para completar, busque por relator + data na consulta do TJRJ (o site do TJRJ bloqueou leitura automatizada daqui).
 - **Ré nem sempre nomeada.** Só J01 e J13 citam a Light com todas as letras; J08 e J11 são Ampla (Enel RJ); J09 abrevia "L. Serviços de Eletricidade". Os demais dizem só "concessionária". Não afirmar que foi a Light.
 - **Muitos casos são de seguradora** (ação regressiva após pagar o condomínio). Servem como prova de que o dano no elevador do prédio é indenizável, e o condomínio pode cobrar direto (J10).
-- **STJ:** não achei acórdão do STJ sobre surto/queda prolongada que desse para conferir na íntegra no tempo. Ficou de fora em vez de inventar.
+- **STJ:** só o Tema 1282 (J15), conferido em 3 fontes secundárias concordantes; a íntegra do acórdão não foi lida. Nenhum STJ sobre queda prolongada foi verificado.
 - Contexto, não decisão: Nova Iguaçu ajuizou ACP contra a Light pedindo R$ 1 milhão de dano moral coletivo após o temporal de 07/11/2026 (Correio da Manhã, 16/11/2026). Ainda sem decisão noticiada.
 
 ## Uso no agente
@@ -56,3 +58,20 @@ Fontes lidas: IDEC ([direitos em apagões](https://idec.org.br/consultas/dicas-e
 
 - Vale para unidades do **grupo B** (abaixo de 2,3 kV), segundo a AGR-GO. Condomínio em média tensão (grupo A) fica fora do rito administrativo e vai direto ao judicial (ver J11).
 - Consertar antes da vistoria pode derrubar o pedido: J12 cita o art. 611, §3º, II da REN 1.000/2021.
+
+## Seguradora e direito de regresso (verificado em 28/11/2026)
+
+**Vale.** A seguradora que paga o sinistro elétrico do condomínio pode cobrar da distribuidora. 10 dos 15 casos do CSV são exatamente isso (`tags` = `seguradora`), quase todos de elevador de condomínio.
+
+Base legal:
+- **Lei 15.040/2024 (Marco Legal dos Seguros), art. 94**: "A seguradora sub-roga-se nos direitos do segurado pelas indenizações pagas nos seguros de dano." O art. 133 revoga os arts. 757 a 802 do Código Civil, inclusive o **art. 786**, e o art. 134 dá vigência 1 ano após a publicação (DOU 10/12/2024). Hoje se cita o art. 94, não o 786. Fonte: [planalto](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2024/lei/l15040.htm).
+- **Súmula 188 do STF** (1963): "O segurador tem ação regressiva contra o causador do dano, pelo que efetivamente pagou, até ao limite previsto no contrato de seguro." Fonte: [STF](https://portal.stf.jus.br/jurisprudencia/sumariosumulas.asp?base=30&sumula=3510).
+
+Ressalvas:
+- **CDC pela metade (J15, J04):** a seguradora herda o direito material (responsabilidade objetiva da distribuidora), mas não o foro do consumidor nem a inversão do ônus da prova. **Ela precisa provar o nexo**, o que valoriza a prova independente.
+- **Laudo unilateral pode cair (J12)**, e consertar antes da vistoria pode derrubar o pedido (art. 611, §3º, II da REN 1.000/2021, citado em J12).
+- **Pedido administrativo prévio:** J14 diz que é desnecessário. É um julgado; não afirmamos que é posição pacífica.
+- Limite: o regresso vai só até o que a seguradora efetivamente pagou (Súmula 188).
+- Não é parecer jurídico.
+
+Modelo de negócio possível (roadmap, não o moat): dossiê/prova B2B para a seguradora instruir o regresso, e canal de venda via seguro condominial.
