@@ -73,7 +73,7 @@ Legacy/
 | Arquivo | O que tem | Colunas-chave |
 |---|---|---|
 | Estações (GeoJSON) | 33 estações pluviométricas com código, nome, endereço e ponto | Código, nome, coordenada. **Laranjeiras = código 31** (R. Cardoso Júnior, 479) |
-| Pluviométricos 2025 e jan–nov/2026 (ZIPs de ~12 MB) | Chuva acumulada a cada 15 min, por estação e mês (ex.: `laranjeiras_202607_Plv.txt`) | `Dia`, `Hora`, chuva em 05 min, 10 min, 15 min, 01 h, 04 h, 24 h e 96 h (mm) |
+| Pluviométricos 2025 e jan–nov/2026 (ZIPs de ~12 MB) | Chuva acumulada a cada 5 min (conferido), por estação e mês (ex.: `laranjeiras_202607_Plv.txt`) | `Dia`, `Hora`, chuva em 05 min, 10 min, 15 min, 01 h, 04 h, 24 h e 96 h (mm) |
 | Meteorológicos 2025 e jan–nov/2026 (ZIPs de ~2 MB) | 8 estações com vento e temperatura: Vidigal, Jardim Botânico, São Cristóvão, Alto da Boa Vista, Irajá, Riocentro, Guaratiba, Santa Cruz | `Dia`, `Hora`, `Chuva`, `DirVento` (graus), `VelVento` (km/h), `Temperatura`, `Pressao`, `Umidade` |
 
 **Como o produto usa:**
