@@ -25,6 +25,8 @@ nav a{color:var(--soft);text-decoration:none;font-weight:600;font-size:14px;padd
 nav a.on{background:var(--card);color:var(--paper);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 nav a .bd{position:absolute;top:-6px;right:-4px;background:var(--amber);color:var(--ink);font-size:11px;border-radius:50%;width:18px;height:18px;display:none;align-items:center;justify-content:center}
 #relogio{color:var(--soft);font:13px "JetBrains Mono"}
+@media(max-width:1440px){.logo-sub{display:none}}
+.fluxo-sel{display:flex;align-items:center;gap:6px;margin-left:auto;background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:3px 4px 3px 10px}.fluxo-sel span{font-size:12px;color:var(--softd);white-space:nowrap}.fluxo-sel select{width:auto;font:600 13px Inter;background:var(--card);border:0;border-radius:9px;padding:5px 8px;color:var(--paper);cursor:pointer}
 main{padding:16px max(2vw,16px)}
 section{display:none}section.on{display:block;animation:ent .5s cubic-bezier(.2,.7,.2,1)}
 @keyframes ent{from{opacity:0;transform:translateY(10px)}}
@@ -111,7 +113,7 @@ body.semluz header,body.semluz #demo{display:none}body.semluz main{padding:0}bod
 </style></head>
 <body>
 <header>
-  <div class="logo"><i></i><b id="nome">BREU</b><span class="soft s13">Registro independente da qualidade da energia · Laranjeiras</span></div>
+  <div class="logo"><i></i><b id="nome">BREU</b><span class="soft s13 logo-sub">Registro independente da qualidade da energia · Laranjeiras</span></div>
   <nav>
     <a href="#mapa" data-t="mapa">Mapa da queda</a>
     <a href="#dos" data-t="dos">Seu caso<span class="bd" id="bd-dos">1</span></a>
@@ -119,6 +121,7 @@ body.semluz header,body.semluz #demo{display:none}body.semluz main{padding:0}bod
     <a href="#mob" data-t="mob">Estou sem luz</a>
   </nav>
   <span id="relogio">--:--:--</span>
+  <label class="fluxo-sel" title="Escolher o fluxo"><span>Ver como</span><select aria-label="Escolher o fluxo" onchange="location.href=this.value"><option value="/app#dos" selected>Síndico</option><option value="/administradora">Administradora</option><option value="/seguradora">Seguradora (roadmap)</option></select></label>
 </header>
 <main>
 <!-- ================= MAPA ================= -->
@@ -416,7 +419,7 @@ const CASOS_DEMO=['J08','J10','J12','J13'];
 const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 async function renderCaso(){
   const el=$('#t-dos');
-  if(!S.oc||!S.inc||S.inc.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><div style="font-size:40px">🛡</div><h2 style="font-size:28px;color:var(--paper)">Nenhum dossiê ainda</h2><p>Quando os sensores registram uma queda, o agente monta aqui o dossiê do prejuízo do condomínio.</p><p><a class="cyan" href="/sindico/levantamento">Levantamento de danos dos moradores ↗</a></p><p class="s13"><a class="cyan" href="/administradora">Visão da administradora ↗</a> · <a class="cyan" href="/seguradora">Visão da seguradora (roadmap) ↗</a></p></div><div class="painel" id="trilha" style="max-width:1100px;margin:0 auto 16px"></div>'; if(window.Trilha) Trilha.montar($('#trilha'),{}); return; }
+  if(!S.oc||!S.inc||S.inc.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><div style="font-size:40px">🛡</div><h2 style="font-size:28px;color:var(--paper)">Nenhum dossiê ainda</h2><p>Quando os sensores registram uma queda, o agente monta aqui o dossiê do prejuízo do condomínio.</p></div><div class="painel" id="trilha" style="max-width:1100px;margin:0 auto 16px"></div>'; if(window.Trilha) Trilha.montar($('#trilha'),{}); return; }
   const meu = S.inc.predio_ids.includes('cond-rua-pires-almeida-120')?'cond-rua-pires-almeida-120':S.inc.predio_ids[0];
   try{ dossieCache=await j(`/dossies/${S.oc.ocorrencia_id}?predio_id=${meu}`); }catch(e){ el.innerHTML='<div class="vazio">'+esc(e.message)+'</div>'; return; }
   if(!casosCache) casosCache=await j('/casos-semelhantes?categoria='+S.oc.causa_provavel.categoria);
