@@ -432,6 +432,12 @@ def front():
     return FileResponse(Path(__file__).parent / "static" / "app.html", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/m", include_in_schema=False)
+def front_mobile():
+    """Front mobile (390 px): mesmas rotas e o mesmo WebSocket do /app."""
+    return FileResponse(Path(__file__).parent / "static" / "mobile.html", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/", include_in_schema=False)
 def inicio():
     from fastapi.responses import RedirectResponse

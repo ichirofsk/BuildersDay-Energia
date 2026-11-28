@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>[Nome] · Laranjeiras</title>
+<script>/* celular abre o front mobile; ?completa=1 força esta versão */
+if(location.pathname==='/app'&&matchMedia('(max-width:700px)').matches&&!new URLSearchParams(location.search).has('completa'))location.replace('/m'+location.hash);</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
