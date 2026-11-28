@@ -42,7 +42,7 @@ O agente nunca escreve que o condomínio "vai ganhar" nem dá parecer: ele lista
 
 Um documento por prédio e por queda, gerado pelo agente a partir do relatório:
 - **Medido:** início, volta e duração (sensor âncora), trechos e prédios afetados, causa provável com as fontes e a confiança, protocolo enviado à concessionária, linha do tempo do registro independente.
-- **Preenchido pelo síndico:** danos (equipamento queimado, bomba, elevador, comida, contratação de gerador), valores, notas fiscais e fotos. Campos em branco, nunca estimados pelo agente.
+- **Preenchido pelo síndico:** danos (equipamento queimado, bomba, elevador, comida, contratação de gerador), valores, notas fiscais e fotos. Campos em branco, nunca estimados pelo agente; vazio, a tela diz "Ainda não informado", nunca R$ 0.
 - **Selo:** "registro independente, medido por sensores do bairro". O hash e o horário de cada evento ficam no registro só de acréscimo.
 
 ### (2) Casos semelhantes
@@ -56,7 +56,8 @@ Um documento por prédio e por queda, gerado pelo agente a partir do relatório:
 
 ### (3) Ação conjunta
 
-- O agente agrupa os prédios atingidos pela mesma queda (mesmo incidente e mesmos trechos) e propõe: **"9 prédios dos trechos 07 e 08 ficaram sem luz na mesma queda. Agir juntos?"**
+- **Na tela, o caso do prédio sozinho vem primeiro** ("Seu pedido de ressarcimento", com a escada), depois os casos semelhantes, e a ação conjunta fica no fim como **reforço opcional**. No build ela continua P0 e não sai no corte.
+- O agente agrupa os prédios atingidos pela mesma queda (mesmo incidente e mesmos trechos; o trecho fica no back, o síndico vê "mesmo trecho da rede") e oferece: **"8 outros prédios tiveram a mesma queda. Quer agir junto?"**
 - Cada síndico entra com um toque. O agente consolida os dossiês num **dossiê conjunto** (mesma prova medida, danos somados por prédio).
 - No cenário da demo, os prédios são os 9 do trafo-lrj-07 e do trafo-lrj-08, e os nomes são simulados.
 

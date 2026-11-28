@@ -55,7 +55,7 @@ O escopo está fechado. Nada entra sem o time concordar no evento. Claude não d
 5. Relatório de ocorrência: local, início, abrangência, causa e evidências, gravidade (inclui morador com equipamento médico), autonomia restante, ação recomendada.
 6. Aviso como trilha de prova: `POST /ocorrencias` para a API **mockada** da concessionária (o protocolo entra no dossiê) e pedido à Comlurb quando a causa for `arvore`.
 7. Mapa ao vivo: pontos por status, polígono da área afetada, relatos como "pontos humanos".
-8. **Tela Dossiê do prejuízo** (medido pelo sensor, campos de danos preenchidos pelo síndico, selo "registro independente"), **tela Ação conjunta** ("9 prédios dos trechos 07 e 08 ficaram sem luz na mesma queda. Agir juntos?", adesão com um toque, dossiê conjunto), **Casos semelhantes** (amostra real coletada à mão ou placeholder "exemplo") e **Escada de reclamação** no relatório. Spec em `docs/13-pivo-prova-e-acao-conjunta.md` e `docs/07-front-prototipo.md`. O centro de operações da concessionária **não** é construído; se já existir, fica no máximo uma lista simples de ocorrências recebidas.
+8. **Tela Dossiê do prejuízo** (medido pelo sensor, campos de danos preenchidos pelo síndico, selo "registro independente"), **tela Ação conjunta** ("8 outros prédios tiveram a mesma queda. Quer agir junto?" (reforço opcional, depois do pedido do próprio prédio), adesão com um toque, dossiê conjunto), **Casos semelhantes** (amostra real coletada à mão ou placeholder "exemplo") e **Escada de reclamação** no relatório. Spec em `docs/13-pivo-prova-e-acao-conjunta.md` e `docs/07-front-prototipo.md`. O centro de operações da concessionária **não** é construído; se já existir, fica no máximo uma lista simples de ocorrências recebidas.
 9. Página "Estou sem luz": um toque, GPS do navegador, endereço digitado se o GPS for negado, **nunca IP**, um relato por aparelho por ocorrência, aviso de LGPD.
 
 **Dentro (P1, só se o P0 estiver pronto às 14h):** backtest do vendaval de 29/07/2026 (Plácido + Samuel), confirmação da queda pelo síndico (uma mensagem por prédio, simulada e rotulada; detalhe em `docs/02-solucao.md`), relatório pronto para canais atuais.
@@ -107,7 +107,7 @@ Fluxo: sensores, síndico e relatos → ingestão → agrupador → (se falha de
 | API mock da concessionária | Destinatária: recebe a ocorrência e devolve o protocolo | POST → protocolo | Samuel |
 | Dossiê e ação conjunta | Monta o dossiê de cada prédio, agrupa os prédios do incidente, consolida o dossiê conjunto; serve os casos semelhantes de `/data` | Relatório → dossiês, adesões | Samuel (rotas) + Ichiro (ferramentas do agente) |
 | Mapa ao vivo | Pontos por status, área afetada, relatório com escada de reclamação | Tempo real → tela | Luiz |
-| Telas Dossiê e Ação conjunta | Medido, danos do síndico, selo, casos semelhantes, "Agir juntos?", adesão com um toque | Rotas v1.3 → tela | Luiz |
+| Telas Dossiê e Ação conjunta | Medido, danos do síndico, selo, casos semelhantes, "Quer agir junto?", adesão com um toque | Rotas v1.3 → tela | Luiz |
 | Página "Estou sem luz" | Botão, GPS, endereço, cookie, resposta do agente | Toque → `POST /relatos` | Luiz (tela) + Samuel (rota) |
 | Dados | Baixa, limpa e salva as fontes; snapshot do vendaval; amostra de casos semelhantes coletada à mão | Portais → `/data` | Plácido |
 | Backtest (P1) | Roda o agente sobre o vendaval de 29/07 e compara com a causa registrada | Snapshot → acerto de causa | Plácido + Samuel |

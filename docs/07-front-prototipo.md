@@ -2,7 +2,7 @@
 
 > **PIVÔ (28/11, 11h50), já incorporado:** a tela 3 deixou de ser o centro de operações da distribuidora e virou **Seu caso** (`#dos`, tela principal do síndico; em partes do texto ainda chamada "Ressarcimento"): dossiê do prejuízo, escada de reclamação, ação conjunta e casos semelhantes. Ela reúne, numa aba só, a "tela Dossiê" e a "tela Ação conjunta" de `13-pivo-prova-e-acao-conjunta.md` e do `passo-a-passo.md`. Não há aba nem tela da distribuidora.
 
-> **Revisão Legacy (28/11, 12h).** Cópia revisada de `front/protótipo.md` (versão de 28/11 às 12h10, com "Seu caso" como tela principal) e prevalece sobre ela. As regras oficiais do evento (`readmefirst.md` §2) prevalecem sobre as duas. O que mudou em relação ao original:
+> **Revisão Legacy (28/11, 12h).** Cópia revisada de `front/protótipo.md` (versão de 28/11 às 12h18: caso individual primeiro, ação conjunta como upgrade opcional na tela, mapa como prova) e prevalece sobre ela. As regras oficiais do evento (`readmefirst.md` §2) prevalecem sobre as duas. O que mudou em relação ao original:
 > 1. **"Ver metodologia"** abre `docs/05b-metodologia-motor-de-causa.md` no GitHub do repositório, não o link do claude.ai, que é privado.
 > 2. **Foto do morador** confirma com `confirmado_por = foto_morador`, não "foto_sindico ou equivalente". Auditoria (`05b` §9): localização e hora a até 300 m e 1 h do incidente, peso 0,5; selo "foto do morador · em auditoria" até a causa ser "confirmada no local" (2 fotos convergentes, ou 1 que bate com os sensores) ou validada pela concessionária.
 > 3. **Abaixo de 50%** a confiança vem `null` e a tela mostra "—".
@@ -16,6 +16,7 @@
 > 11. **Casos semelhantes (prevalece `13` §3):** a amostra real existe desde 28/11, 12h: 13 decisões públicas lidas na fonte, em `dataset/jurisprudencia.csv` (limites de uso em `dataset/jurisprudencia.md`), copiadas para `/data` no dia. Os cartões mostram **casos públicos reais** (número do processo, tribunal, data, resumo de uma linha, tipo de dano, resultado e link), com o rótulo "Amostra de casos públicos, coletada à mão; não é aconselhamento jurídico". Os números do LegJur vêm mascarados (`XXXXXXX-12.2024.8.19.0001`): mostrar como estão, com "número parcial". Só nomear a Light quando a ementa nomeia (J01, J13). O placeholder "EXEMPLO" (sem número e sem desfecho) só volta se a amostra sumir. Os 3 cartões inventados da seção 5.2 ("Condomínio residencial × distribuidora" etc.) **não são usados**: no lugar deles, 2 ou 3 casos reais da categoria detectada; no cenário do vendaval, por exemplo, J08 (vegetação na rede é fortuito interno), J01 ou J10 (elevador de condomínio) e J12 (desfavorável: laudo unilateral não prova o nexo, que é o papel do sensor). Em nenhum caso a tela mostra "semelhança N%" (número sem fonte) nem prevê resultado; o agente só diz o que há em comum (causa, dano, duração).
 > 12. **Prejuízos (prevalece `13` §3):** os campos de dano começam **em branco**; o agente nunca estima valor. Para a demo, um botão rotulado "Preencher exemplo (demo)" coloca os valores de exemplo da seção 5.2, com a nota "Valores de exemplo".
 > 14. **"Seu caso" (aplicado na versão de 12h10):** abas na ordem Mapa da queda, **Seu caso** (`#dos`, tela principal), Provas (`#rel`) e Estou sem luz. "Por que isso fortalece seu caso" traz 4 argumentos (rede × interno, poda ignorada, vento abaixo de temporal, quedas repetidas), cada um com o que ele "derruba" (`13` §3 (0)). O argumento do vento mostra a medida e a fonte e mantém o rótulo "limiar de temporal a validar": sem uma régua com fonte, a tela não afirma que não foi temporal. As 10 quedas no histórico e o chamado sem atendimento são simulados e aparecem assim. A ação recomendada operacional saiu do relatório.
+> 15. **Rodada de 12h18:** (a) o caso do prédio sozinho vem primeiro ("Seu pedido de ressarcimento", com a escada), depois os casos semelhantes, e a ação conjunta fica no fim como upgrade opcional ("8 outros prédios tiveram a mesma queda. Quer agir junto?", selo "opcional"). Na tela ela é opcional; **no build continua P0** e não sai no corte. (b) Prejuízo nunca aparece como R$ 0: vazio, "Ainda não informado" e "Adicionar prejuízo"; o pedido fica "aguardando os prejuízos". (c) O mapa virou prova, não topologia: "seu prédio" em destaque, a área "mesmo trecho da rede · 9 prédios caíram juntos" e os chips Prédios, Mesmo trecho e Relatos; os losangos de trafo e a saúde dos sensores saíram da tela. O `trecho_id` continua no back e nos contratos, como a regra que agrupa a queda.
 > 13. **Dados da tela 3:** com as rotas v1.3 validadas (`04` §6g), o dossiê lê `GET /dossies/{id}?predio_id=` e grava `PATCH /dossies/{id}`; a ação conjunta lê `GET /acao-conjunta/{incidente_id}` e grava `POST .../adesao`, com `acao_conjunta_atualizada` no WebSocket; os casos vêm de `GET /casos-semelhantes`. Até lá, estado local rotulado. Os 3 prédios que já aderiram e os nomes "Prédio N" são simulados e aparecem assim.
 
 > **Leia isto primeiro, agente de código.**
@@ -44,7 +45,7 @@ A ordem casa com os checkpoints e com a ordem de corte do CLAUDE.md (seção 2) 
 6. "Estou sem luz" (tela 4): estados Inicial, Localizando, GPS negado e Enviado, com o `POST /relatos` e o aviso de LGPD.
 7. Momento da queda (seção 3.5): blecaute, tremor, banner, ondas e pulso dos âncoras. É barato (CSS) e é o ponto alto da demo.
 
-**Checkpoint 14h** (critério do roteiro): o relato aparece no mapa, as provas saem e "Seu caso" abre com a proposta de ação conjunta. É aqui que o time decide os cortes.
+**Checkpoint 14h** (critério do roteiro): o relato aparece no mapa, as provas saem e "Seu caso" abre com o pedido e a proposta de ação conjunta. É aqui que o time decide os cortes.
 
 **P1: só depois das 14h, com o P0 verde.**
 8. Raciocínio do agente ao vivo (os 6 passos da seção 4.6) e a caixa de confirmação do síndico, com o `PATCH` e o selo "Confirmada".
@@ -54,12 +55,12 @@ A ordem casa com os checkpoints e com a ordem de corte do CLAUDE.md (seção 2) 
 12. Página do notebook-sensor (seção 6.4). No CLAUDE.md ela é P0, mas é o **primeiro corte** do roteiro, então só entra com o núcleo pronto.
 
 **P2: só se sobrar tempo antes do code freeze.**
-13. A linha de saúde dos sensores no mapa do condomínio (seção 3.6).
+13. (nada: a linha de saúde dos sensores saiu do mapa no reenquadramento).
 
 **Code freeze às 16h30.**
 
 **Ordem de corte se atrasar** (o primeiro sai primeiro):
-0. Tudo o que é P2: a linha de saúde dos sensores no mapa.
+0. Não há P2 no front depois do reenquadramento.
 1. Página do notebook-sensor (corte 1 do roteiro). O botão "Derrubar trafo-lrj-07" manda o mesmo evento.
 2. Painel "Aprendizado do agente".
 3. Pergunta de causa no celular e mini mapa.
@@ -67,7 +68,7 @@ A ordem casa com os checkpoints e com a ordem de corte do CLAUDE.md (seção 2) 
 4b. Do ressarcimento: só os casos semelhantes podem sair. A **ação conjunta é P0** e não sai no corte, junto com o dossiê e o passo 1 da escada.
 5. Comlurb (corte 3 do roteiro): saem a linha "Comlurb" dos acionamentos e o evento "Comlurb: …", e a ação recomendada fica só com a concessionária. O chamado 1746 continua no mapa e no "Por quê", porque é evidência.
 
-O backtest (corte 2 do roteiro) não tem tela no front. **Nunca corte**: queda no mapa → provas → seu caso (dossiê e ação conjunta), e a página "Estou sem luz".
+O backtest (corte 2 do roteiro) não tem tela no front. **Nunca corte**: queda no mapa → provas → seu caso (dossiê, pedido e ação conjunta), e a página "Estou sem luz".
 
 ---
 
@@ -232,21 +233,24 @@ Assim o mapa **não depende de internet** no evento. Esse é o caminho principal
   - queda: "9 prédios caíram juntos em 40 s · trechos 07 e 08 · desde HH:MM:SS" (o mapa é **prova** de que a falha é da rede, não painel de operação)
   - volta: "Energia voltou às HH:MM:SS · registro fechado"
 - No topo à direita: chips de camada (13px, fundo `rgba(18,26,39,.9)`, borda `--line`; o chip ativo tem borda `--soft`):
-  - "Sensores" (bolinha ciano), ligado por padrão;
-  - "Área afetada" (âmbar), ligado;
+  - "Prédios" (bolinha ciano), ligado por padrão;
+  - "Mesmo trecho" (âmbar), ligado;
   - "Relatos" (branco), ligado.
   Não existe chip nem camada de risco: o mapa de risco é da frente de prevenção, que fica fora do build (CLAUDE.md, seção 2).
   Cada chip liga e desliga um `L.layerGroup` (adicionar ou remover do mapa). Não recrie o mapa.
-- Legenda embaixo à esquerda, em 13px (11px abaixo de 600 px): "com energia" (bolinha ciano), "sem energia" (âmbar), "sensor âncora do trecho" (losango), "relato de morador" (bolinha branca) e "chamado 1746 (simulado)" (gota verde).
+- Legenda embaixo à esquerda, em 13px (11px abaixo de 600 px): "prédio com energia" (bolinha ciano), "prédio sem energia" (âmbar), "seu prédio" (círculo branco com borda âmbar), "relato de morador" (bolinha branca) e "chamado 1746 (simulado)" (gota verde).
 
 ### 3.3 Marcadores (use `circleMarker` e `divIcon`; sem ícones de imagem)
+
+**O mapa é prova, não topologia.** Ele responde a duas perguntas do síndico: "foi na rua, não no meu prédio" e "esses prédios caíram juntos". Por isso **não há símbolo de trafo, desenho de linhas de rede nem rótulo técnico** ("lrj-07") no mapa. A rede (trechos e âncoras) existe só no back, como a regra que agrupa a queda; na tela ela aparece como a área "mesmo trecho da rede". As camadas de operação saíram, e a linha de saúde dos sensores não aparece.
 
 **Regra de desempenho e animação:** crie cada marcador **uma vez** e depois só troque o estilo (`setStyle`) ou o ícone (`setIcon`) quando o estado do ponto mudar. Não limpe e recrie as camadas a cada evento, porque isso reinicia as animações de pulso e de onda.
 
 | Elemento | Com energia | Sem energia |
 |---|---|---|
 | Ponto simulado | `circleMarker` raio 3,6 px, sem borda, ciano, opacidade .85 | raio 4,8 px, âmbar, opacidade 1, e `bringToFront()` |
-| Sensor âncora (1 por trecho) | `divIcon` 16 × 16: losango de 14 px (quadrado girado 45°), fundo `--ink`, borda 2,5 px ciano; rótulo mono 11px 600 `#C9D2DD` à direita (ex.: "lrj-07"), com sombra de texto `--ink` | borda e rótulo âmbar, fundo `#2A1E05`, e um anel âmbar pulsando atrás (28 px, escala .45 → 1,9, opacidade .95 → 0, 1,6 s, infinito) |
+| Sensor âncora (1 por trecho) | igual a um prédio: `divIcon` bolinha de 9 px ciano com borda 1,5 px `--ink`, **sem losango e sem rótulo** | bolinha âmbar |
+| **Seu prédio** (Cond. Pires de Almeida 120) | `divIcon`: círculo branco de 18 px com borda 3,5 px âmbar e halo `--ink`, rótulo "seu prédio" Inter 12px 700 acima; sempre visível | igual |
 | Relato de morador | `circleMarker` branco de raio 5 px, borda 2 px `--ink` | — |
 | "Você" (relato do próprio aparelho) | `divIcon`: círculo branco de 14 px com borda 2,5 px `--ink` e o rótulo "você" em Inter 11px 700 acima | — |
 | Estação Alerta Rio Laranjeiras | `divIcon` quadrado de 18 px, raio 5, fundo `--ink`, borda 2 px `--soft`, com "AR" em mono 8px 700. Rótulo centralizado acima em duas linhas, mono 11px: "**Alerta Rio · Laranjeiras**" (`--paper`) e "pluviômetro · posição aprox." (`--soft`). Sempre visível; rótulo escondido abaixo de 600 px | — |
@@ -279,7 +283,7 @@ São 9 pontos por trecho, espalhados num raio de 40 a 150 m, com seed fixa. O 1�
 - O polígono é o fecho convexo dos pontos sem energia (calculado em `[lon, lat]`), expandido ~35 m para fora a partir do centroide. Use o `abrangencia.poligono` da ocorrência quando ele chegar.
 - `L.polygon` num pane próprio acima dos pontos (z-index 420): preenchimento âmbar opacidade .10, contorno âmbar de 1,6 px tracejado `6 5`, `lineJoin: round`.
 - Atrás de tudo (pane com z-index 350, abaixo dos marcadores): um brilho radial âmbar de 340 px centrado no centroide (`radial-gradient(closest-side, rgba(255,182,39,.30), transparent)`), como `divIcon`.
-- Embaixo do polígono, o rótulo "área afetada · 18 pontos" em mono 12px 700 âmbar, centralizado, com sombra de texto `--ink`.
+- Embaixo do polígono, o rótulo "mesmo trecho da rede · 9 prédios caíram juntos" em mono 12px 700 âmbar, centralizado, com sombra de texto `--ink`.
 
 ### 3.5 Momento da queda (o ponto alto da demo)
 
@@ -496,7 +500,7 @@ Regras de texto: **nada de orientação jurídica** ("o agente organiza provas, 
 
 ### 5.2 Estrutura (de cima para baixo)
 - **Cabeçalho** ("Seu caso", a tela principal do síndico): mono 13px `--softd` "Cond. Pires de Almeida 120 · trafo-lrj-07 · <ocorrencia_id>"; título 30px "Seu prédio ficou sem luz às HH:MM"; 15px `--soft` "O agente juntou as provas e montou o pedido. Falta você: confira os prejuízos e envie."; à direita a `simtag` "DADOS DE CENÁRIO".
-- **Números** (4 cartões; 2 colunas abaixo de 1000 px; número Space Grotesk 28px âmbar): duração `H:MM` ("sem energia até agora" / "duração medida"); "9" "prédios caíram juntos"; total "R$ X" de prejuízo declarado (atualiza ao digitar); **status do pedido**: "Pedido pronto para enviar" / "ressarcimento à distribuidora", e depois de "Gerar pedido" "Pedido enviado às HH:MM" / "prazo de resposta da distribuidora correndo" (cartão com borda e texto verdes).
+- **Números** (4 cartões; 2 colunas abaixo de 1000 px; número Space Grotesk 28px âmbar): duração `H:MM` ("sem energia até agora" / "duração medida"); "9" "prédios caíram juntos"; prejuízo: **nunca "R$ 0"**. Vazio, o cartão mostra "Ainda não informado" (16px), "liste os danos (elevador, equipamentos, alimentos)" e o botão âmbar "Adicionar prejuízo", que rola até a lista e foca o campo novo; com valor, "R$ X" "prejuízo declarado" (atualiza ao digitar); **status do pedido**: "Pedido aguardando os prejuízos" (sem valor), "Pedido pronto para enviar" / "ressarcimento à distribuidora", e depois de "Gerar pedido" "Pedido enviado às HH:MM" / "prazo de resposta da distribuidora correndo" (cartão com borda e texto verdes).
 - **Por que isso fortalece seu caso** (painel em largura total, borda âmbar 35%, ícone `shield-check`). A causa deixa de ser diagnóstico solto e vira argumento. Linha 14px `--soft`: "Causa provável: Árvore na rede · 85% (teto sem confirmação). O que importa para você não é o diagnóstico, é que ele derruba as defesas da distribuidora:". Grade 2 × 2 (1 coluna abaixo de 700 px), cada cartão com título "✓ …" 14px, texto 13px `--soft` e "derruba: “…”" 12px âmbar:
   1. "Falha na rede da rua, não dentro do prédio" · "9 prédios caíram juntos em 40 s, medidos pelos sensores âncora. Falha interna do prédio não dá pedido; esta dá." · derruba "o problema é na instalação do prédio". (É também o filtro: queda interna não vira caso.)
   2. "Árvore na rede com pedido de poda ignorado" · "Chamado de árvore no 1746 a 300 m, sem atendimento (simulado). O TJRJ já tratou vegetação na rede como fortuito interno (caso abaixo)." · derruba "foi força maior".
@@ -510,21 +514,23 @@ Regras de texto: **nada de orientação jurídica** ("o agente organiza provas, 
 2. **Prejuízos (o síndico preenche)**: linhas com checkbox, descrição e "R$ [número]" editável. **Começa em branco**, com o botão secundário "Preencher exemplo (demo)", que carrega os itens de exemplo: "Bomba d’água: motor queimado na volta da energia" 2.800; "Placa do portão eletrônico" 1.200; "Elevador: chamada técnica e reparo" 1.900; "Alimentos perdidos (4 apartamentos)" 950. Linha final para adicionar ("Outro prejuízo (ex.: geladeira do zelador)", valor, "Adicionar"). Nota 13px `--softd`: "Valores de exemplo. No produto, cada item leva foto e nota fiscal."
 3. **Trilha de evidências** (lista com ✓ ou ○): queda e volta medidas pelos âncoras (registro independente); protocolo na distribuidora; N relatos pelo link "Estou sem luz"; confirmação do síndico (ou "sem resposta (o dossiê segue sem ela)" em `--softd`); vento 60,4 km/h Alerta Rio Vidigal; chamado 1746 a 300 m (simulado); fotos e notas fiscais (ilustrativas).
 
-**Direita, painel 1: Próximos passos** (ícone `route`), escada de 4 degraus com círculo numerado (atual âmbar, feito verde ✓, futuros com opacidade .55):
+**Ordem: o caso individual vem primeiro.** O fluxo começa com o pedido do seu prédio, sozinho, pela via administrativa. A ação conjunta é um **upgrade opcional** no fim da coluna, nunca o único caminho.
+
+**Direita, painel 1: Seu pedido de ressarcimento** (ícone `route`; linha 14px `--soft` "Começa só com o seu prédio: o agente leva o seu dossiê pela via administrativa, um degrau de cada vez."), escada de 4 degraus com círculo numerado (atual âmbar, feito verde ✓, futuros com opacidade .55):
 1. "Pedido de ressarcimento à distribuidora" · "O agente monta o pedido com o dossiê e as provas. O síndico revisa e envia." · botão âmbar "Gerar pedido".
 2. "Ouvidoria da distribuidora" · "Se o pedido for negado ou ficar sem resposta no prazo da distribuidora." · "Abrir na ouvidoria".
 3. "ANEEL e Procon" · "Reclamação com a linha do tempo medida pelos sensores, não pela distribuidora." · "Preparar reclamação" (se a regra de prazos já escalou: "reclamação já pronta pela regra de prazos").
 4. "Advogado parceiro" · "Se o síndico quiser levar adiante, o agente encaminha o dossiê completo." · "Encaminhar dossiê".
 Cada clique marca o degrau como feito ("pedido enviado às HH:MM (simulado)" etc., verde 13px), libera o próximo e gera o evento `ressarcimento · <degrau> (simulado)`. Nota: "O agente organiza provas, prazos e documentos. Ele não dá orientação jurídica; a decisão de cada passo é do síndico."
 
-**Direita, painel 2: Ação conjunta** (ícone `users`): "9 prédios dos trechos 07 e 08 caíram na mesma queda, às HH:MM. Um prédio sozinho tem pouco peso; juntos, o pedido é um só caso com 9 registros." Grade de 9 blocos (3 colunas; 2 abaixo de 1000 px): "R. Pires de Almeida 120 / você" (borda âmbar), "Prédio 2 · trecho 07" a "Prédio 4 · trecho 07" "na ação" (borda e texto verdes), os demais "convidado". Linha "3 de 9 prédios na ação" + botão âmbar "Entrar na ação conjunta" → "4 de 9" e "✓ Você entrou. O agente avisa os outros síndicos pelo WhatsApp (simulado)." Nota: "Cada síndico decide. Os dados de um prédio só entram na ação com o aceite dele."
-
-**Direita, painel 3: Casos semelhantes** (ícone `trending-up`): cartões de **casos reais** de `/mnt/project-files/Legacy/dataset/jurisprudencia.csv` (2 ou 3 por categoria; aqui, 4), cada um com selo mono "<tribunal> · <mês/ano> · favorável" (âmbar) ou "· desfavorável" (vermelho, fundo `#2A0F0B`), link "fonte" (`fonte_url`), título, processo parcial como na fonte, réu exatamente como em `reu_concessionaria`, resultado e "em comum: …":
+**Direita, painel 2: Casos semelhantes** (ícone `trending-up`): cartões de **casos reais** de `/mnt/project-files/Legacy/dataset/jurisprudencia.csv` (2 ou 3 por categoria; aqui, 4), cada um com selo mono "<tribunal> · <mês/ano> · favorável" (âmbar) ou "· desfavorável" (vermelho, fundo `#2A0F0B`), link "fonte" (`fonte_url`), título, processo parcial como na fonte, réu exatamente como em `reu_concessionaria`, resultado e "em comum: …":
 - J08 · TJRJ · dez/2024 · favorável · "Vegetação na rede é fortuito interno" · réu Ampla (Enel RJ).
 - J10 · TJGO · jan/2024 · favorável · "Condomínio recupera o reparo do elevador" · réu distribuidora de Goiás (não nomeada) · pedido administrativo negado antes · R$ 38.196,00.
 - J12 · TJRJ · nov/2025 · desfavorável · "Caso perdido: laudo unilateral" · "Pesou contra: laudo só de um terceirizado e conserto antes da vistoria." (mostra por que a prova independente importa).
 - J13 · TJRJ · jan/2026 (data exata a confirmar) · favorável · "Ação coletiva da Defensoria contra a Light" (apoia a ação conjunta).
 Sem "% de semelhança". Rótulo obrigatório: "Amostra de casos públicos, coletada à mão; não é aconselhamento jurídico. Números de processo parciais, como na fonte." Só nomeie a Light onde `reu_concessionaria` diz Light (J01 e J13).
+
+**Direita, painel 3 (último): Ação conjunta · opcional** (ícone `users`, selo "opcional", borda tracejada): "**8 outros prédios tiveram a mesma queda, às HH:MM. Quer agir junto?** Seu pedido individual continua valendo. Juntos, os 9 registros viram um caso só, com mais peso." Grade de 9 blocos (3 colunas; 2 abaixo de 1000 px): "R. Pires de Almeida 120 / você" (borda âmbar), "Prédio 2 · trecho 07" a "Prédio 4 · trecho 07" "na ação" (borda e texto verdes), os demais "convidado". Linha "3 de 9 prédios na ação" + botão âmbar "Entrar na ação conjunta" → "4 de 9" e "✓ Você entrou. O agente avisa os outros síndicos pelo WhatsApp (simulado)." Nota: "Cada síndico decide. Os dados de um prédio só entram na ação com o aceite dele."
 
 ### 5.3 Fora do build
 O centro de operações da distribuidora (fila, SLA visual, despacho, KPIs, mapa de calor) saiu no pivô. A regra de prazos (seção 0.1) continua no agente e aparece no relatório e no dossiê. Sem a tela da distribuidora, o aceite não acontece na demo: aos 90 s o reenvio aparece no log; a escalada é narrada.
@@ -701,7 +707,9 @@ O cenário é determinístico (seed fixa). Os dados reais do cenário são o ven
 - [ ] Os 4 degraus avançam em ordem, cada um com hora e "(simulado)" e um evento no log.
 - [ ] "Entrar na ação conjunta" muda para 4 de 9 e o seu bloco fica verde.
 - [ ] Todo caso semelhante é real, com link de fonte e réu igual ao do dataset; nenhum texto dá orientação jurídica.
-- [ ] Os prejuízos começam em branco; "Preencher exemplo (demo)" carrega os 4 itens.
+- [ ] Os prejuízos começam em branco e o cartão mostra "Ainda não informado" + "Adicionar prejuízo" (nunca R$ 0); "Preencher exemplo (demo)" carrega os 4 itens.
+- [ ] O pedido individual vem antes; a ação conjunta fica no fim, marcada "opcional".
+- [ ] O mapa não tem losangos, rótulos de trafo nem linha de saúde dos sensores; "seu prédio" aparece destacado.
 - [ ] "Por que isso fortalece seu caso" mostra os 4 argumentos com "derruba: …"; o cartão do pedido fica verde depois de "Gerar pedido".
 - [ ] Não há aba nem tela da distribuidora.
 
