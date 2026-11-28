@@ -28,12 +28,12 @@
 |---|---|---|---|---|
 | 9h–10h | Abertura: tirar dúvidas de regra e créditos de API. Ler `readmefirst` com o time. Pedir ao síndico autorização para usar o nome | Contas no Render ou Railway; ambiente Python (nada de código antes das 10h) | Ambiente React | Mover os arquivos brutos do Downloads para `Legacy/dataset/` |
 | 10h–10h20 | **Commit 1 com o Samuel: repositório novo e schema dos contratos** | **Commit 1** | Esqueleto React com as 4 abas, mock local dos contratos, tiles OSM com atribuição | Começar os recortes de `/data` (Alerta Rio 31 e Vidigal), com commit |
-| 10h20–11h30 | Agente: **system prompt escrito no dia** (o `06` é só ideia), 17 ferramentas, orquestração | FastAPI, `POST /eventos`, simulador (seed 20260729) e WebSocket; motor de causa com o caso de teste do `05` | **10h30: teste do notebook-sensor**; mapa ao vivo | 1746 do dia, agenda de manutenção, `tipo_rede`, lista de ruas |
+| 10h20–11h30 | Agente: **system prompt escrito no dia** (o `06` é só ideia), as 21 ferramentas da missão em 6 passos, orquestração | FastAPI, `POST /eventos`, simulador (seed 20260729) e WebSocket; motor de causa com o caso de teste do `05` | **10h30: teste do notebook-sensor**; mapa ao vivo | 1746 do dia, agenda de manutenção, `tipo_rede`, lista de ruas |
 | 11h | Validar contratos v1.1 com o Samuel | Validar v1.1 e lacunas | — | — |
 | 11h30–12h30 | Ligar agente → motor → relatório | Agrupador; `POST /relatos`; ferramentas lendo `/data`; **primeiro deploy (back e front)** | Relatório (causa, anel, barras, "Por quê", ação) | Prior do trecho pela ANEEL (se der); começar o backtest |
 | **12h30** | **Checkpoint 1: merge, deploy, tag `v0.1`** | | | |
 | 12h30–13h | Almoço em turnos | | | |
-| 13h–14h | Agente → `POST /ocorrencias` (trilha de prova) → `montar_dossie` → `propor_acao_conjunta` → `preparar_pedido_ressarcimento` | Mock da concessionária como destinatária (protocolo), Comlurb, `GET /estado`; rotas v1.3 (dossiê, ação conjunta, casos semelhantes); limite de disparos no deploy | Relatório e "Estou sem luz"; início da aba Ressarcimento | Recorte da jurisprudência em `/data`; README: números do problema |
+| 13h–14h | Agente → `POST /ocorrencias` (trilha de prova) → `montar_dossie` → `propor_acao_conjunta` → `preparar_pedido_ressarcimento` | Mock da concessionária como destinatária (protocolo), Comlurb, `GET /estado`; rotas v1.3 (dossiê, ação conjunta, casos semelhantes); limite de disparos no deploy | Relatório e "Estou sem luz"; início da aba Seu caso | Recorte da jurisprudência em `/data`; README: números do problema |
 | **14h** | **Checkpoint 2: corte de escopo, tag `v0.2`, 1ª entrega no formulário** | | | |
 | 14h–15h30 | `buscar_casos_semelhantes`; ponta a ponta no deploy; README: arquitetura, "como a IA foi usada", "O que veio pronto" | Robustez do deploy (WebSocket, CORS, reinício) | Aba Ressarcimento (dossiê, escada, ação conjunta, casos); P1 do front; capturas de tela | README: problema com números, usuário (síndico), "Real vs. simulado" |
 | 15h30–16h30 | Teste de fora com o passo a passo; vídeo opcional de até 60 s | Corrigir o que quebrar no teste | Operar o vídeo; GIF do topo | README: backtest e fontes |
@@ -51,7 +51,7 @@ Se alguém travar mais de 20 minutos, avisa o Ichiro, que decide entre ajudar, s
 4. Notebook-sensor (teste às 10h30; se `getBattery()` falhar, fica o botão).
 5. Motor de causa com o caso de teste (árvore 97,6% / 0,85) antes de ligar o LLM.
 6. Agente: system prompt escrito no dia, ferramentas. Primeiro deploy às 12h30.
-7. Relatório, "Estou sem luz", aba Ressarcimento (dossiê, escada, ação conjunta).
+7. Relatório, "Estou sem luz", aba Seu caso (dossiê, escada, ação conjunta).
 8. Casos semelhantes lendo a amostra real; backtest (P1).
 9. README (todos, 14h–17h) e vídeo opcional de até 60 s.
 

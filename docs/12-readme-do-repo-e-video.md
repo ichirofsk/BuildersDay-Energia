@@ -12,7 +12,7 @@
 4. **Teste em 3 passos para o jurado** (no deploy, sem ajuda):
    1. Abra o link do deploy. Você vê o mapa de Laranjeiras com os sensores.
    2. Clique em **"Derrubar trafo-lrj-07"**. Opcional: abra o link "Estou sem luz" no celular e toque no botão.
-   3. Veja o agente trabalhar ao vivo (painel "Como o agente chegou lá") e o resultado na aba **Relatório** (causa, anel de 85%, "Por quê", protocolo). Clique em **"Montar dossiê de ressarcimento"**: na aba **Ressarcimento**, preencha um prejuízo, clique em **"Gerar pedido"** e em **"Entrar na ação conjunta"** (9 prédios da mesma queda), e veja os casos semelhantes reais, com link. Para repetir, clique em **"Reiniciar"**.
+   3. Veja o agente trabalhar ao vivo (painel "Como o agente chegou lá") e o resultado na aba **Relatório** (causa, anel de 85%, "Por quê", protocolo). Clique em **"Montar dossiê de ressarcimento"**: na aba **Seu caso**, preencha um prejuízo, clique em **"Gerar pedido"** e em **"Entrar na ação conjunta"** (9 prédios da mesma queda), e veja os casos semelhantes reais, com link. Para repetir, clique em **"Reiniciar"**.
    Dizer o que é esperado em cada passo e quanto tempo leva. Se várias pessoas testarem ao mesmo tempo, explicar a fila de disparos.
 5. **O usuário, com nome:** o síndico de Laranjeiras (nome só com autorização dele), **como resolve hoje** e **quanto custa** hoje, com os dados da entrevista. Se a entrevista não tiver número, dizer o que ele relatou, sem estimar.
 6. **Problema com números** (Plácido): os números de `01-problema.md`, cada um com link para a fonte. Nada sem fonte.
@@ -23,7 +23,7 @@
    - **onde o humano decide:** o síndico preenche os danos, entra (ou não) na ação conjunta e envia cada pedido (o agente só prepara); o síndico ou a concessionária confirmam a causa; o advogado ou a associação parceira decide o judicial;
    - **como a IA foi usada para construir:** cada pessoa trabalhou com o Claude Code a partir da especificação em `docs/`, com o `CLAUDE.md` na raiz; commits pequenos ao longo do dia; o system prompt foi escrito no dia.
 9. **O que veio pronto** (obrigatório): os `.md` de `docs/` (especificação, pesquisa, telas no papel), o `CLAUDE.md`, os exemplos de contrato e os dados brutos de `dataset/` (ANEEL, Alerta Rio, 1746, Light, data.rio). A amostra de jurisprudência (`dataset/jurisprudencia.csv`) foi levantada à mão no dia 28/11, a partir das fontes públicas linkadas. Dizer que **nenhum código, prompt, dado tratado ou protótipo** feito antes entrou no repositório: o HTML do protótipo e os tiles recoloridos ficaram de fora, o `06` serviu só de ideia, e todo recorte de `/data` foi feito no dia.
-10. **Capturas** das 4 telas: mapa durante a queda, relatório com o anel, aba Ressarcimento (dossiê e ação conjunta), "Estou sem luz" (Luiz).
+10. **Capturas** das 4 telas: mapa durante a queda, relatório com o anel, aba Seu caso (dossiê e ação conjunta), "Estou sem luz" (Luiz).
 11. **Real vs. simulado** (Plácido), em tabela:
     - Real e público: casos semelhantes (13 decisões públicas lidas na fonte, com link), ANEEL (atributos e indicadores dos conjuntos), 1746, Alerta Rio (vento de 60,4 km/h no Vidigal e 0,0 mm de chuva em 29/07/2026), lista pública de manutenção programada da Light, mapa OpenStreetMap.
     - Simulado: os 63 pontos e 7 trechos, a queda, o chamado 1746 a 300 m (salvo se conferido no arquivo real), o protocolo, o histórico de confirmações, a API da concessionária e a da Comlurb, os nomes dos prédios, as adesões dos outros síndicos e os prejuízos de exemplo.

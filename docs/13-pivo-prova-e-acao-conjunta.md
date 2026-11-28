@@ -92,7 +92,7 @@ Registrar no changelog de `boaspraticas.md` §4.1 quando o Samuel validar.
 
 ## 6. Ferramentas do agente (ideias para o prompt escrito no dia)
 
-Além das 17 do `06`: `montar_dossie` (gera o dossiê do prédio a partir do relatório), `buscar_casos_semelhantes` (lê a amostra em `/data`, só casos reais coletados; devolve `exemplo: true` se a base estiver vazia), `propor_acao_conjunta` (agrupa os prédios do incidente), `preparar_pedido_ressarcimento` (prepara o pedido administrativo à distribuidora, a ouvidoria, ANEEL ou Procon, conforme o degrau). `preparar_escalonamento` continua para ANEEL e Procon. Nenhuma ferramenta escreve parecer jurídico.
+Além das 17 ferramentas anteriores (o `06` reescrito, em 28/11 12h15, organiza as 21 pelos 6 passos da missão do caso): `montar_dossie` (gera o dossiê do prédio a partir do relatório), `buscar_casos_semelhantes` (lê a amostra em `/data`, só casos reais coletados; devolve `exemplo: true` se a base estiver vazia), `propor_acao_conjunta` (agrupa os prédios do incidente), `preparar_pedido_ressarcimento` (prepara o pedido administrativo à distribuidora, a ouvidoria, ANEEL ou Procon, conforme o degrau). `preparar_escalonamento` continua para ANEEL e Procon. Nenhuma ferramenta escreve parecer jurídico.
 
 ## 7. Negócio
 
