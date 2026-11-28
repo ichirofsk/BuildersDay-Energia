@@ -72,6 +72,7 @@ Se alguém travar mais de 20 minutos, avisa o Ichiro, que decide entre ajudar, s
 | 0 | `readmefirst.md` | Este arquivo | Todos | Primeiro, sempre |
 | 0 | `CLAUDE.md` | Regras do repositório, contratos, combinados | Todos | Vai na **raiz** do repo; é o que o Claude Code carrega sozinho |
 | 0 | `00-escopo-completo.md` | Mapa do produto completo: cada funcionalidade, se está Construída, Mostrada ou Documentada, e onde a banca vê | Todos | Antes de escrever README, slide ou fala; garante que o produto aparece inteiro |
+| 0 | `passo-a-passo.md` | O que cada pessoa faz a partir das 11h30, com os arquivos para o seu Claude e os checkpoints | Todos | Antes de começar o build |
 | 0 | `boaspraticas.md` | Versionamento, integração, checklists | Todos | Antes do primeiro commit e antes de cada merge |
 | 1 | `01-problema.md` | Dor, números com fonte, o que não dizer | Ichiro, Plácido | README, textos e pitch |
 | 2 | `02-solucao.md` | Produto, fontes, frentes, regra de árvores | Todos | Entender o porquê de cada peça |
@@ -101,7 +102,7 @@ Regra de precedência quando dois arquivos divergirem: **seção 7 deste arquivo
 | Notícias: vendaval de 29/07 (1,1 mi de clientes, 346 árvores), Copacabana jan/2026 (45 h+) | API da concessionária e da Comlurb (mocks rotulados "simulação") | Integração real com distribuidora, seguradora, Prefeitura |
 | Notebook do palco medindo o carregador de verdade | Nada do agente é gravado: ele roda ao vivo no deploy | Compensação automática na fatura |
 
-**Atenção (28/11, 11h15):** os arquivos do Alerta Rio, as interrupções e os limites de DEC/FEC da ANEEL **não foram salvos** (o limite de bairros foi baixado em 28/11, 11h20) na madrugada. Os números de 29/07 (60,4 km/h, 0,0 mm) ficam "a conferir" até o download de hoje. Status em `Legacy/dataset/README.md`.
+**Dados (28/11, 11h30):** **Conferido nos arquivos brutos em 28/11, 11h30:** em 29/07/2026 o vento máximo no Vidigal foi **60,4 km/h às 16h45** (direção 218°; o segundo pico foi 57,5 km/h às 23h15), e a chuva somou **0,0 mm** no Vidigal, no Jardim Botânico e na estação Laranjeiras (287 leituras de 5 min, 5 sem dado). O anemômetro do Jardim Botânico ficou **sem dado (ND) o dia inteiro**. Os números da especificação estão certos. Ainda faltam os arquivos da ANEEL (interrupções e limites de DEC/FEC); o que depende deles segue "a conferir". Status em `Legacy/dataset/README.md` (no repositório, `dataset/README.md`).
 
 O INMET **ficou fora do ar** e não é citado em lugar nenhum. Números de cenário são ditos como simulados; estimativas, como estimativas.
 

@@ -6,9 +6,11 @@ Bases públicas para o Builders Day (28/11/2026), baixadas em **28/11/2026, entr
 
 Nenhum código de limpeza foi escrito para o projeto. Os dados chegam brutos; o único filtro foi o da Light nos dois CSVs que vieram da API da ANEEL.
 
-> **Correção de 28/11, 11h15 (Rio): o status abaixo foi revisado.** A pasta de Downloads do Chrome só tem **5 arquivos** dessa madrugada: o CSV do 1746 (`job_FBWvheUss-O_yFEWCAmnT3fH-VG3.csv`), `dm-indicadores-continuidade.pdf`, `dados-hackathon_light_manutencao-programada.csv`, `dados-hackathon_alertario_estacoes.geojson` e `dados-hackathon_aneel_atributos-conjuntos_LIGHT.csv`. Os outros estavam marcados "OK", mas **nunca foram salvos**. Eles estão marcados como **"Não baixado"**, com o link da fonte, e precisam ser baixados hoje (dado bruto pode ser baixado durante o evento).
+> **Correção de 28/11, 11h15 (Rio): o status abaixo foi revisado.** A pasta de Downloads do Chrome tinha só **5 arquivos** dessa madrugada (todos agora nesta pasta; o Alerta Rio de 2026 foi baixado de novo em 28/11, 11h25): o CSV do 1746 (`job_FBWvheUss-O_yFEWCAmnT3fH-VG3.csv`), `dm-indicadores-continuidade.pdf`, `dados-hackathon_light_manutencao-programada.csv`, `dados-hackathon_alertario_estacoes.geojson` e `dados-hackathon_aneel_atributos-conjuntos_LIGHT.csv`. Os outros estavam marcados "OK", mas **nunca foram salvos**. Eles estão marcados como **"Não baixado"**, com o link da fonte, e precisam ser baixados hoje (dado bruto pode ser baixado durante o evento).
 >
-> **Números que dependem de arquivo não baixado e precisam ser conferidos antes de ir para o README, a tela ou o pitch:** vento máximo de 60,4 km/h no Vidigal e 0,0 mm de chuva em 29/07/2026 (meteorológicos e pluviométricos de 2026 do Alerta Rio); interrupções e causas (prior por trecho e backtest); limites de DEC/FEC. (O limite de bairros já foi baixado em 28/11, 11h20.)
+> **Números que ainda dependem de arquivo não baixado:** interrupções e causas (prior por trecho e backtest) e limites de DEC/FEC, da ANEEL.
+>
+> **Conferido nos arquivos brutos em 28/11, 11h30:** em 29/07/2026 o vento máximo no Vidigal foi **60,4 km/h às 16h45** (direção 218°; o segundo pico foi 57,5 km/h às 23h15), e a chuva somou **0,0 mm** no Vidigal, no Jardim Botânico e na estação Laranjeiras (287 leituras de 5 min, 5 sem dado). O anemômetro do Jardim Botânico ficou **sem dado (ND) o dia inteiro**. Os números da especificação estão certos.
 >
 > **Tentativas da nuvem em 28/11, 11h20:** o `websempre.rio.rj.gov.br` (Alerta Rio) recusa acesso automático ("Request Rejected") e o `dadosabertos.aneel.gov.br` derruba a conexão. Esses arquivos precisam ser baixados por alguém do time, no navegador.
 
@@ -22,15 +24,15 @@ Nenhum código de limpeza foi escrito para o projeto. Os dados chegam brutos; o 
 | `datasetBuildersDay_aneel_indicadores-continuidade-coletivos-compensacao-2020-2029.zip` | ANEEL | 2020 a 2026 (Brasil) | Não | **Não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/indicadores-coletivos-de-continuidade-dec-e-fec); ~316 MB, fora do git) |
 | `datasetBuildersDay_aneel_interrupcoes-energia-eletrica-2024/2025/2026.zip` | ANEEL | 2024 a 2026 (Brasil) | Não | **Não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/interrupcoes-de-energia-eletrica-nas-redes-de-distribuicao); 256 + 411 + 265 MB, fora do git) |
 | `datasetBuildersDay_aneel_ocorrencias-emergenciais-rede-distribuicao-2024/2025/2026.zip` | ANEEL | 2024 a 2026 (Brasil) | Não | **Não baixado** (portal de dados abertos da ANEEL; ~352 MB cada, fora do git) |
-| `datasetBuildersDay_aneel_*.pdf` | ANEEL | dicionários de dados | — | Só `dm-indicadores-continuidade.pdf` baixado; os outros dicionários **não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/interrupcoes-de-energia-eletrica-nas-redes-de-distribuicao)) |
+| `datasetBuildersDay_aneel_*.pdf` | ANEEL | dicionários de dados | — | Só `dm-indicadores-continuidade.pdf` baixado (está nesta pasta); os outros dicionários **não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/interrupcoes-de-energia-eletrica-nas-redes-de-distribuicao)) |
 | `datasetBuildersDay_datario_limite-bairros.geojson` | data.rio / IPP | (cadastro) | Sim (polígonos) | **Baixado em 28/11, 11h20, no repositório** (4,2 MB, 167 bairros, WGS84). Fonte: ArcGIS da Prefeitura, `Cartografia/Limites_administrativos`, camada 4 "Limite de Bairros" (pgeo3.rio.rj.gov.br), sem tratamento |
 | `dados-hackathon_alertario_estacoes.geojson` | Alerta Rio / GeoRio | (cadastro) | Sim | **Baixado** (6,8 KB; baixado de novo em 28/11, 11h20, para o repositório, da mesma camada ArcGIS) |
-| `dados-hackathon_alertario_pluviometricos_2026_33estacoes.zip` | Alerta Rio | jan–nov/2026 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/plv/)) |
+| `dados-hackathon_alertario_pluviometricos_2026_laranjeiras.zip` (era `..._33estacoes.zip`) | Alerta Rio | jan–nov/2026 | Via estações | **Baixado em 28/11, parcial:** só a estação Laranjeiras (31), 11 arquivos `laranjeiras_2026MM_Plv.txt`. As outras 32 estações seguem não baixadas |
 | `dados-hackathon_alertario_pluviometricos_2025_33estacoes.zip` | Alerta Rio | 2025 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/plv/)) |
-| `dados-hackathon_alertario_meteorologicos_2026_8estacoes.zip` | Alerta Rio | jan–nov/2026 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/met/)) |
+| `dados-hackathon_alertario_meteorologicos_2026_vidigal-jardimbotanico.zip` (era `..._8estacoes.zip`) | Alerta Rio | jan–nov/2026 | Via estações | **Baixado em 28/11, parcial:** só Vidigal e Jardim Botânico, 22 arquivos `<estacao>_2026MM_Met.txt`. As outras 6 estações seguem não baixadas |
 | `dados-hackathon_alertario_meteorologicos_2025_8estacoes.zip` | Alerta Rio | 2025 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/met/)) |
 | `dados-hackathon_light_manutencao-programada.csv` | Light | jan–nov/2026 | Não (endereço) | **Baixado** (383 KB) |
-| `job_FBWvheUss-O_yFEWCAmnT3fH-VG3.csv` (renomear para `datasetBuildersDay_1746_poda-arvore_zonasul_2024-2026.csv`) | data.rio / BigQuery | 2024 a 2026 | Sim (lat/long) | **Baixado** (2,9 MB; 13.358 linhas) |
+| `datasetBuildersDay_1746_poda-arvore_zonasul_2024-2026.csv` (era `job_FBWvheUss-O_yFEWCAmnT3fH-VG3.csv`, renomeado) | data.rio / BigQuery | 2024 a 2026 | Sim (lat/long) | **Baixado** (2,9 MB; 13.358 linhas) |
 | INMET horário (vento/rajada) | INMET | — | — | **Faltou** |
 | Descargas atmosféricas | INPE/ELAT | — | — | **Faltou** |
 

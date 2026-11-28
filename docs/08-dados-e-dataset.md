@@ -34,12 +34,14 @@ Formatos: ANEEL com `;`, vírgula decimal e BOM UTF-8. Alerta Rio em `.txt` lati
 - **Descargas atmosféricas (INPE/ELAT)**: "500 Proxy Error". `buscar_descargas_atmosfericas` devolve `erro: indisponivel` e o sinal vira `sem_dado`.
 - **Inventário arbóreo**: não existe no data.rio.
 
-> **Atenção (28/11, 11h15):** só 5 arquivos foram salvos (1746, manutenção da Light, estações do Alerta Rio, atributos dos conjuntos e um dicionário da ANEEL). O resto da tabela acima está **não baixado**; ver o status em `Legacy/dataset/README.md` e baixar hoje, começando pelos meteorológicos e pluviométricos de 2026 do Alerta Rio, as interrupções da ANEEL e os limites de DEC/FEC. O limite de bairros já foi baixado (28/11, 11h20).
+> **Status (28/11, 11h30):** baixados o 1746, a manutenção da Light, as estações, os atributos dos conjuntos, um dicionário da ANEEL, o limite de bairros e o Alerta Rio de 2026 (Laranjeiras, Vidigal e Jardim Botânico). Faltam os arquivos da ANEEL de interrupções e de limites de DEC/FEC; ver `Legacy/dataset/README.md`.
 
-## Achado principal: em 29/07/2026 não choveu, só ventou (a conferir no download de hoje)
+## Achado principal: em 29/07/2026 não choveu, só ventou (conferido nos arquivos brutos em 28/11)
+
+**Conferido nos arquivos brutos em 28/11, 11h30:** em 29/07/2026 o vento máximo no Vidigal foi **60,4 km/h às 16h45** (direção 218°; o segundo pico foi 57,5 km/h às 23h15), e a chuva somou **0,0 mm** no Vidigal, no Jardim Botânico e na estação Laranjeiras (287 leituras de 5 min, 5 sem dado). O anemômetro do Jardim Botânico ficou **sem dado (ND) o dia inteiro**. Os números da especificação estão certos.
 
 - Chuva: **0,0 mm** em todas as estações.
-- Vento máximo: **60,4 km/h no Vidigal** (referência da Zona Sul), 64,2 km/h em Guaratiba, 43 km/h em São Cristóvão. O **Jardim Botânico estava sem dado** de vento (ND).
+- Vento máximo: **60,4 km/h no Vidigal às 16h45** (referência da Zona Sul). Guaratiba e São Cristóvão não foram baixados. O **Jardim Botânico estava sem dado** de vento (ND).
 - No motor: `chuva_forte = 0`, `vento_forte = 1` pela estação Vidigal. Os exemplos antigos (22 mm/h, 68 km/h, confiança 0,72) estão superados.
 
 ## Conjuntos da Light na Zona Sul

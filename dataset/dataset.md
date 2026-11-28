@@ -4,7 +4,9 @@
 
 Regra oficial do evento: dado bruto pode vir pronto, **dado tratado antes do evento fica de fora**, e scraping não é permitido. Os dados chegaram **brutos**. Nenhum código de leitura, limpeza ou filtro existe antes das 10h; tudo isso é escrito no evento. Este arquivo descreve os dados, não traz código.
 
-> **Correção de 28/11, 11h15 (Rio).** Só 5 arquivos foram de fato salvos na madrugada: o 1746, a manutenção programada da Light, as estações do Alerta Rio, os atributos dos conjuntos da ANEEL e o dicionário `dm-indicadores-continuidade.pdf`. **Todo o resto está "Não baixado"** (status e links no `README.md` desta pasta) e precisa ser baixado hoje. Até lá, **o achado de 29/07 (seção 4) e tudo que depende das interrupções, e dos limites de DEC/FEC é "a conferir" (o limite de bairros foi baixado em 28/11, 11h20)**: não vai para README, tela ou pitch como dado real antes do download.
+> **Status em 28/11, 11h30 (Rio).** Estão nesta pasta: o 1746, a manutenção programada da Light, as estações do Alerta Rio, os atributos dos conjuntos e o dicionário `dm-indicadores-continuidade.pdf` da ANEEL, o limite de bairros, e o Alerta Rio de 2026 (chuva da estação Laranjeiras; vento e chuva de Vidigal e Jardim Botânico). **Ainda não baixados:** os arquivos da ANEEL de interrupções, limites de DEC/FEC, indicadores, compensações e ocorrências, e as demais estações do Alerta Rio. Tudo que depende das interrupções e dos limites de DEC/FEC continua "a conferir". Status e links no `README.md` desta pasta.
+>
+> **Conferido nos arquivos brutos em 28/11, 11h30:** em 29/07/2026 o vento máximo no Vidigal foi **60,4 km/h às 16h45** (direção 218°; o segundo pico foi 57,5 km/h às 23h15), e a chuva somou **0,0 mm** no Vidigal, no Jardim Botânico e na estação Laranjeiras (287 leituras de 5 min, 5 sem dado). O anemômetro do Jardim Botânico ficou **sem dado (ND) o dia inteiro**. Os números da especificação estão certos.
 
 ## 1. Onde os arquivos estão e como organizar
 
@@ -120,10 +122,10 @@ Legacy/
 
 **Como o produto usa:** recortar Laranjeiras no mapa, atribuir bairro a chamados e estações, e validar a lista fixa de ruas usada quando o morador digita o endereço.
 
-## 4. O achado de 29/07/2026: não choveu, só ventou (a conferir: os arquivos do Alerta Rio não foram salvos)
+## 4. O achado de 29/07/2026: não choveu, só ventou (conferido nos arquivos brutos em 28/11)
 
-- **Chuva:** 0,0 mm em todas as estações meteorológicas.
-- **Vento máximo:** **60,4 km/h no Vidigal** (referência da Zona Sul), 64,2 km/h em Guaratiba, 43 km/h em São Cristóvão.
+- **Chuva:** 0,0 mm no Vidigal, no Jardim Botânico e na estação Laranjeiras (conferido).
+- **Vento máximo:** **60,4 km/h no Vidigal às 16h45** (referência da Zona Sul; conferido). Guaratiba (64,2 km/h) e São Cristóvão (43 km/h) vêm da leitura da madrugada e **não foram conferidos**, porque essas estações não foram baixadas.
 - **Jardim Botânico:** sem dado de vento no dia (ND). Não usar como zero.
 - **No motor:** `chuva_forte = 0`, `vento_forte = 1`. Os exemplos antigos (22 mm/h, 68 km/h, confiança 0,72) estão superados.
 - **Por que isso importa no pitch:** o vendaval derrubou árvores sem chuva. Um sistema que só olha chuva erraria a causa; o nosso cruza vento, 1746 e simultaneidade de trechos e chega a árvore com 85%.
