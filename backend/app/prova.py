@@ -209,7 +209,11 @@ class Prova:
             "advogado_parceiro": "Encaminhamento do dossiê (individual ou conjunto) a advogado ou associação parceira, "
                                  "a pedido do síndico. O produto não escolhe a ação nem dá parecer.",
         }
+        danos_informados = {p: [{"descricao": x.get("descricao"), "valor_informado_pelo_sindico": x.get("valor_estimado_pelo_sindico")}
+                                for x in d] for p, d in com_danos.items() if d}
+        total = sum(x.get("valor_estimado_pelo_sindico") or 0 for d in com_danos.values() for x in d)
         return {"ocorrencia_id": oc_id, "degrau": degrau, "texto": textos[degrau],
+                "danos_informados_pelo_sindico": danos_informados, "total_informado_pelo_sindico": total or None,
                 "prazos": PRAZOS_RESSARCIMENTO if degrau == "ressarcimento" else [], "fonte_prazos": FONTE_PRAZOS,
                 "falta_de_prova": falta, "predios": list(com_danos),
                 "cuidado": "Não conserte o equipamento antes da vistoria da distribuidora: pode derrubar o pedido.",

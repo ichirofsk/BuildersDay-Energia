@@ -26,6 +26,7 @@ MODELO = os.getenv("LLM_MODELO", "claude-sonnet-5-5")
 # Atualizações curtas (degrau da escada, energia voltou) usam um modelo mais barato.
 MODELO_ATUALIZACAO = os.getenv("LLM_MODELO_ATUALIZACAO", "claude-haiku-5-5")
 ESFORCO = os.getenv("LLM_ESFORCO", "low")
+ESFORCO_ATUALIZACAO = os.getenv("LLM_ESFORCO_ATUALIZACAO", "medium")
 # US$ por milhão de tokens (tabela da Anthropic, 28/11/2026), só para a ESTIMATIVA no log.
 # Escrita de cache entra pelo preço de entrada (piso); o valor exato está no console da Anthropic.
 PRECOS = {"claude-sonnet-5-5": {"entrada": 2.00, "saida": 10.00, "cache_leitura": 0.10},
@@ -222,6 +223,32 @@ def _resumo(nome: str, r: dict) -> tuple[str, str | None]:
     return json.dumps(r, ensure_ascii=False)[:160], None
 
 
+def _corta_tag(t):
+    """Corta marcação de ferramenta que o modelo às vezes escreve dentro de um texto ('</x>', '<parameter')."""
+    if not isinstance(t, str):
+        return t
+    i = min([k for k in (t.find("</"), t.find("<parameter")) if k >= 0], default=-1)
+    return t[:i].rstrip() if i >= 0 else t
+
+
+def limpar_vazamento(args: dict) -> dict:
+    """Se um campo de texto trouxe a marcação de outro parâmetro, recupera o parâmetro e limpa o texto."""
+    out = dict(args)
+    for campo, v in args.items():
+        if isinstance(v, str) and "<parameter" in v and "falta_de_prova" in v and not args.get("falta_de_prova"):
+            ini = v.find("[", v.find("falta_de_prova"))
+            fim = v.find("]", ini)
+            if ini >= 0 and fim > ini:
+                try:
+                    out["falta_de_prova"] = json.loads(v[ini:fim + 1])
+                except ValueError:
+                    pass
+        out[campo] = _corta_tag(v)
+    if isinstance(out.get("pedido"), dict):
+        out["pedido"] = {k: _corta_tag(x) for k, x in out["pedido"].items()}
+    return out
+
+
 def somar_uso(uso: dict, u) -> None:
     uso["chamadas"] += 1
     if u is None:
@@ -351,7 +378,8 @@ class Agente:
             curtos = [{"id": c["id"], "tribunal": c["tribunal"], "data": c["data"],
                        "resumo": (c["resumo"] or "")[:200], "tipo_dano": c["tipo_dano"],
                        "favoravel_consumidor": c["favoravel_consumidor"], "condominio": c["condominio"],
-                       "exemplo": c["exemplo"]} for c in completos[:8]]
+                       "exemplo": c["exemplo"]} for c in completos[:8]
+                      + [c for c in completos[8:] if c.get("favoravel_consumidor") == "nao"]]
             return {"rotulo": r["rotulo"], "aviso": r["aviso"], "casos": curtos}
         if nome == "propor_acao_conjunta":
             return self.prova.acao_conjunta(inc["incidente_id"])
@@ -397,6 +425,7 @@ class Agente:
         return {"erro": f"ferramenta desconhecida: {nome}"}
 
     async def atualizar_caso(self, inc: dict, estado: dict, args: dict) -> dict:
+        args = limpar_vazamento(args)
         oc = estado.get("ocorrencia")
         if not oc or not (oc.get("caso") or estado.get("caso")):
             return {"erro": "Não há caso entregue para atualizar."}
@@ -642,7 +671,7 @@ class Agente:
         conteudo = [*conteudo[:-1], {**conteudo[-1], "cache_control": {"type": "ephemeral"}}]
         envio = [*msgs[:-1], {**ult, "content": conteudo}]
         base = dict(model=modelo, max_tokens=8000, system=SISTEMA_BLOCOS, tools=FERRAMENTAS, messages=envio,
-                    output_config={"effort": ESFORCO})
+                    output_config={"effort": ESFORCO if modelo == MODELO else ESFORCO_ATUALIZACAO})
         if "haiku" in modelo:  # o Haiku não tem fallback no servidor
             return await self.cliente.messages.create(**base)
         try:
