@@ -4,9 +4,9 @@
 
 ## Demo
 
-<p align="center"><a href="video-prototipo.mp4"><img src="demo.gif" width="240" alt="Demonstração do protótipo: o botão derruba a luz, o LED da rede apaga e o sistema registra a queda"></a></p>
+<p align="center"><a href="https://youtube.com/shorts/vG0LzRotAQw"><img src="https://img.youtube.com/vi/vG0LzRotAQw/hqdefault.jpg" width="360" alt="Vídeo do protótipo no YouTube"></a></p>
 
-<p align="center"><sub>Prévia em GIF, sem som. Vídeo completo com som (44 s): <a href="video-prototipo.mp4"><code>video-prototipo.mp4</code></a> · versão leve (3 MB): <a href="video-prototipo-leve.mp4"><code>video-prototipo-leve.mp4</code></a></sub></p>
+<p align="center"><sub>Vídeo do protótipo (44 s, YouTube Shorts): <a href="https://youtube.com/shorts/vG0LzRotAQw">https://youtube.com/shorts/vG0LzRotAQw</a></sub></p>
 
 **É só uma representação:** o Arduino na protoboard ilustra como o Breu registra uma queda e ajuda no ressarcimento. Não é o sensor do produto, não está ligado à rede elétrica e não mede energia de verdade.
 
