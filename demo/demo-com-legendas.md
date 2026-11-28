@@ -2,7 +2,7 @@
 
 Este documento mostra cada tela do BREU, uma por vez, e o que ela faz. O deploy está em https://buildersday-energia.onrender.com/app.
 
-> Como os prints foram feitos: capturados no site no ar (https://buildersday-energia.onrender.com), com o agente rodando ao vivo, em 28/11/2026 às 17h26 (horário de Brasília). A queda foi disparada pelo controle da demo e a ocorrência foi montada pelo agente. Sensores, prédios, valores e a API da distribuidora são simulados. Clima e casos semelhantes são dados públicos reais.
+> Como os prints foram feitos: capturados no site no ar (https://buildersday-energia.onrender.com), com o agente rodando ao vivo, em 28/11/2026 entre 17h26 e 17h30 (horário de Brasília). A queda foi disparada pelo controle da demo e a ocorrência foi montada pelo agente. Sensores, prédios, valores e a API da distribuidora são simulados. Clima e casos semelhantes são dados públicos reais.
 
 ## 1. Mapa de Laranjeiras, tudo normal
 ![Mapa normal](prints/01-mapa-normal.jpg)
