@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Debug do backend</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+body{margin:0;font:14px system-ui,sans-serif;background:#111;color:#eee;display:grid;grid-template-columns:1fr 420px;height:100vh}
+#mapa{height:100vh}#lado{overflow:auto;padding:12px;border-left:1px solid #333}
+button{background:#f5a623;border:0;padding:8px 10px;margin:2px;border-radius:6px;font-weight:700;cursor:pointer}
+button.sec{background:#444;color:#eee}h3{margin:14px 0 6px;font-size:13px;color:#aaa;text-transform:uppercase}
+.passo{border-left:3px solid #f5a623;padding:4px 8px;margin:4px 0;background:#1b1b1b}.passo small{color:#999}
+.oc{background:#1d2a1d;border:1px solid #3a5;padding:8px;border-radius:6px;margin:6px 0}
+.erro{background:#3a1d1d;border:1px solid #a33;padding:8px;border-radius:6px}
+.bar{height:8px;background:#f5a623;border-radius:4px}#log{font:11px monospace;color:#8a8;white-space:pre-wrap;max-height:200px;overflow:auto}
+.tag{font-size:11px;background:#333;padding:2px 6px;border-radius:4px}
+</style></head><body>
+<div id="mapa"></div>
+<div id="lado">
+  <div><span class="tag">DEBUG · simulação</span> <span id="conn" class="tag">ws…</span></div>
+  <h3>Cenários</h3>
+  <button onclick="disparar('vendaval')">Vendaval (07+08)</button>
+  <button onclick="disparar('predio')">Um prédio só</button>
+  <button onclick="disparar('oscilacao','trafo-lrj-06')">Oscilação 06</button>
+  <button class="sec" onclick="disparar('religar')">Religar</button>
+  <button class="sec" onclick="reiniciar()">Reiniciar</button>
+  <button class="sec" onclick="relato()">Relato "Estou sem luz"</button>
+  <div id="msg"></div>
+  <h3>Incidente</h3><div id="inc">Nenhum</div>
+  <h3>Agente ao vivo</h3><div id="passos"></div>
+  <h3>Ocorrência (mock da concessionária)</h3><div id="oc"></div>
+  <h3>Log do WebSocket</h3><div id="log"></div>
+</div>
+<script>
+const mapa = L.map('mapa').setView([-22.9365,-43.1885],16);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(mapa);
+const COR={energizado:'#3c3',sem_energia:'#f5a623',sem_sinal:'#888'};
+const marc={}; let poli=null; const relLayer=L.layerGroup().addTo(mapa);
+function ponto(p){ const c=COR[p.status]||'#888';
+  if(!marc[p.ponto_id]) marc[p.ponto_id]=L.circleMarker([p.lat,p.lon],{radius:6,weight:1,color:'#000',fillOpacity:.9}).addTo(mapa).bindTooltip(p.ponto_id+' · '+p.trecho_id+' · '+p.predio_id);
+  marc[p.ponto_id].setStyle({fillColor:c}); }
+function area(pol){ if(poli) mapa.removeLayer(poli); poli = pol? L.polygon(pol,{color:'#f5a623',fillOpacity:.12}).addTo(mapa):null; }
+async function estado(){ const e=await (await fetch('/estado')).json();
+  const sp=await (await fetch('/simulador/pontos')).json();
+  const st={}; e.pontos.forEach(p=>st[p.ponto_id]=p);
+  sp.pontos.forEach(p=>ponto({...p,status:(st[p.ponto_id]||{}).status||'sem_sinal'}));
+  const i=e.incidentes[0]; mostraInc(i); area(i&&i.poligono);
+  relLayer.clearLayers(); e.relatos.forEach(r=>addRel(r));
+  if(e.ocorrencias[0]) mostraOc(e.ocorrencias[0]); }
+function addRel(r){ L.circleMarker([r.lat,r.lon],{radius:5,color:'#4af',fillColor:'#4af',fillOpacity:1}).addTo(relLayer).bindTooltip('relato '+r.relato_id); }
+function mostraInc(i){ document.getElementById('inc').innerHTML = i? `<b>${i.incidente_id}</b> · ${i.tipo_falha}${i.regra_aplicada?' ('+i.regra_aplicada+')':''}<br>${i.trecho_ids.join(', ')} · ${i.pontos_afetados} pontos · ${i.predios_afetados} prédios`:'Nenhum'; }
+function mostraOc(o){ const cp=o.causa_provavel; const bars=(o.motor.probabilidades||[]).map(p=>`<div>${p.causa} ${(p.prob*100).toFixed(1)}%<div class="bar" style="width:${Math.max(1.2,p.prob*100)}%"></div></div>`).join('');
+  document.getElementById('oc').innerHTML=`<div class="oc"><b>${o.protocolo}</b> · ${o.ocorrencia_id} · ${o.status}<br>
+  Causa: <b>${cp.categoria}</b> · confiança ${cp.confianca==null?'—':Math.round(cp.confianca*100)+'%'}<br>
+  Acionamentos: ${o.acionamentos.join(', ')} · gravidade ${o.gravidade.nivel} · autonomia ${o.autonomia_restante_min} min
+  ${o.duracao_min!=null?'<br>Fim: '+o.fim+' · duração '+o.duracao_min+' min':''}
+  <h3>Por quê</h3>${o.motivos.map(m=>`• ${m.sinal}: ${m.medida||''} (${m.fonte||''}) ×${m.fator}`).join('<br>')}
+  <h3>Evidências</h3>${cp.evidencias.map(e=>'• '+e).join('<br>')}
+  <h3>Ação</h3>${o.acao_recomendada}<h3>Probabilidades</h3>${bars}
+  ${o.explicacao?'<h3>Explicação</h3>'+o.explicacao:''}</div>`; }
+function log(m){ const l=document.getElementById('log'); l.textContent=JSON.stringify(m).slice(0,220)+'\n'+l.textContent.slice(0,5000); }
+function conectar(){ const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  ws.onopen=()=>document.getElementById('conn').textContent='ws conectado';
+  ws.onclose=()=>{document.getElementById('conn').textContent='ws caiu, reconectando';setTimeout(conectar,1500)};
+  ws.onmessage=ev=>{ const m=JSON.parse(ev.data); if(m.tipo!=='ponto_atualizado') log(m);
+    if(m.tipo==='ponto_atualizado'){ const k=marc[m.ponto_id]; if(k) k.setStyle({fillColor:COR[m.status]}); else estado(); }
+    if(m.tipo==='incidente_aberto'){ mostraInc(m); area(m.poligono); document.getElementById('passos').innerHTML=''; }
+    if(m.tipo==='agente_passo'){ document.getElementById('passos').insertAdjacentHTML('beforeend',`<div class="passo"><b>${m.passo}. ${m.titulo}</b><br>${m.resultado}<br><small>${m.fonte||''}${m.conclusao?' · '+m.conclusao:''}</small></div>`); }
+    if(m.tipo==='agente_erro'){ document.getElementById('passos').insertAdjacentHTML('beforeend',`<div class="erro"><b>${m.mensagem}</b><br><small>${m.detalhe||''}</small><br><button onclick="tentar('${m.incidente_id}')">Tentar de novo</button></div>`); }
+    if(m.tipo==='ocorrencia_enviada') mostraOc(m);
+    if(m.tipo==='relato_recebido') addRel(m);
+    if(m.tipo==='energia_voltou') estado();
+  }; }
+async function disparar(c,alvo){ const r=await fetch('/simulador/'+c+(alvo?'?alvo='+alvo:''),{method:'POST'}); const j=await r.json(); document.getElementById('msg').textContent=r.ok?'':(j.detail||''); }
+async function reiniciar(){ await fetch('/reiniciar',{method:'POST'}); document.getElementById('passos').innerHTML=''; document.getElementById('oc').innerHTML=''; area(null); estado(); }
+async function tentar(id){ await fetch('/agente/'+id+'/rodar',{method:'POST'}); }
+async function relato(){ const r=await fetch('/relatos',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dispositivo_id:'debug-'+Math.random().toString(16).slice(2,8),origem_local:'gps',lat:-22.938+(Math.random()-.5)*.003,lon:-43.1911+(Math.random()-.5)*.003})}); document.getElementById('msg').textContent=(await r.json()).mensagem||''; }
+estado(); conectar();
+</script></body></html>
