@@ -68,6 +68,13 @@ async def _fechar_ocorrencia(inc: dict) -> None:
 agrupador.ao_fechar.append(_fechar_ocorrencia)
 
 
+async def _agente_energia_voltou(inc: dict) -> None:
+    # Em segundo plano: a volta da energia não espera o LLM.
+    asyncio.create_task(agente.ao_energia_voltou(inc))
+
+agrupador.ao_fechar.append(_agente_energia_voltou)
+
+
 @app.get("/saude")
 def saude():
     """Health check do Render. Nunca devolve o valor da chave."""
@@ -267,6 +274,9 @@ async def patch_ocorrencia(oc_id: str, p: PatchOcorrencia):
         if trecho:
             w = motor.registrar_confirmacao(trecho, p.causa_confirmada, p.confirmado_por)
     oc = repo.atualizar_ocorrencia(oc_id, campos)
+    if p.causa_confirmada and oc.get("incidente_id"):
+        prova.registrar(oc["incidente_id"], "confirmacao",
+                        {"causa_confirmada": p.causa_confirmada, "confirmado_por": p.confirmado_por, "peso_aprendizado": w})
     if p.causa_confirmada:
         await hub.publicar("causa_confirmada", ocorrencia_id=oc_id, causa_confirmada=p.causa_confirmada,
                            confirmado_por=p.confirmado_por, confirmado_em=oc["confirmado_em"], peso_aprendizado=w)
@@ -404,7 +414,37 @@ async def aderir(inc_id: str, corpo: dict):
     a = await prova.aderir(inc_id, corpo.get("predio_id", ""))
     if not a:
         raise HTTPException(404, "incidente ou prédio não encontrado")
+    # Adesão não gasta LLM: o dossiê conjunto é recalculado pelas rotas e a adesão vai para o registro.
+    prova.registrar(inc_id, "adesao", {"predio_id": corpo.get("predio_id"), "aderiram": a["aderiram"]})
     return a
+
+
+DEGRAU_FATO = {
+    "ressarcimento": "o síndico pediu o pedido de ressarcimento de danos elétricos à distribuidora, com os danos que informou",
+    "ouvidoria": "o síndico informou que o pedido de ressarcimento foi negado ou ficou sem resposta; preparar a reclamação à ouvidoria",
+    "aneel_procon": "o síndico quer reclamar à ANEEL e ao Procon depois da ouvidoria",
+    "advogado_parceiro": "o síndico quer encaminhar o dossiê a advogado ou associação parceira",
+}
+
+
+@app.post("/caso/{oc_id}/degrau", status_code=202)
+async def preparar_degrau(oc_id: str, corpo: dict):
+    """Botões da escada em "Seu caso": o agente prepara o degrau (execução curta, ao vivo)."""
+    degrau = corpo.get("degrau")
+    if degrau not in DEGRAU_FATO:
+        raise HTTPException(422, f"degrau precisa ser um de {list(DEGRAU_FATO)}")
+    oc = repo.obter_ocorrencia(oc_id)
+    if not oc or not oc.get("caso"):
+        raise HTTPException(404, "ocorrência sem caso entregue")
+    inc = agrupador.obter(oc["incidente_id"])
+    if not inc:
+        raise HTTPException(404, "incidente não encontrado")
+    if inc["incidente_id"] in agente.em_execucao:
+        raise HTTPException(409, "o agente ainda está trabalhando neste caso")
+    danos = {p: len(prova.danos(oc_id, p)) for p in inc["predio_ids"]}
+    asyncio.create_task(agente.atualizar(inc, "degrau", DEGRAU_FATO[degrau],
+                                         {"degrau_pedido": degrau, "itens_de_dano_por_predio": danos}))
+    return {"ok": True, "degrau": degrau}
 
 
 @app.get("/acao-conjunta/{inc_id}/dossie")

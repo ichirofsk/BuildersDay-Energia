@@ -202,3 +202,12 @@ O sensor do modelo de negócio entra pelo mesmo contrato `POST /eventos` (`trech
 | Gestão de dispositivos | Cadastro por `ponto_id` e `trecho_id`, atualização remota de firmware (OTA), alerta de sensor mudo (regra R1) | Frota em propriedade de terceiros |
 | Segurança | Um token por dispositivo, revogável; TLS onde o canal permitir | Sensor falso não pode abrir ocorrência |
 | Sensor de nível d'água em câmara subterrânea | Boia ou ultrassônico com LoRa, evento `nivel_agua` no mesmo formato | Só com parceria da distribuidora |
+
+## v1.4 · Agente v1 (28/11, branch `feat/agente-v1`, aditivo)
+
+Nada da v1.3 muda. Entram:
+- `ocorrencia.caso`: a entrega do agente (`entregar_caso`): `caso {tem_caso, motivo, degrau_atual, proximo_passo}`, `fortalece_o_caso[]` (as 4 provas), `forca_da_prova {nivel, provas_com_evidencia, de}` (calculada pelo backend), `casos_semelhantes[]` (com `em_comum`), `falta_de_prova[]`, `relatorio_texto`, `pendencias[]`, `pedidos {degrau: {texto, prazos, fonte_prazos, preparado_em}}`, `pergunta_ao_sindico`, `historico[]`.
+- `POST /caso/{ocorrencia_id}/degrau` `{degrau: ressarcimento | ouvidoria | aneel_procon | advogado_parceiro}` → 202: o agente prepara o degrau numa execução curta e publica `caso_atualizado`. 409 se o agente ainda estiver trabalhando.
+- `GET /registros/{incidente_id}`: registro independente só de acréscimo; cada item tem o hash do anterior.
+- WebSocket: `caso_pronto` (missão completa) e `caso_atualizado` (degrau pedido ou energia voltou). `agente_passo` e `agente_erro` ganham `gatilho` nas atualizações.
+- Gatilhos sem LLM: adesão à ação conjunta e causa confirmada entram só no registro.

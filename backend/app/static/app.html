@@ -249,17 +249,18 @@ function trata(d){
       if(antes!==d.status&&d.status==='sem_energia') ev(p.ancora?`last_gasp ${p.trecho_id} (âncora ${p.ponto_id})`:`last_gasp ${p.ponto_id}`, p.ancora?'amber':'');
       if(antes==='sem_energia'&&d.status==='energizado'&&p.ancora) ev(`energia_voltou ${p.trecho_id} (âncora ${p.ponto_id})`,'cyan');
       renderKpis(); break; }
-  case 'incidente_aberto': S.inc={...d,status:'aberto',predio_ids:[]}; S.oc=null; prejuizos=null; escada={feito:0,horas:[]}; S.acao=null; S.passos=[]; S.erro=null; S.fim=null; S.confirmado=null;
+  case 'incidente_aberto': S.inc={...d,status:'aberto',predio_ids:[]}; S.oc=null; prejuizos=null; escada={feito:0,horas:[]}; S.acao=null; S.passos=[]; S.erro=null; S.fim=null; S.confirmado=null; S.preparando=null; S.erroDegrau=null;
       j('/incidentes?abertos=true').then(l=>{ const i=l.find(x=>x.incidente_id===d.incidente_id); if(i){S.inc=i; render();} });
       ev(`incidente aberto · falha ${d.tipo_falha} · ${d.predios_afetados} prédios`,'amber'); desenharArea(); if(d.tipo_falha==='rede') momentoQueda(d); render(); break;
   case 'agente_passo': S.passos.push(d); ev(`agente → ${d.ferramenta}`); render(); break;
-  case 'agente_erro': S.erro=d; ev('agente indisponível, tente de novo','red'); render(); break;
+  case 'agente_erro': if(d.gatilho){ S.preparando=null; S.erroDegrau=d.detalhe||d.mensagem; } else S.erro=d; ev('agente indisponível, tente de novo','red'); render(); break;
   case 'ocorrencia_enviada': S.oc=d; ev(`POST /ocorrencias → 201 ${d.protocolo}`,'amber'); if(d.acionamentos.includes('comlurb')) ev('Comlurb: pedido de desobstrução e poda enviado');
       ['rel','dos'].forEach(t=>{ if(location.hash!=='#'+t) $('#bd-'+t).style.display='flex'; }); desenharArea(); render(); break;
   case 'relato_recebido': S.relatos.push(d); ev(`relato ${d.canal} · ${d.origem_local}${d.relato_id===meuRelato()?' · você':''}`); desenharRelatos(); renderKpis(); break;
   case 'causa_confirmada': S.confirmado=d; if(S.oc){S.oc.causa_confirmada=d.causa_confirmada;S.oc.confirmado_por=d.confirmado_por;S.oc.confirmado_em=d.confirmado_em;} ev(`causa confirmada · ${d.causa_confirmada} · ${d.confirmado_por}`,'green'); render(); break;
   case 'energia_voltou': S.fim=d; if(S.inc) S.inc.status='fechado'; if(S.oc){S.oc.fim=d.fim;S.oc.duracao_min=d.duracao_min;} ev(`relatório fechado · duração ${mmss(d.duracao_min*60)} · pergunta ao síndico a causa real`,'cyan'); desenharArea(); render(); break;
   case 'acao_conjunta_atualizada': S.acao=d; render(); break;
+  case 'caso_atualizado': { if(S.oc&&d.ocorrencia_id===S.oc.ocorrencia_id){ S.oc.caso=d; } S.preparando=null; const hu=(d.historico||[]).slice(-1)[0]; ev('agente → seu caso atualizado'+(hu&&hu.resumo?' · '+hu.resumo:''),'green'); render(); break; }
   case 'caso_pronto': if(S.oc&&(!d.ocorrencia_id||d.ocorrencia_id===S.oc.ocorrencia_id)){ S.oc.caso=d; } ev('agente → seu caso pronto · força da prova '+((d.forca_da_prova||{}).nivel||'—'),'green'); render(); break;
   }
 }
@@ -356,7 +357,7 @@ function caixaConfirmacao(){
   const prev=CAUSA[oc.causa_provavel.categoria]||'';
   return `<div style="border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:14px">${modoErrou?
     `<b>Qual foi a causa real?</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${['poste_caido','desgaste','sobrecarga','desconhecida','arvore'].filter(c=>c!==oc.causa_provavel.categoria).map(c=>`<button onclick="confirmar('${c}')">${CAUSA[c]}</button>`).join('')}<button onclick="modoErrou=false;render()">Voltar</button></div>`
-   : `<b>Síndico, você vê a causa?</b><p class="s13 soft" style="margin:4px 0 8px">Uma confirmação no local transforma a causa provável em fato registrado.</p>
+   : `<b>Síndico, você vê a causa?</b><p class="s13 soft" style="margin:4px 0 8px">${oc.caso&&oc.caso.pergunta_ao_sindico?'Pergunta do agente: '+esc(oc.caso.pergunta_ao_sindico.pergunta)+(oc.caso.pergunta_ao_sindico.pedir_foto?' (com foto, se puder)':''):'Uma confirmação no local transforma a causa provável em fato registrado.'}</p>
      ${oc.causa_provavel.categoria!=='desconhecida'?`<button class="ok" onclick="confirmar('${oc.causa_provavel.categoria}')">✓ Confirmar: ${prev.toLowerCase()}</button>`:''} <button onclick="modoErrou=true;render()">✕ Não foi isso</button>`}</div>`;
 }
 async function confirmar(c){ modoErrou=false; await j('/ocorrencias/'+S.oc.ocorrencia_id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({causa_confirmada:c,confirmado_por:'sindico'})}); }
@@ -401,6 +402,7 @@ async function renderCaso(){
   const el=$('#t-dos');
   if(!S.oc||!S.inc||S.inc.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><div style="font-size:40px">🛡</div><h2 style="font-size:28px;color:var(--paper)">Nenhum dossiê ainda</h2><p>Quando os sensores registram uma queda, o agente monta aqui o dossiê do prejuízo do condomínio.</p></div>'; return; }
   const meu = S.inc.predio_ids.includes('cond-rua-pires-almeida-120')?'cond-rua-pires-almeida-120':S.inc.predio_ids[0];
+  if(!meu){ el.innerHTML='<div class="vazio"><span class="spin"></span> Carregando os prédios da queda…</div>'; return; }
   try{ dossieCache=await j(`/dossies/${S.oc.ocorrencia_id}?predio_id=${meu}`); }catch(e){ el.innerHTML='<div class="vazio">'+esc(e.message)+'</div>'; return; }
   if(!casosCache) casosCache=await j('/casos-semelhantes?categoria='+S.oc.causa_provavel.categoria);
   if(!S.acao||S.acao.incidente_id!==S.inc.incidente_id) S.acao=await j('/acao-conjunta/'+S.inc.incidente_id);
@@ -429,6 +431,7 @@ async function renderCaso(){
     <p style="font-size:15px;margin-top:0;white-space:pre-line">${esc(ca.relatorio_texto)}</p>
     <div class="s13"><b>Próximo passo:</b> ${esc(ca.caso.proximo_passo)} <span class="chip softd">degrau: ${esc(ca.caso.degrau_atual)}</span></div>
     ${ca.falta_de_prova&&ca.falta_de_prova.length?`<div class="s13 soft" style="margin-top:6px"><b>O que falta:</b> ${ca.falta_de_prova.map(esc).join(' · ')}</div>`:''}
+    ${(ca.historico||[]).map(h=>`<div class="s13" style="margin-top:6px"><span class="mono cyan">${hhmm(h.em)}</span> ${esc(h.resumo)}</div>`).join('')}
     <p class="s13 softd" style="margin-bottom:0">Escrito pelo agente agora, a partir das ferramentas. Não é orientação jurídica; quem decide e envia é o síndico.</p></div>`
    : S.erro?'' : `<div class="painel" style="margin-bottom:16px"><div class="soft"><span class="spin"></span> O agente está montando seu caso: casos semelhantes, dossiê, pedido e ação conjunta…</div></div>`}
   <div class="painel" style="border-color:rgba(255,182,39,.35);margin-bottom:16px"><div class="ph">🛡 Por que isso fortalece seu caso</div>${forca(true)}
@@ -459,8 +462,17 @@ async function renderCaso(){
       [false,'Fotos e notas fiscais (ilustrativas)']].map(([ok,t])=>`<div style="color:${ok?'var(--paper)':'var(--softd)'}">${ok?'✓':'○'} ${esc(t)}</div>`).join('')}</div></div>
   </div><div class="col">
    <div class="painel"><div class="ph">↗ Seu pedido de ressarcimento</div><p class="soft" style="font-size:14px;margin-top:0">Começa só com o seu prédio: o agente leva o seu dossiê pela via administrativa, um degrau de cada vez.</p>
-    ${DEGRAUS.map((g,k)=>{ const feito=k<escada.feito, atual=k===escada.feito; return `<div style="display:grid;grid-template-columns:30px 1fr;gap:10px;margin:10px 0;opacity:${feito||atual?1:.55}"><div class="n" style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:${feito?'var(--green)':atual?'var(--amber)':'var(--card)'};color:var(--ink)">${feito?'✓':k+1}</div><div><b>${g[0]}</b><div class="s13 soft">${g[1]}</div>${feito?`<div class="s13 green">${k===0?'pedido enviado':'feito'} às ${escada.horas[k]} (simulado)</div>`:atual?`<button class="${k===0?'pri':''}" style="margin-top:6px" onclick="degrau(${k})" ${k===0&&!total?'disabled title="informe os prejuízos primeiro"':''}>${g[2]}</button>`:''}</div></div>`; }).join('')}
-    ${escada.feito===0?`<details class="s13"><summary class="cyan">Ver o pedido pronto</summary><div class="item">${esc(d.escada.pedido_pronto)}${total?` Prejuízo declarado pelo síndico: R$ ${total.toLocaleString('pt-BR')}.`:''}</div></details>`:''}
+    ${DEGRAUS.map((g,k)=>{ const feito=k<escada.feito, atual=k===escada.feito, ped=pedidoDe(k), prep=S.preparando===DEGK[k];
+      return `<div style="display:grid;grid-template-columns:30px 1fr;gap:10px;margin:10px 0;opacity:${feito||atual?1:.55}"><div class="n" style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:${feito?'var(--green)':atual?'var(--amber)':'var(--card)'};color:var(--ink)">${feito?'✓':k+1}</div><div><b>${g[0]}</b><div class="s13 soft">${g[1]}</div>
+       ${feito?`<div class="s13 green">enviado pelo síndico às ${escada.horas[k]} (simulado)</div>`
+        : prep?`<div class="s13"><span class="spin"></span> O agente está preparando agora…</div>`
+        : ped?`<div class="s13 green">Preparado pelo agente às ${hhmm(ped.preparado_em)}</div>`
+        : atual?`<button class="${k===0?'pri':''}" style="margin-top:6px" onclick="degrau(${k})" ${k===0&&!total?'disabled title="informe os prejuízos primeiro"':''} ${S.preparando?'disabled':''}>${g[2]}</button>`:''}
+       ${ped&&!feito?`<details class="s13" ${atual?'open':''}><summary class="cyan">Ver o texto preparado pelo agente</summary><div class="item" style="white-space:pre-line">${esc(ped.texto)}</div>
+         ${ped.prazos&&ped.prazos.length?`<div class="softd">${ped.prazos.map(x=>esc(x.etapa)+': '+esc(x.prazo)).join(' · ')}<br>Fonte: ${esc(ped.fonte_prazos||'')}</div>`:''}</details>
+         ${atual?`<button class="pri" style="margin-top:6px" onclick="enviado(${k})">Marcar como enviado (simulado)</button>`:''}`:''}</div></div>`; }).join('')}
+    ${S.erroDegrau?`<div class="item red s13">Agente indisponível, tente de novo. <small class="softd">${esc(S.erroDegrau)}</small></div>`:''}
+    ${escada.feito===0&&!pedidoDe(0)?`<details class="s13"><summary class="cyan">Ver o modelo do pedido</summary><div class="item">${esc(d.escada.pedido_pronto)}${total?` Prejuízo declarado pelo síndico: R$ ${total.toLocaleString('pt-BR')}.`:''}</div><div class="softd">Modelo fixo do backend. O texto final é escrito pelo agente quando você clica em "Gerar pedido".</div></details>`:''}
     <p class="s13 softd">O agente organiza provas, prazos e documentos. Ele não dá orientação jurídica; a decisão de cada passo é do síndico.</p></div>
    <div class="painel"><div class="ph">↗ Casos semelhantes</div>
     ${casos.map(c=>{ const fav=c.favoravel_consumidor!=='nao'; const dt=c.data?MESES[Number(c.data.slice(5,7))-1]+'/'+c.data.slice(0,4):'data a confirmar';
@@ -470,7 +482,7 @@ async function renderCaso(){
    <div class="painel" style="border-style:dashed"><div class="ph">👥 Ação conjunta <span class="chip softd">opcional</span></div>
     <p style="margin-top:0"><b>${a.predios.length-1} outros prédios tiveram a mesma queda, às ${hhmm(m.inicio)}. Quer agir junto?</b> <span class="soft">Seu pedido individual continua valendo. Juntos, os ${a.predios.length} registros viram um caso só, com mais peso.</span></p>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${a.predios.map(p=>{ const sou=p.predio_id===meu; return `<div class="item s13" style="margin:0;border:1px solid ${sou?'var(--amber)':p.aderiu?'var(--green)':'var(--line)'}"><b>${esc(p.nome_simulado.replace('Cond. ',''))}</b><br><span class="${p.aderiu?'green':'softd'}">${sou?(p.aderiu?'você · na ação':'você'):p.aderiu?'na ação':'convidado'}</span></div>`; }).join('')}</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap"><span>${a.aderiram} de ${a.predios.length} prédios na ação</span>${eu&&eu.aderiu?'<span class="green s13">✓ Você entrou. O agente avisa os outros síndicos pelo WhatsApp (simulado).</span>':`<button class="pri" onclick="aderir('${meu}')">Entrar na ação conjunta</button>`}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap"><span>${a.aderiram} de ${a.predios.length} prédios na ação</span>${eu&&eu.aderiu?'<span class="green s13">✓ Você entrou. Aviso aos outros síndicos pelo WhatsApp: simulado no MVP.</span>':`<button class="pri" onclick="aderir('${meu}')">Entrar na ação conjunta</button>`}</div>
     ${a.aderiram?`<a class="cyan s13" target="_blank" href="${a.dossie_conjunto_url}">Abrir dossiê conjunto ↗</a>`:''}
     <p class="s13 softd">Cada síndico decide. Os dados de um prédio só entram na ação com o aceite dele. Nomes simulados.</p></div>
   </div></div>`;
@@ -484,7 +496,13 @@ function argumentos(m){ const ca=casoAgente(); if(ca) return ca.fortalece_o_caso
 function atualizarTotal(){ /* total recalcula no próximo render */ }
 async function salvarPrej(){ await j('/dossies/'+S.oc.ocorrencia_id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({predio_id:dossieCache.predio_id,danos:prejuizos.map(p=>({tipo:'outro',descricao:p[0],valor_estimado_pelo_sindico:p[1]}))})}); S.acao=null; renderCaso(); }
 function addPrej(){ const dsc=$('#prej-desc').value.trim(); if(!dsc) return; const v=$('#prej-val').value; prejuizos.push([dsc,v?Number(v):null]); salvarPrej(); }
-function degrau(k){ escada.horas[k]=hhmm(new Date()); escada.feito=k+1; ev(`ressarcimento · ${DEGRAUS[k][0].toLowerCase()} (simulado)`); renderCaso(); }
+const DEGK=['ressarcimento','ouvidoria','aneel_procon','advogado_parceiro'];
+function pedidoDe(k){ const c=casoAgente(); return c&&c.pedidos?c.pedidos[DEGK[k]]:null; }
+/* v1: cada degrau chama o agente ao vivo (POST /caso/{oc}/degrau); o envio é do síndico (simulado) */
+async function degrau(k){ S.erroDegrau=null; S.preparando=DEGK[k]; renderCaso();
+  try{ await post('/caso/'+S.oc.ocorrencia_id+'/degrau',{degrau:DEGK[k]}); ev(`agente → preparando ${DEGRAUS[k][0].toLowerCase()}`); }
+  catch(e){ S.preparando=null; S.erroDegrau=e.message; renderCaso(); } }
+function enviado(k){ escada.horas[k]=hhmm(new Date()); escada.feito=k+1; ev(`síndico enviou: ${DEGRAUS[k][0].toLowerCase()} (simulado)`); renderCaso(); }
 function nomeSim(p){ const a=p.replace(/^cond-/,'').split('-'); const n=/^\d+$/.test(a[a.length-1])?a.pop():''; return 'Cond. '+a.filter(w=>w!=='rua').map(w=>['da','das','de','do','dos'].includes(w)?w:w[0].toUpperCase()+w.slice(1)).join(' ')+(n?' '+n:''); }
 async function aderir(p){ S.acao=await post('/acao-conjunta/'+S.inc.incidente_id+'/adesao',{predio_id:p}); render(); }
 

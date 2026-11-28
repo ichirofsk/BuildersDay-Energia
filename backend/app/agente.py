@@ -90,6 +90,25 @@ FERRAMENTAS = [
           {"tipo": {"type": "string", "enum": ["diagnostico", "acionamento", "dossie", "adesao", "pedido", "atualizacao", "escalonamento", "confirmacao", "correcao"]},
            "conteudo": {"type": "object", "description": "O que está sendo registrado, só com dados vindos das ferramentas."},
            "anterior": {"type": "string", "description": "registro_id corrigido, se for correção."}}, ["tipo", "conteudo"]),
+    _tool("preparar_escalonamento",
+          "Prepara a reclamação à ouvidoria da distribuidora ou à ANEEL e ao Procon, com o dossiê. Não envia: o síndico envia.",
+          {"orgao": {"type": "string", "enum": ["ouvidoria", "aneel_procon"]},
+           "motivo": {"type": "string", "enum": ["sem_resposta", "negado", "fechada_sem_volta", "outro"]}}, ["orgao", "motivo"]),
+    _tool("pedir_confirmacao_causa",
+          "Depois da volta da energia, pergunta ao síndico a causa real (simulado no MVP). A resposta chega pela tela e soma no aprendizado do trecho.",
+          {"pergunta": {"type": "string", "description": "Uma pergunta curta, sem jargão."},
+           "pedir_foto": {"type": "boolean"}}, ["pergunta"]),
+    _tool("atualizar_caso",
+          "Fecha uma ATUALIZAÇÃO do caso já entregue: novo degrau, próximo passo, o que falta e, se preparou um pedido, o texto final dele. Chame uma vez, no fim da atualização.",
+          {"degrau_atual": {"type": "string", "enum": ["aviso", "ressarcimento", "ouvidoria", "aneel_procon", "advogado_parceiro", "nenhum"]},
+           "proximo_passo": {"type": "string"},
+           "falta_de_prova": {"type": "array", "items": {"type": "string"}},
+           "resumo_atualizacao": {"type": "string", "description": "1 ou 2 frases para o síndico sobre o que mudou."},
+           "pedido": {"type": "object", "properties": {
+               "degrau": {"type": "string", "enum": ["ressarcimento", "ouvidoria", "aneel_procon", "advogado_parceiro"]},
+               "texto": {"type": "string", "description": "O texto final do pedido, pronto para o síndico revisar e enviar. Só dados das ferramentas."}},
+               "required": ["degrau", "texto"]}},
+          ["degrau_atual", "proximo_passo", "resumo_atualizacao"]),
     _tool("entregar_caso",
           "Entrega final para o síndico ('Seu caso'). Chame uma única vez, no fim. O backend calcula o nível da força da prova pela contagem das provas.",
           {"caso": {"type": "object", "properties": {
@@ -112,6 +131,18 @@ FERRAMENTAS = [
           ["caso", "fortalece_o_caso", "casos_escolhidos", "relatorio_texto"]),
 ]
 PROVAS = ["rede_da_rua", "quedas_repetidas", "vento_abaixo_de_temporal", "poda_pedida_1746"]
+# Cache de prompt: o system prompt e as ferramentas são reenviados a cada volta; com o
+# cache, as repetições custam uma fração. O último bloco da conversa também é marcado.
+FERRAMENTAS[-1] = {**FERRAMENTAS[-1], "cache_control": {"type": "ephemeral"}}
+SISTEMA_BLOCOS = [{"type": "text", "text": SISTEMA, "cache_control": {"type": "ephemeral"}}]
+
+# Atualizações: execuções curtas, só com as ferramentas daquele fato novo.
+GATILHOS = {
+    "degrau": {"preparar_pedido_ressarcimento", "preparar_escalonamento", "montar_dossie", "registrar_prova",
+               "atualizar_caso"},
+    "energia_voltou": {"pedir_confirmacao_causa", "registrar_prova", "atualizar_caso"},
+}
+MAX_VOLTAS_ATUALIZACAO = 6
 
 TITULOS = {
     "consultar_manutencao_programada": "Conferindo a agenda de manutenção",
@@ -132,6 +163,9 @@ TITULOS = {
     "propor_acao_conjunta": "Ação conjunta",
     "registrar_prova": "Registro independente",
     "entregar_caso": "Seu caso pronto",
+    "preparar_escalonamento": "Reclamação preparada",
+    "pedir_confirmacao_causa": "Pergunta ao síndico",
+    "atualizar_caso": "Seu caso atualizado",
 }
 
 
@@ -173,6 +207,12 @@ def _resumo(nome: str, r: dict) -> tuple[str, str | None]:
         return f"{r['registro_id']} · hash {r['hash']}", "registro independente"
     if nome == "entregar_caso":
         return f"Força da prova: {r['forca_da_prova']['nivel']} · degrau {r['caso']['degrau_atual']}", None
+    if nome == "preparar_escalonamento":
+        return f"{r['degrau']} · falta: {len(r['falta_de_prova'])} item(ns)", r.get("fonte_prazos")
+    if nome == "pedir_confirmacao_causa":
+        return f"Pergunta enviada a {r['mensagens']} síndico(s) (simulado)", "WhatsApp (simulação)"
+    if nome == "atualizar_caso":
+        return f"Degrau {r['caso']['degrau_atual']} · {r['historico'][-1]['resumo']}", None
     return json.dumps(r, ensure_ascii=False)[:160], None
 
 
@@ -228,6 +268,9 @@ class Agente:
 
     # ---------- execução das ferramentas ----------
     async def executar(self, nome: str, args: dict, inc: dict, estado: dict) -> dict:
+        permitidas = estado.get("permitidas")
+        if permitidas is not None and nome not in permitidas:
+            return {"erro": f"Nesta atualização use só: {', '.join(sorted(permitidas))}."}
         if nome == "consultar_manutencao_programada":
             return contexto.consultar_manutencao_programada(inc["trecho_ids"])
         if nome == "consultar_trecho":
@@ -275,9 +318,14 @@ class Agente:
             r = casos_semelhantes(args.get("categoria"))
             campos = ("id", "tribunal", "data", "processo", "resumo", "tipo_dano", "resultado", "favoravel_consumidor",
                       "valor", "condominio", "link", "exemplo")
-            r = {**r, "casos": [{k: c.get(k) for k in campos} for c in r["casos"]]}
-            estado["casos"] = {c["id"]: c for c in r["casos"] if c.get("id")}
-            return r
+            completos = [{k: c.get(k) for k in campos} for c in r["casos"]]
+            estado["casos"] = {c["id"]: c for c in completos if c.get("id")}
+            # Para o LLM, só os 8 mais afins e sem campos longos (economia de tokens).
+            curtos = [{"id": c["id"], "tribunal": c["tribunal"], "data": c["data"],
+                       "resumo": (c["resumo"] or "")[:200], "tipo_dano": c["tipo_dano"],
+                       "favoravel_consumidor": c["favoravel_consumidor"], "condominio": c["condominio"],
+                       "exemplo": c["exemplo"]} for c in completos[:8]]
+            return {"rotulo": r["rotulo"], "aviso": r["aviso"], "casos": curtos}
         if nome == "propor_acao_conjunta":
             return self.prova.acao_conjunta(inc["incidente_id"])
         if nome == "registrar_prova":
@@ -289,7 +337,10 @@ class Agente:
             oc_id = estado["ocorrencia"]["ocorrencia_id"]
             predios = [p for p in (args.get("predio_ids") or []) if p in inc["predio_ids"]] or inc["predio_ids"]
             if nome == "preparar_pedido_ressarcimento":
-                return self.prova.preparar_pedido(oc_id, args.get("degrau", "ressarcimento"), predios)
+                r = self.prova.preparar_pedido(oc_id, args.get("degrau", "ressarcimento"), predios)
+                if "erro" not in r:
+                    estado["ultimo_pedido"] = r
+                return r
             dossies = []
             for p in predios:
                 d = self.prova.dossie(oc_id, p)
@@ -301,7 +352,50 @@ class Agente:
                     "selo": primeiro["selo"], "url": f"/dossies/{oc_id}?predio_id=<predio_id>", "simulacao": True}
         if nome == "entregar_caso":
             return await self.entregar_caso(inc, estado, args)
+        if nome == "preparar_escalonamento":
+            if "ocorrencia" not in estado:
+                return {"erro": "Sem ocorrência enviada."}
+            r = self.prova.preparar_pedido(estado["ocorrencia"]["ocorrencia_id"], args.get("orgao", "ouvidoria"),
+                                           inc["predio_ids"])
+            if "erro" not in r:
+                r["motivo"] = args.get("motivo")
+                estado["ultimo_pedido"] = r
+            return r
+        if nome == "pedir_confirmacao_causa":
+            estado["pergunta"] = {"pergunta": args.get("pergunta", ""), "pedir_foto": bool(args.get("pedir_foto")),
+                                  "enviada_em": agora_iso()}
+            return {"mensagens": len(inc["predio_ids"]), "simulado": True, **estado["pergunta"]}
+        if nome == "atualizar_caso":
+            return await self.atualizar_caso(inc, estado, args)
         return {"erro": f"ferramenta desconhecida: {nome}"}
+
+    async def atualizar_caso(self, inc: dict, estado: dict, args: dict) -> dict:
+        oc = estado.get("ocorrencia")
+        if not oc or not (oc.get("caso") or estado.get("caso")):
+            return {"erro": "Não há caso entregue para atualizar."}
+        caso = dict(estado.get("caso") or oc["caso"])
+        caso["caso"] = {**caso["caso"], "degrau_atual": args.get("degrau_atual", caso["caso"]["degrau_atual"]),
+                        "proximo_passo": args.get("proximo_passo", caso["caso"]["proximo_passo"])}
+        if args.get("falta_de_prova") is not None:
+            caso["falta_de_prova"] = args["falta_de_prova"]
+        pedidos = dict(caso.get("pedidos") or {})
+        p = args.get("pedido")
+        if p and p.get("texto"):
+            base = estado.get("ultimo_pedido") or {}
+            pedidos[p["degrau"]] = {"texto": p["texto"], "prazos": base.get("prazos", []),
+                                    "fonte_prazos": base.get("fonte_prazos"), "falta_de_prova": base.get("falta_de_prova", []),
+                                    "quem_envia": "síndico", "preparado_em": agora_iso(),
+                                    "aviso": "Preparado pelo agente; o síndico revisa e envia. Não é aconselhamento jurídico."}
+        caso["pedidos"] = pedidos
+        if estado.get("pergunta"):
+            caso["pergunta_ao_sindico"] = estado["pergunta"]
+        caso["historico"] = [*(caso.get("historico") or []),
+                             {"em": agora_iso(), "gatilho": estado.get("gatilho"), "resumo": args.get("resumo_atualizacao", "")}]
+        estado["caso"] = caso
+        estado["atualizado"] = True
+        self.repo.atualizar_ocorrencia(oc["ocorrencia_id"], {"caso": caso})
+        await self.publicar("caso_atualizado", ocorrencia_id=oc["ocorrencia_id"], **caso)
+        return caso
 
     async def entregar_caso(self, inc: dict, estado: dict, args: dict) -> dict:
         if "caso" in estado:
@@ -414,39 +508,14 @@ class Agente:
                             fonte="simulação", conclusao=None, incidente_id=inc["incidente_id"])
 
     async def rodar_llm(self, inc: dict) -> None:
+        """Missão completa, na queda de rede. Termina em entregar_caso."""
         estado = {"passo": 0}
         pedido = (f"Incidente {inc['incidente_id']}: falha de rede em {', '.join(inc['trecho_ids'])}, "
                   f"{inc['pontos_afetados']} pontos em {inc['predios_afetados']} prédios "
                   f"({', '.join(inc['predio_ids'])}), início {inc['inicio']}. "
                   "Conduza a missão do caso e termine com entregar_caso.")
-        msgs = [{"role": "user", "content": pedido}]
         try:
-            for _ in range(MAX_VOLTAS):
-                resp = await self._chamar(msgs)
-                if resp.stop_reason == "refusal":
-                    raise RuntimeError("o modelo recusou")
-                msgs.append({"role": "assistant", "content": resp.content})
-                usos = [b for b in resp.content if b.type == "tool_use"]
-                if not usos:
-                    break
-                resultados = []
-                for u in usos:
-                    args = u.input if isinstance(u.input, dict) else {}
-                    try:
-                        r = await self.executar(u.name, args, inc, estado)
-                        erro = "erro" in r
-                    except Exception as e:  # ferramenta quebrou: o agente vê o erro
-                        r, erro = {"erro": str(e)}, True
-                    estado["passo"] += 1
-                    res, fonte = (r["erro"], None) if erro else _resumo(u.name, r)
-                    await self.publicar("agente_passo", passo=estado["passo"], ferramenta=u.name,
-                                        titulo=TITULOS.get(u.name, u.name), resultado=res, fonte=fonte,
-                                        conclusao=args.get("conclusao"), incidente_id=inc["incidente_id"])
-                    resultados.append({"type": "tool_result", "tool_use_id": u.id,
-                                       "content": json.dumps(r, ensure_ascii=False, default=str), "is_error": erro})
-                msgs.append({"role": "user", "content": resultados})
-                if "caso" in estado:
-                    break
+            await self._loop(inc, estado, pedido, MAX_VOLTAS, "caso")
             sem_caso = (estado.get("caso") or {}).get("caso", {}).get("tem_caso") is False
             if "ocorrencia" not in estado and not sem_caso:
                 raise RuntimeError("o agente terminou sem enviar a ocorrência")
@@ -459,8 +528,80 @@ class Agente:
             await self.publicar("agente_erro", incidente_id=inc["incidente_id"],
                                 mensagem="agente indisponível, tente de novo", detalhe=str(e)[:200])
 
+    async def atualizar(self, inc: dict, gatilho: str, fato: str, extra: dict | None = None) -> bool:
+        """Execução curta para um fato novo (docs/06 "ATUALIZAÇÃO"). Termina em atualizar_caso."""
+        oc = self.repo.ocorrencia_do_incidente(inc["incidente_id"])
+        if not oc or not oc.get("caso") or inc["incidente_id"] in self.em_execucao:
+            return False
+        self.em_execucao.add(inc["incidente_id"])
+        estado = {"passo": 0, "gatilho": gatilho, "permitidas": GATILHOS[gatilho], "ocorrencia": oc,
+                  "caso": oc["caso"], "motor": oc.get("motor")}
+        caso = oc["caso"]
+        resumo = {"ocorrencia_id": oc["ocorrencia_id"], "protocolo": oc["protocolo"],
+                  "causa": oc["causa_provavel"]["categoria"], "nivel_confirmacao": oc["causa_provavel"].get("nivel_confirmacao"),
+                  "inicio": oc["inicio"], "fim": oc.get("fim"), "duracao_min": oc.get("duracao_min"),
+                  "degrau_atual": caso["caso"]["degrau_atual"], "proximo_passo": caso["caso"]["proximo_passo"],
+                  "pedidos_ja_preparados": sorted((caso.get("pedidos") or {}).keys())}
+        pedido = (f"ATUALIZAÇÃO do caso já entregue ({inc['incidente_id']}). Fato novo: {fato}. "
+                  f"Estado do caso: {json.dumps({**resumo, **(extra or {})}, ensure_ascii=False)}. "
+                  f"Use só as ferramentas: {', '.join(sorted(GATILHOS[gatilho]))}. Não refaça o diagnóstico. "
+                  "Termine com atualizar_caso.")
+        try:
+            await self._loop(inc, estado, pedido, MAX_VOLTAS_ATUALIZACAO, "atualizado")
+            if not estado.get("atualizado"):
+                raise RuntimeError("o agente não fechou a atualização")
+            return True
+        except Exception as e:
+            traceback.print_exc()
+            await self.publicar("agente_erro", incidente_id=inc["incidente_id"], gatilho=gatilho,
+                                mensagem="agente indisponível, tente de novo", detalhe=str(e)[:200])
+            return False
+        finally:
+            self.em_execucao.discard(inc["incidente_id"])
+
+    async def ao_energia_voltou(self, inc: dict) -> None:
+        if inc.get("tipo_falha") == "rede":
+            await self.atualizar(inc, "energia_voltou",
+                                 f"a energia voltou às {inc.get('fim')}, medida pelos sensores âncora; "
+                                 f"duração {inc.get('duracao_min')} min. Feche a duração e pergunte a causa real ao síndico.")
+
+    async def _loop(self, inc: dict, estado: dict, pedido: str, max_voltas: int, chave_fim: str) -> None:
+        msgs = [{"role": "user", "content": pedido}]
+        for _ in range(max_voltas):
+            resp = await self._chamar(msgs)
+            if resp.stop_reason == "refusal":
+                raise RuntimeError("o modelo recusou")
+            msgs.append({"role": "assistant", "content": resp.content})
+            usos = [b for b in resp.content if b.type == "tool_use"]
+            if not usos:
+                break
+            resultados = []
+            for u in usos:
+                args = u.input if isinstance(u.input, dict) else {}
+                try:
+                    r = await self.executar(u.name, args, inc, estado)
+                    erro = "erro" in r
+                except Exception as e:  # ferramenta quebrou: o agente vê o erro
+                    r, erro = {"erro": str(e)}, True
+                estado["passo"] += 1
+                res, fonte = (r["erro"], None) if erro else _resumo(u.name, r)
+                await self.publicar("agente_passo", passo=estado["passo"], ferramenta=u.name,
+                                    titulo=TITULOS.get(u.name, u.name), resultado=res, fonte=fonte,
+                                    conclusao=args.get("conclusao"), incidente_id=inc["incidente_id"],
+                                    gatilho=estado.get("gatilho"))
+                resultados.append({"type": "tool_result", "tool_use_id": u.id,
+                                   "content": json.dumps(r, ensure_ascii=False, default=str), "is_error": erro})
+            msgs.append({"role": "user", "content": resultados})
+            if estado.get(chave_fim):
+                break
+
     async def _chamar(self, msgs):
-        base = dict(model=MODELO, max_tokens=8000, system=SISTEMA, tools=FERRAMENTAS, messages=msgs,
+        # Marca o último bloco da conversa para o cache incremental (3 marcas: sistema, ferramentas, conversa).
+        ult = msgs[-1]
+        conteudo = ult["content"] if isinstance(ult["content"], list) else [{"type": "text", "text": ult["content"]}]
+        conteudo = [*conteudo[:-1], {**conteudo[-1], "cache_control": {"type": "ephemeral"}}]
+        envio = [*msgs[:-1], {**ult, "content": conteudo}]
+        base = dict(model=MODELO, max_tokens=8000, system=SISTEMA_BLOCOS, tools=FERRAMENTAS, messages=envio,
                     output_config={"effort": ESFORCO})
         try:
             return await self.cliente.beta.messages.create(
