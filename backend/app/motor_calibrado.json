@@ -1,45 +1,45 @@
 {
-  "versao": "v1-calibrado-aneel-2026",
-  "gerado_em": "2026-11-28T13:36:53-03:00",
+  "versao": "v1.1-calibrado-aneel-2026",
+  "gerado_em": "2026-11-28T15:06:39-03:00",
   "fonte": "ANEEL, interrupções de energia elétrica 2024–2026 (Light, Zona Sul); Alerta Rio 2026; 1746",
   "pi_base": {
     "aerea": {
-      "arvore": 0.1607,
+      "arvore": 0.1448,
       "raio": 0.0011,
-      "poste_caido": 0.0036,
-      "desgaste": 0.6791,
-      "sobrecarga": 0.0062,
-      "agua_camara": 0.0002,
-      "desconhecida": 0.1492
+      "poste_caido": 0.0048,
+      "desgaste": 0.7273,
+      "sobrecarga": 0.0063,
+      "agua_camara": 0.0003,
+      "desconhecida": 0.1155
     },
     "subterranea": {
-      "arvore": 0.0481,
-      "raio": 0.0025,
-      "poste_caido": 0.0081,
-      "desgaste": 0.8038,
-      "sobrecarga": 0.005,
-      "agua_camara": 0.0025,
-      "desconhecida": 0.13
+      "arvore": 0.0448,
+      "raio": 0.0038,
+      "poste_caido": 0.0103,
+      "desgaste": 0.8504,
+      "sobrecarga": 0.0059,
+      "agua_camara": 0.0038,
+      "desconhecida": 0.0809
     }
   },
   "theta": {
     "vento_forte": [
-      0.2326,
-      0.037,
-      0.1111,
-      0.0244,
-      0.2857,
+      0.1203,
+      0.0805,
+      0.1176,
+      0.0215,
       0.3333,
-      0.0398
+      0.3333,
+      0.0372
     ],
     "chuva_forte": [
-      0.0476,
-      0.037,
-      0.1111,
-      0.0357,
-      0.1429,
+      0.0539,
+      0.0805,
+      0.1176,
+      0.0271,
+      0.1667,
       0.3333,
-      0.1494
+      0.1185
     ],
     "pico_tensao": [
       0.1,
@@ -51,31 +51,31 @@
       0.05
     ],
     "simultaneidade": [
-      0.1813,
-      0.5185,
-      0.1111,
-      0.0587,
-      0.1429,
-      0.3333,
-      0.1733
-    ],
-    "calor_pico": [
-      0.0364,
-      0.037,
-      0.1111,
-      0.021,
+      0.0694,
+      0.1552,
+      0.1176,
+      0.0344,
       0.1667,
       0.3333,
-      0.0196
+      0.0719
+    ],
+    "calor_pico": [
+      0.0133,
+      0.0805,
+      0.1176,
+      0.0172,
+      0.2,
+      0.3333,
+      0.0212
     ],
     "chamado_1746": [
-      0.2821,
-      0.1111,
-      0.1111,
-      0.0792,
-      0.2857,
+      0.1944,
+      0.092,
+      0.1176,
+      0.0739,
       0.3333,
-      0.0916
+      0.3333,
+      0.0997
     ],
     "instabilidade_previa": [
       0.05,
@@ -97,12 +97,12 @@
     ]
   },
   "theta_origem": {
-    "vento_forte": "calibrado em 2026 (jan–jun)",
-    "chuva_forte": "calibrado em 2026 (jan–jun)",
+    "vento_forte": "calibrado em 2026, ponderado por evento",
+    "chuva_forte": "calibrado em 2026, ponderado por evento",
     "pico_tensao": "estimativa inicial v0 (sem histórico de sensor)",
-    "simultaneidade": "calibrado em 2026 (jan–jun)",
-    "calor_pico": "calibrado em 2026 (jan–jun)",
-    "chamado_1746": "calibrado em 2026 (jan–jun)",
+    "simultaneidade": "calibrado em 2026, ponderado por evento",
+    "calor_pico": "calibrado em 2026, ponderado por evento",
+    "chamado_1746": "calibrado em 2026, ponderado por evento",
     "instabilidade_previa": "estimativa inicial v0 (sem histórico de sensor)",
     "tensao_baixa": "estimativa inicial v0 (sem histórico de sensor)"
   },
@@ -110,7 +110,7 @@
     "k": 50.0,
     "gamma": 0.0,
     "beta": 0.5,
-    "tau": 0.83,
+    "tau": 0.84,
     "limiar": 0.5
   },
   "limiares": {
@@ -140,38 +140,127 @@
   "metricas_teste": {
     "motor_calibrado": {
       "n": 3378,
-      "acerto_top1": 0.6803,
-      "log_loss": 0.8799,
-      "brier": 0.4629,
-      "ece": 0.0373
+      "acerto_top1": 0.7333,
+      "log_loss": 0.8019,
+      "brier": 0.4123,
+      "ece": 0.0245
     },
     "linha_base_so_prior": {
       "n": 3378,
-      "acerto_top1": 0.6797,
-      "log_loss": 0.9094,
-      "brier": 0.4828,
-      "ece": 0.0289
+      "acerto_top1": 0.7345,
+      "log_loss": 0.8147,
+      "brier": 0.4206,
+      "ece": 0.0215
     },
     "linha_base_causa_mais_frequente": {
       "n": 3378,
-      "acerto_top1": 0.6797,
-      "log_loss": 0.929,
-      "brier": 0.5017,
-      "ece": 0.1148
+      "acerto_top1": 0.7345,
+      "log_loss": 0.8344,
+      "brier": 0.4338,
+      "ece": 0.0058
     },
     "motor_v0_estimativa_inicial": {
       "n": 3378,
-      "acerto_top1": 0.6554,
-      "log_loss": 1.3051,
-      "brier": 0.6331,
-      "ece": 0.2483
+      "acerto_top1": 0.7142,
+      "log_loss": 1.2408,
+      "brier": 0.6121,
+      "ece": 0.302
+    },
+    "anterior_v1-calibrado-aneel-2026_otimista_viu_2026": {
+      "n": 3378,
+      "acerto_top1": 0.7357,
+      "log_loss": 0.7939,
+      "brier": 0.4089,
+      "ece": 0.0298
     },
     "comparacao_corte_estrito_jan_jun_para_jul_set": {
       "n": 1202,
-      "acerto_top1": 0.5574,
-      "log_loss": 1.0983,
-      "brier": 0.5982,
-      "ece": 0.1157
+      "acerto_top1": 0.6276,
+      "log_loss": 1.0123,
+      "brier": 0.5349,
+      "ece": 0.1042
+    }
+  },
+  "metricas_arvore_rede_aerea": {
+    "motor_calibrado": {
+      "n": 2554,
+      "taxa_base_arvore": 0.157,
+      "auc": 0.603,
+      "regra_do_motor": {
+        "sensibilidade": 0.001,
+        "precisao": 1.0,
+        "f1": 0.001
+      },
+      "melhor_limiar_f1": {
+        "limiar_p_arvore": 0.15,
+        "sensibilidade": 0.522,
+        "precisao": 0.242,
+        "f1": 0.331
+      }
+    },
+    "linha_base_so_prior": {
+      "n": 2554,
+      "taxa_base_arvore": 0.157,
+      "auc": 0.543,
+      "regra_do_motor": {
+        "sensibilidade": 0.0,
+        "precisao": null,
+        "f1": 0.0
+      },
+      "melhor_limiar_f1": {
+        "limiar_p_arvore": 0.15,
+        "sensibilidade": 0.363,
+        "precisao": 0.226,
+        "f1": 0.279
+      }
+    },
+    "linha_base_causa_mais_frequente": {
+      "n": 2554,
+      "taxa_base_arvore": 0.157,
+      "auc": 0.305,
+      "regra_do_motor": {
+        "sensibilidade": 0.0,
+        "precisao": null,
+        "f1": 0.0
+      },
+      "melhor_limiar_f1": {
+        "limiar_p_arvore": 0.05,
+        "sensibilidade": 1.0,
+        "precisao": 0.157,
+        "f1": 0.271
+      }
+    },
+    "motor_v0_estimativa_inicial": {
+      "n": 2554,
+      "taxa_base_arvore": 0.157,
+      "auc": 0.549,
+      "regra_do_motor": {
+        "sensibilidade": 0.037,
+        "precisao": 0.675,
+        "f1": 0.07
+      },
+      "melhor_limiar_f1": {
+        "limiar_p_arvore": 0.15,
+        "sensibilidade": 0.195,
+        "precisao": 0.289,
+        "f1": 0.233
+      }
+    },
+    "anterior_v1-calibrado-aneel-2026_otimista_viu_2026": {
+      "n": 2554,
+      "taxa_base_arvore": 0.157,
+      "auc": 0.617,
+      "regra_do_motor": {
+        "sensibilidade": 0.025,
+        "precisao": 0.539,
+        "f1": 0.048
+      },
+      "melhor_limiar_f1": {
+        "limiar_p_arvore": 0.15,
+        "sensibilidade": 0.35,
+        "precisao": 0.281,
+        "f1": 0.312
+      }
     }
   }
 }

@@ -67,3 +67,29 @@ Com os sinais da queda simulada (vento, 1746 e simultaneidade ligados; sensor se
 5. Raio, poste caído, sobrecarga e água na câmara têm poucos casos (1 a 25); o θ delas é quase só a suavização de Laplace.
 
 **Frase para o pitch:** "Calibramos o motor com 11 mil quedas reais da Light registradas na ANEEL. As porcentagens ficaram honestas, e o que os dados públicos não conseguem separar, árvore de desgaste, é justamente o que o nosso sensor mede."
+
+## v1.1 (28/11, tarde): quedas agrupadas por evento e a pergunta "foi árvore?"
+
+### Item 3: uma tempestade conta como um evento, não como 90 linhas
+Quedas de rede não programadas que começam encadeadas em até 10 minutos na Zona Sul formam um evento. As 11.380 quedas rotuladas viram 6.277 eventos (2026: 3.378 quedas em 1.778 eventos; o maior tem 49 quedas). Cada queda pesa 1 ÷ (quedas do seu evento), na avaliação e no ajuste. Comparado fora do mês, o ajuste ponderado ganhou do ajuste sem peso em log-loss (0,802 contra 0,814), Brier (0,412 contra 0,416), ECE (0,025 contra 0,032) e na sensibilidade para árvore (52% contra 39%), e empatou na AUC (0,603 contra 0,600).
+
+| Modelo (2026, fora do mês, cada evento pesa 1) | Acerto top-1 | Log-loss | Brier | ECE |
+|---|---|---|---|---|
+| **Motor v1.1** | 73,3% | **0,802** | **0,412** | 0,025 |
+| Só o prior | 73,5% | 0,815 | 0,421 | 0,021 |
+| Sempre a causa mais frequente | 73,5% | 0,834 | 0,434 | 0,006 |
+| Motor v0 (tabela à mão) | 71,4% | 1,241 | 0,612 | 0,302 |
+
+O acerto top-1 sobe de 68% para 73% só porque a conta mudou (dias de tempestade deixam de dominar); o motor continua empatando com o prior nesse número. A versão v1 anterior aparece no relatório com 0,794, mas é otimista: o θ dela foi ajustado com 2026 inteiro e avaliado nos mesmos meses.
+
+### Item 4: "foi árvore?" na rede aérea (a pergunta do produto)
+| Modelo (rede aérea, por evento) | AUC | Regra do motor (árvore é a 1ª e ≥ 50%) | Melhor limiar de p(árvore) |
+|---|---|---|---|
+| **Motor v1.1** | **0,603** | sensibilidade 0,1% | p ≥ 0,15: sensibilidade **52%**, precisão **24%** (F1 0,33) |
+| Só o prior | 0,543 | 0% | p ≥ 0,15: 36% e 23% (F1 0,28) |
+| Motor v0 | 0,549 | 3,7% (precisão 68%) | p ≥ 0,15: 20% e 29% (F1 0,23) |
+
+Taxa base de árvore na rede aérea: 15,7% dos eventos. Leitura: os dados públicos dão um sinal real mas fraco (AUC 0,60; 0,5 seria sorteio). Com a regra de decisão de hoje (≥ 50%), o motor quase nunca diz "árvore" só com dados públicos. Um alerta de "árvore provável" a partir de p ≥ 0,15 pegaria cerca de metade das quedas por árvore, com 1 acerto a cada 4 alertas. A decisão de acionar continua em 50%; a separação forte vem do sensor (cenário da demo: árvore 60%, decisão acionar; com instabilidade antes do corte, desgaste 95%).
+
+### Item 2 (pendente)
+O clima de 2024–2025 do Alerta Rio só sai pelo formulário de exportação do site; depende de autorização para enviar o formulário e baixar os arquivos.

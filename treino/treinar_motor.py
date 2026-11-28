@@ -27,6 +27,7 @@ from __future__ import annotations
 import itertools
 import json
 import math
+import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -37,6 +38,8 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 import sinais_historicos as sh  # noqa: E402
+
+os.environ["MOTOR_VERSAO"] = "v0"  # a linha de base "v0" é a tabela à mão, nunca o JSON calibrado
 from app import motor as motor_v0  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -47,7 +50,12 @@ SAIDA_RELATORIO = RAIZ / "data" / "treino" / "relatorio_treino.json"
 CAUSAS = motor_v0.CAUSAS
 SINAIS = motor_v0.SINAIS
 SINAIS_HISTORICOS = ["vento_forte", "chuva_forte", "calor_pico", "chamado_1746", "simultaneidade"]
-VERSAO = "v1-calibrado-aneel-2026"
+VERSAO = "v1.1-calibrado-aneel-2026"
+JANELA_EVENTO_MIN = 10  # quedas encadeadas em até 10 min na Zona Sul formam um evento
+# Item 3 testado nos dois lugares (28/11), ambos fora do mês: pesar por evento também no AJUSTE
+# melhorou log-loss (0,802 contra 0,814), Brier, ECE e a sensibilidade para árvore (52% contra 39%).
+# PONDERAR_AJUSTE=0 refaz a variante sem peso, para comparação.
+PONDERAR_AJUSTE = os.getenv("PONDERAR_AJUSTE", "1") == "1"
 
 GRADE = {
     "vento_kmh": [30.0, 40.0, 50.0, 60.0],
@@ -84,6 +92,20 @@ def simultaneidade(df: pd.DataFrame) -> pd.Series:
     return out
 
 
+def agrupar_eventos(df: pd.DataFrame) -> pd.Series:
+    """Item 3: id de evento. Quedas de rede não programadas que começam encadeadas em até
+    JANELA_EVENTO_MIN minutos na Zona Sul são o mesmo evento (uma tempestade gera dezenas de linhas)."""
+    base = df[df.excluido.isna() | df.excluido.str.startswith("fora da taxonomia", na=False)].sort_values("inicio")
+    gap = base.inicio.diff().dt.total_seconds().fillna(1e9) > JANELA_EVENTO_MIN * 60
+    ev = gap.cumsum()
+    return ev.reindex(df.index)
+
+
+def pesos_por_evento(ids: pd.Series) -> pd.Series:
+    """Cada evento pesa 1 no total: cada queda rotulada pesa 1 / (quedas rotuladas do evento)."""
+    return 1.0 / ids.map(ids.value_counts())
+
+
 def medidas(df: pd.DataFrame) -> pd.DataFrame:
     """Medidas contínuas por evento (os limiares viram sinal binário depois, na grade)."""
     m = pd.DataFrame(index=df.index)
@@ -115,14 +137,17 @@ def binarios(m: pd.DataFrame, lim: dict) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- modelo
-def ajustar_theta(sin: pd.DataFrame, y: pd.Series) -> dict:
-    """θ_ic = (n_ic + 1) / (n_c + 2), Laplace, ignorando sem_dado."""
+def ajustar_theta(sin: pd.DataFrame, y: pd.Series, w: pd.Series | None = None) -> dict:
+    """θ_ic = (n_ic + 1) / (n_c + 2), Laplace, ignorando sem_dado; n ponderado pelo peso do evento."""
+    w = pd.Series(1.0, index=y.index) if w is None else w
     th = {}
     for n in SINAIS_HISTORICOS:
         linha = []
         for c in CAUSAS:
-            v = sin.loc[y == c, n].dropna()
-            linha.append((v.sum() + 1) / (len(v) + 2))
+            v = sin.loc[y == c, n]
+            ok = v.notna()
+            ww = w[y == c][ok]
+            linha.append(((v[ok] * ww).sum() + 1) / (ww.sum() + 2))
         th[n] = linha
     return th
 
@@ -130,8 +155,8 @@ def ajustar_theta(sin: pd.DataFrame, y: pd.Series) -> dict:
 def pi_por_tipo(df_prior: pd.DataFrame) -> dict:
     out = {}
     for tipo, g in df_prior.groupby("tipo_rede"):
-        cont = g.rotulo.value_counts()
-        tot = len(g) + len(CAUSAS)
+        cont = g.groupby("rotulo").peso_ajuste.sum()
+        tot = g.peso_ajuste.sum() + len(CAUSAS)
         out[tipo] = {c: (cont.get(c, 0) + 1) / tot for c in CAUSAS}
     return out
 
@@ -173,36 +198,80 @@ def posterior(P: np.ndarray, sin: pd.DataFrame, theta: dict, beta: float) -> np.
     return p / p.sum(axis=1, keepdims=True)
 
 
-def metricas(p: np.ndarray, y: pd.Series) -> dict:
+def metricas(p: np.ndarray, y: pd.Series, w=None) -> dict:
+    """Métricas multiclasse; com w, cada evento pesa 1 (item 3)."""
     yi = np.array([CAUSAS.index(c) for c in y])
+    w = np.ones(len(p)) if w is None else np.asarray(w, dtype=float)
+    W = w.sum()
     oh = np.eye(len(CAUSAS))[yi]
     topo = p.argmax(1)
     conf = p.max(1)
-    acerto = topo == yi
+    acerto = (topo == yi).astype(float)
+    media = lambda x, m=slice(None): float((x[m] * w[m]).sum() / w[m].sum())  # noqa: E731
     faixas = []
     ece = 0.0
     for a, b in zip(np.arange(0, 1, 0.1), np.arange(0.1, 1.01, 0.1)):
         msk = (conf >= a) & (conf < b if b < 1 else conf <= 1)
         if msk.sum():
-            faixas.append({"faixa": f"{a:.1f}–{b:.1f}", "n": int(msk.sum()),
-                           "confianca_media": round(float(conf[msk].mean()), 3),
-                           "acerto": round(float(acerto[msk].mean()), 3)})
-            ece += msk.sum() / len(p) * abs(conf[msk].mean() - acerto[msk].mean())
+            faixas.append({"faixa": f"{a:.1f}–{b:.1f}", "n": int(msk.sum()), "peso": round(float(w[msk].sum()), 1),
+                           "confianca_media": round(media(conf, msk), 3), "acerto": round(media(acerto, msk), 3)})
+            ece += w[msk].sum() / W * abs(media(conf, msk) - media(acerto, msk))
     por_causa = {}
     for i, c in enumerate(CAUSAS):
         msk = yi == i
         if msk.sum():
-            por_causa[c] = {"n": int(msk.sum()), "acerto_top1": round(float(acerto[msk].mean()), 3),
-                            "prob_media_na_causa_certa": round(float(p[msk, i].mean()), 3)}
+            por_causa[c] = {"n": int(msk.sum()), "peso": round(float(w[msk].sum()), 1),
+                            "acerto_top1": round(media(acerto, msk), 3),
+                            "prob_media_na_causa_certa": round(media(p[:, i], msk), 3)}
     return {
-        "n": int(len(p)),
-        "acerto_top1": round(float(acerto.mean()), 4),
-        "log_loss": round(float(-np.mean(np.log(p[np.arange(len(p)), yi] + EPS))), 4),
-        "brier": round(float(np.mean(((p - oh) ** 2).sum(1))), 4),
+        "n": int(len(p)), "peso_total": round(float(W), 1),
+        "acerto_top1": round(media(acerto), 4),
+        "log_loss": round(-media(np.log(p[np.arange(len(p)), yi] + EPS)), 4),
+        "brier": round(media(((p - oh) ** 2).sum(1)), 4),
         "ece": round(float(ece), 4),
         "confiabilidade": faixas,
         "por_causa": por_causa,
     }
+
+
+def metricas_arvore(p: np.ndarray, y: pd.Series, w=None, limiar_decisao: float = 0.5) -> dict:
+    """Item 4: a pergunta do produto, "foi árvore?", só na rede aérea (quem chama filtra).
+
+    AUC (chance de uma queda por árvore receber nota maior que uma que não foi), sensibilidade
+    e precisão na regra do motor (árvore é a 1ª causa e passa do limiar de decisão) e no limiar
+    de p(árvore) que maximiza F1."""
+    ia = CAUSAS.index("arvore")
+    pa = p[:, ia]
+    yb = (np.asarray(y) == "arvore")
+    w = np.ones(len(p)) if w is None else np.asarray(w, dtype=float)
+    if yb.all() or not yb.any():
+        return {"n": int(len(p))}
+    # AUC ponderada (Mann–Whitney): pares positivo×negativo, empates valem meio.
+    ordem = np.argsort(pa)
+    pa_o, y_o, w_o = pa[ordem], yb[ordem], w[ordem]
+    neg_acum, auc_num, i = 0.0, 0.0, 0
+    while i < len(pa_o):
+        j = i
+        while j < len(pa_o) and pa_o[j] == pa_o[i]:
+            j += 1
+        wp, wn = w_o[i:j][y_o[i:j]].sum(), w_o[i:j][~y_o[i:j]].sum()
+        auc_num += wp * (neg_acum + wn / 2)
+        neg_acum += wn
+        i = j
+    auc = auc_num / (w[yb].sum() * w[~yb].sum())
+
+    def pr(pred):
+        tp, fp, fn = w[pred & yb].sum(), w[pred & ~yb].sum(), w[~pred & yb].sum()
+        prec = tp / (tp + fp) if tp + fp else None
+        rec = tp / (tp + fn) if tp + fn else None
+        f1 = 2 * prec * rec / (prec + rec) if prec and rec else 0.0
+        return {"sensibilidade": None if rec is None else round(float(rec), 3),
+                "precisao": None if prec is None else round(float(prec), 3), "f1": round(float(f1), 3)}
+
+    regra = (p.argmax(1) == ia) & (pa >= limiar_decisao)
+    melhor = max(((t, pr(pa >= t)) for t in np.arange(0.05, 0.96, 0.05)), key=lambda x: x[1]["f1"])
+    return {"n": int(len(p)), "taxa_base_arvore": round(float(w[yb].sum() / w.sum()), 3), "auc": round(float(auc), 3),
+            "regra_do_motor": pr(regra), "melhor_limiar_f1": {"limiar_p_arvore": round(float(melhor[0]), 2), **melhor[1]}}
 
 
 # ---------------------------------------------------------------- treino
@@ -210,9 +279,15 @@ def main() -> None:
     df = carregar()
     print("Medindo sinais de cada evento (Alerta Rio + 1746)...")
     m = medidas(df)
+    df["evento"] = agrupar_eventos(df)
     rot = df.rotulo.notna()
     df, m = df[rot].copy(), m[rot].copy()
     df["mes"] = df.inicio.dt.month
+    df["peso"] = pesos_por_evento(df.evento)
+    df["peso_ajuste"] = df.peso if PONDERAR_AJUSTE else 1.0
+    tam = df.evento.value_counts()
+    print(f"Item 3: {len(df)} quedas rotuladas em {len(tam)} eventos; maior evento {tam.max()} quedas; "
+          f"{int((tam > 1).sum())} eventos com mais de uma queda")
 
     hist = df[df.ano <= 2025]
     a26 = df[df.ano == 2026]
@@ -220,7 +295,9 @@ def main() -> None:
     print(f"Prior/histórico 2024–2025: {len(hist)} · 2026: {len(a26)} em {len(meses)} meses {meses}")
 
     pi_tipo = pi_por_tipo(hist)
-    contagens = {cj: g.rotulo.value_counts().to_dict() for cj, g in hist.groupby("conjunto")}
+    contagens = {cj: g.groupby("rotulo").peso_ajuste.sum().to_dict() for cj, g in hist.groupby("conjunto")}
+    w26 = a26.peso           # avaliação: cada evento pesa 1
+    wa26 = a26.peso_ajuste   # ajuste: peso só com PONDERAR_AJUSTE=1
     r = r_1746_bairros()
     chaves_lim = ["vento_kmh", "chuva_mm_h", "calor_c", "janela_1746_depois_h", "folga_clima_min"]
     combos_pr = list(itertools.product(GRADE["k"], GRADE["gamma"]))
@@ -235,7 +312,7 @@ def main() -> None:
         for mes in meses:
             alvo = (a26.mes == mes).values
             tr = ~alvo if treino_mask is None else (treino_mask & ~alvo)
-            th = ajustar_theta(s[tr], a26.rotulo[tr])
+            th = ajustar_theta(s[tr], a26.rotulo[tr], wa26[tr])
             out[alvo] = posterior(P[alvo], s[alvo], th, beta)
         return out, s
 
@@ -245,7 +322,7 @@ def main() -> None:
         lim = dict(zip(chaves_lim, valores))
         for (k, g), b in itertools.product(combos_pr, GRADE["beta"]):
             p, _ = fora_do_mes(lim, k, g, b)
-            ll = metricas(p, a26.rotulo)["log_loss"]
+            ll = metricas(p, a26.rotulo, w26)["log_loss"]
             if melhor is None or ll < melhor[0]:
                 melhor = (ll, lim, k, g, b)
     ll, lim, k, gamma, beta = melhor
@@ -257,7 +334,7 @@ def main() -> None:
     p_freq = np.zeros_like(p_motor)
     for mes in meses:
         alvo = (a26.mes == mes).values
-        f = a26.rotulo[~alvo].value_counts(normalize=True)
+        f = a26[~alvo].groupby("rotulo").peso.sum() / a26[~alvo].peso.sum()
         p_freq[alvo] = [f.get(c, 0) + 1e-3 for c in CAUSAS]
     p_freq /= p_freq.sum(1, keepdims=True)
     # v0: a tabela à mão, com os limiares da v0 (50 km/h, 15 mm, 32 °C, +2 h).
@@ -270,24 +347,37 @@ def main() -> None:
     # Corte temporal estrito (jan–jun treina, jul–set testa), só para comparação.
     cedo = (a26.mes <= 6).values
     s_all = binarios(m.loc[a26.index], lim)
-    th_cedo = ajustar_theta(s_all[cedo], a26.rotulo[cedo])
+    th_cedo = ajustar_theta(s_all[cedo], a26.rotulo[cedo], wa26[cedo])
     p_estrito = posterior(P_te[~cedo], s_all[~cedo], th_cedo, beta)
 
-    resultado = {
-        "motor_calibrado": metricas(p_motor, teste.rotulo),
-        "linha_base_so_prior": metricas(P_te, teste.rotulo),
-        "linha_base_causa_mais_frequente": metricas(p_freq, teste.rotulo),
-        "motor_v0_estimativa_inicial": metricas(p_v0, teste.rotulo),
-        "comparacao_corte_estrito_jan_jun_para_jul_set": metricas(p_estrito, a26.rotulo[~cedo]),
-    }
+    modelos = {"motor_calibrado": p_motor, "linha_base_so_prior": P_te,
+               "linha_base_causa_mais_frequente": p_freq, "motor_v0_estimativa_inicial": p_v0}
+    # Versão calibrada anterior (o JSON que está no repositório antes deste treino), na mesma avaliação.
+    if SAIDA_MOTOR.exists():
+        ant = json.loads(SAIDA_MOTOR.read_text(encoding="utf-8"))
+        lim_ant = {**lim, **{k2: ant["limiares"][k2] for k2 in lim if k2 in ant["limiares"]}}
+        P_ant = priors(teste, ant["pi_base"], contagens, r, ant["parametros"]["k"], ant["parametros"]["gamma"])
+        # OTIMISTA: o θ anterior foi ajustado com 2026 inteiro e é avaliado nos mesmos meses.
+        modelos[f"anterior_{ant['versao']}_otimista_viu_2026"] = posterior(P_ant, binarios(m.loc[teste.index], lim_ant),
+                                                        {n: ant["theta"][n] for n in SINAIS_HISTORICOS},
+                                                        ant["parametros"]["beta"])
+    resultado = {nome: metricas(pp, teste.rotulo, w26) for nome, pp in modelos.items()}
+    resultado["comparacao_corte_estrito_jan_jun_para_jul_set"] = metricas(p_estrito, a26.rotulo[~cedo], w26[~cedo])
+    resultado_por_linha = {nome: metricas(pp, teste.rotulo) for nome, pp in modelos.items()}
+    aerea = (teste.tipo_rede == "aerea").values
+    arvore_aerea = {nome: {"por_evento": metricas_arvore(pp[aerea], teste.rotulo[aerea], w26[aerea]),
+                           "por_linha": metricas_arvore(pp[aerea], teste.rotulo[aerea])}
+                    for nome, pp in modelos.items()}
 
     # Teto τ: acerto observado (fora do mês) quando o motor dá 80% ou mais.
     yi = np.array([CAUSAS.index(c) for c in teste.rotulo])
     alto = p_motor.max(1) >= 0.8
-    tau = round(float(min(0.95, (p_motor.argmax(1) == yi)[alto].mean())), 2) if alto.sum() >= 30 else 0.85
+    wa = w26.values[alto]
+    tau = (round(float(min(0.95, ((p_motor.argmax(1) == yi)[alto] * wa).sum() / wa.sum())), 2)
+           if alto.sum() >= 30 else 0.85)
 
     # θ final para o deploy: ajustado com 2026 inteiro. Sinais de sensor mantêm o θ v0.
-    theta_hist = ajustar_theta(s_all, a26.rotulo)
+    theta_hist = ajustar_theta(s_all, a26.rotulo, wa26)
     theta_final = {n: [round(x, 4) for x in (theta_hist[n] if n in theta_hist else motor_v0.THETA[n])]
                    for n in SINAIS}
 
@@ -308,7 +398,8 @@ def main() -> None:
         "fonte": "ANEEL, interrupções de energia elétrica 2024–2026 (Light, Zona Sul); Alerta Rio 2026; 1746",
         "pi_base": {t: {c: round(v, 4) for c, v in d.items()} for t, d in pi_tipo.items()},
         "theta": theta_final,
-        "theta_origem": {n: ("calibrado em 2026 (jan–jun)" if n in SINAIS_HISTORICOS
+        "theta_origem": {n: ("calibrado em 2026" + (", ponderado por evento" if PONDERAR_AJUSTE else "")
+                             if n in SINAIS_HISTORICOS
                              else "estimativa inicial v0 (sem histórico de sensor)") for n in SINAIS},
         "parametros": {"k": k, "gamma": gamma, "beta": beta, "tau": tau, "limiar": 0.50},
         "limiares": {**lim, "subtipos_1746": sorted(sh.SUBTIPOS_ARVORE_CAIDA)},
@@ -316,6 +407,7 @@ def main() -> None:
         "conjunto_laranjeiras": "SAMARITANO AEREO URBANO (a confirmar)",
         "metricas_teste": {kk: {x: v[x] for x in ("n", "acerto_top1", "log_loss", "brier", "ece")}
                            for kk, v in resultado.items()},
+        "metricas_arvore_rede_aerea": {kk: v["por_evento"] for kk, v in arvore_aerea.items()},
     }
     SAIDA_MOTOR.write_text(json.dumps(calibrado, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -326,6 +418,10 @@ def main() -> None:
         "rotulos_teste": teste.rotulo.value_counts().to_dict(),
         "escolhidos": {**lim, "k": k, "gamma": gamma, "beta": beta, "tau": tau, "log_loss_fora_do_mes": ll},
         "teste": resultado,
+        "teste_por_linha_sem_agrupar": resultado_por_linha,
+        "arvore_ou_nao_rede_aerea": arvore_aerea,
+        "agrupamento": {"janela_min": JANELA_EVENTO_MIN, "ajuste_ponderado": PONDERAR_AJUSTE, "quedas_2026": len(a26),
+                        "eventos_2026": int(a26.evento.nunique()), "maior_evento": int(a26.evento.value_counts().max())},
         "vendaval_29_07_2026": vendaval,
         "cobertura_sinais_teste": {n: round(float(s_te[n].notna().mean()), 3) for n in SINAIS_HISTORICOS},
         "taxa_sinal_ligado_teste": {n: round(float(s_te[n].mean(skipna=True)), 3) for n in SINAIS_HISTORICOS},
@@ -346,6 +442,11 @@ def main() -> None:
         print(f"  {nome:34s} top1={v['acerto_top1']:.3f} logloss={v['log_loss']:.3f} "
               f"brier={v['brier']:.3f} ece={v['ece']:.3f}")
     print(f"τ = {tau}; vendaval 29/07: {vendaval}")
+    print("\nÁrvore ou não, rede aérea (por evento):")
+    for nome, v in arvore_aerea.items():
+        e = v["por_evento"]
+        print(f"  {nome:34s} AUC={e.get('auc')} base={e.get('taxa_base_arvore')} regra={e.get('regra_do_motor')} "
+              f"melhorF1={e.get('melhor_limiar_f1')}")
     print(f"→ {SAIDA_MOTOR.relative_to(RAIZ)} e {SAIDA_RELATORIO.relative_to(RAIZ)}")
 
 

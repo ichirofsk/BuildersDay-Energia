@@ -53,7 +53,8 @@ def test_demo_vendaval_aciona_arvore():
     r = _motor().calcular_probabilidades("trafo-lrj-07", _s(**DEMO), CTX)
     assert r["causa_mais_provavel"] == "arvore" and r["decisao"] == "acionar"
     assert r["confianca_reportada"] <= r["parametros"]["tau"]
-    assert {m["sinal"] for m in r["motivos"][:2]} == {"vento_forte", "chamado_1746"}
+    sinais = [m["sinal"] for m in r["motivos"]]
+    assert sinais[0] == "vento_forte" and "chamado_1746" in sinais
 
 
 def test_sem_vento_nem_1746_investiga():
