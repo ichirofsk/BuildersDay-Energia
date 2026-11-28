@@ -1,5 +1,7 @@
 # 12 · README do repositório e vídeo
 
+> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+
 **Para quem é este arquivo:** o Claude do Ichiro (dono do README) e quem gravar o vídeo. As regras oficiais do evento (`readmefirst.md` §2) prevalecem. O README é **obrigatório** e é o que a banca lê antes de testar o deploy. Prazo: entrega pelo formulário **até 17h30** (alvo 17h), com o link do repositório público e o link do deploy. Entregar cedo, depois do checkpoint das 14h; vale a última entrega.
 
 ## Estrutura do README (nesta ordem)

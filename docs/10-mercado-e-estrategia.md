@@ -1,5 +1,7 @@
 # 10 · Mercado (TAM, SAM, SOM) e estratégia de mercado
 
+> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+
 **Para quem é este arquivo:** o Claude do Plácido (slide de negócio, respostas da banca) e quem escrever a seção de negócio do README. Fonte: Estudo de mercado (https://claude.ai/artifact/CaJV1hWuSJbwViftzGTX8B), abas "Tab 1" e "Estratégia de mercado". **Todo TAM, SAM e SOM é estimativa sobre dados com fonte; dizer "estimativa" no palco.**
 
 ## Resumo para o slide (vai o Cenário 2)

@@ -1,12 +1,12 @@
-# [Nome]: registro independente da qualidade da energia
+# [Nome]: a prova da falta de luz, para o condomínio
 
-Começamos por Laranjeiras. Builders Day Rio, 28/11/2026, Trilha 2 (Aberta).
+Um sensor por trecho mede a queda; um agente transforma isso em dossiê do prejuízo e junta os prédios atingidos para agir em conjunto. Começamos por Laranjeiras. Builders Day Rio, 28/11/2026, Trilha 2 (Aberta).
 
 > README em construção durante o evento. A estrutura final está em [`docs/12-readme-do-repo-e-video.md`](docs/12-readme-do-repo-e-video.md).
 
 ## Para quem chega agora (pessoas e agentes)
 
-Leia primeiro [`docs/readmefirst.md`](docs/readmefirst.md). O [`CLAUDE.md`](CLAUDE.md) na raiz traz as regras do repositório.
+Leia primeiro [`docs/readmefirst.md`](docs/readmefirst.md) e depois [`docs/13-pivo-prova-e-acao-conjunta.md`](docs/13-pivo-prova-e-acao-conjunta.md). O [`CLAUDE.md`](CLAUDE.md) na raiz traz as regras do repositório.
 
 ## O que veio pronto
 

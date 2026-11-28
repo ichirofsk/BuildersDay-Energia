@@ -1,5 +1,7 @@
 # 02 · Solução
 
+> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+
 **Para quem é este arquivo:** quem precisa explicar o produto (README, pitch, textos de tela) ou entender por que cada peça existe antes de construí-la.
 
 ## Em uma frase

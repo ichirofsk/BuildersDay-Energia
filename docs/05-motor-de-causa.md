@@ -1,5 +1,7 @@
 # 05 · Motor de causa (resumo para implementar)
 
+> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+
 **Para quem é este arquivo:** o Claude do Samuel, que implementa o motor, e o do Ichiro, que liga o agente a ele. A matemática completa, a procedência de cada número e o plano de calibração estão em `05b-metodologia-motor-de-causa.md`. Aqui está o que é preciso para construir e testar. Fórmulas não aparecem na tela; ficam na metodologia e no README.
 
 ## Decisão fechada

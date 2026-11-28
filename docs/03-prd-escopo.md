@@ -1,5 +1,7 @@
 # 03 · PRD e escopo da entrega
 
+> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+
 **Para quem é este arquivo:** todo Claude, antes de propor ou construir qualquer coisa. O escopo está **congelado desde 27/11/2026 às 23h45**. Nada entra sem o time concordar no evento, e Claude não sugere funcionalidade nova.
 
 Fonte: PRD (https://claude.ai/artifact/5oJHitvGzSZpZDPG6Z9DVM), seção "Versão final", corrigida pelas decisões fechadas do `readmefirst.md`. O corpo do PRD abaixo da "Versão final" está desatualizado em vários pontos (veja "Onde o PRD antigo diverge").

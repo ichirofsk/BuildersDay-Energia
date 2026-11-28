@@ -1,5 +1,7 @@
 # 00 · Escopo completo do produto: o que a banca vê, e onde
 
+> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+
 **Para quem é este arquivo:** todos, e qualquer Claude que escreva README, slide, vídeo ou fala. Ele garante que **o produto completo aparece inteiro**, e não só o que dá para programar em 6h30.
 
 Cada funcionalidade aparece amanhã numa de três camadas:
@@ -30,8 +32,7 @@ O build é o núcleo, e o resto do produto não some: ele é mostrado e document
 | Aprendizado | Contagens Dirichlet por trecho ("o agente aprendeu") | **Construído** (P1) | Caixa "O agente aprendeu", placar 23/29 → 24/30 (histórico simulado) | `05` |
 | Aprendizado | Backtest sobre casos reais (vendaval 29/07, Copacabana jan/2026, Laranjeiras out/2025) | **Construído** se couber (P1); senão **Mostrado** no README e no slide | Slide "Validação", README | `08` |
 | Distribuidora | Painel da distribuidora (P0): fila, detalhe com causa, evidências e ação, "Aceitar" e "Fechar com causa real" | **Construído** | Tela "Concessionária (simulação)" | `07` §5 |
-| Distribuidora | Centro de operações (P1): fila priorizada (equipamento médico, depois prédios, depois autonomia da bateria), cronômetro de SLA de 30 min, "Despachar equipe", KPIs do dia (incluindo DEC evitado, estimativa), linha do tempo e mapa de calor das ocorrências | **Construído** com dado simulado, rotulado; o que não couber até 14h é **Mostrado** no protótipo e no slide (ordem de corte em `07` §0) | Tela da concessionária, slide | `07` §5 |
-| Distribuidora | Extras do centro de operações (P2): trechos com queda recorrente, saúde dos sensores (63/63 online) e KPI "Sensores" | **Construído** só se sobrar tempo; senão **Mostrado** | Tela da concessionária, mapa do condomínio | `07` §5, §3.6 |
+| Distribuidora | Centro de operações (fila, SLA, despacho, KPIs, mapa de calor) | **Fora do build** desde o pivô de 28/11; roadmap | Slide de roadmap | `13` |
 | Distribuidora | API de ocorrências integrada à concessionária (real) | **Documentado** (a do evento é proposta mockada) | README, fala "esta API é a nossa proposta" | `04` |
 | Prevenção | Mapa de risco do bairro (ANEEL + 1746 + tipo de rede) | **Mostrado** (slide e README) | Slide de prevenção, README "Visão" | `02` |
 | Prevenção | Poda priorizada e documentada antes do temporal | **Mostrado** | Slide de prevenção, README | `02` |
@@ -51,6 +52,16 @@ O build é o núcleo, e o resto do produto não some: ele é mostrado e document
 | Negócio | Mercado: TAM R$526 mi, SAM R$47 mi, SOM R$1,1 mi (Cenário 2) | **Mostrado** | Slide de mercado, README | `10` |
 | Negócio | Canais: administradoras (Masset como apresentação possível), comodato, piloto grátis, seguradoras | **Mostrado** | Slide de negócio | `10` |
 | Cidade | Prefeitura e Defesa Civil: mapa de quedas em temporal, chamados estruturados no 1746 | **Mostrado** (slide de mercado, fala) | Slide, banca | `10` |
+
+## Depois do pivô (28/11, 11h50): o que entra
+
+| Frente | Funcionalidade | Camada | Onde a banca vê | Spec |
+|---|---|---|---|---|
+| Prova | Dossiê do prejuízo por prédio (medido + danos preenchidos pelo síndico + selo do registro independente) | **Construído** | Tela Dossiê, demo | `13` §3 |
+| Prova | Casos semelhantes (amostra de decisões públicas reais, coletada à mão; ou placeholder "exemplo") | **Construído** com amostra rotulada | Tela Dossiê | `13` §3 |
+| Ação | Ação conjunta: prédios do mesmo incidente, adesão com um toque, dossiê conjunto | **Construído** (nomes simulados) | Tela Ação conjunta, pitch | `13` §3 |
+| Ação | Escada de reclamação: pedido de ressarcimento à distribuidora → ouvidoria → ANEEL e Procon → advogado ou associação parceira | **Construído** (o agente prepara; o síndico envia; nada jurídico) | Relatório, Dossiê | `13` §3 |
+| Negócio | Parcerias com advogados e associações; outras concessionárias como roadmap | **Mostrado** | Slide de negócio | `13` §7 |
 
 ## Fora do produto (dito com honestidade)
 

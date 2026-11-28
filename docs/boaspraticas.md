@@ -1,5 +1,7 @@
 # Boas práticas de versionamento e integração
 
+> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+
 **Para quem é este arquivo:** os quatro e o Claude Code de cada um. São 4 pessoas, build das 10h ao code freeze das 16h30, entrega até 17h30 e um único repositório que precisa estar **demonstrável o tempo todo**. Parte das regras já estava no CLAUDE.md (seção 8); o resto são padrões consolidados (trunk-based development, Conventional Commits, SemVer para tags), ajustados ao evento.
 
 ## 1. Modelo: trunk-based com branches curtas

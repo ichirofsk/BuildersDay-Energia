@@ -1,5 +1,7 @@
 # 09 · Implementação e plano do dia (sáb 28/11/2026)
 
+> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+
 **Para quem é este arquivo:** os quatro, e o Claude de cada um, para saber o que construir em que ordem, quando integrar e o que cortar. Base: Roteiro do hackathon, corrigido (sem camada de risco, sem INMET, sem modelador) e ajustado às regras oficiais do evento.
 
 **Regras oficiais (prevalecem; `readmefirst.md` §2):** repositório criado e primeiro commit depois das 10h; código, prompts, dados tratados e protótipos feitos antes ficam de fora; **deploy público obrigatório** (só localhost desclassifica); agente ao vivo, sem resultado fixo apresentado como ao vivo; **entrega pelo formulário até 17h30**, entregar cedo (vale a última); vídeo opcional até 60 s; finalistas às 18h30, 6 min cravados. Antes das 10h só ambiente, leitura destes .md e organização dos dados brutos.

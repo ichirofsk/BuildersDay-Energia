@@ -1,5 +1,7 @@
 # CLAUDE.md — [Nome] · Builders Day 1565 × Taicor
 
+> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+
 > Versão revisada na pasta `docs/` (revisão final, madrugada de 28/11/2026). Vai na raiz do repositório. Antes deste arquivo, leia `docs/readmefirst.md`. As decisões em aberto da revisão foram fechadas pelo Ichiro em 28/11 (ver `docs/readmefirst.md` §9); só o nome do produto fica para o time decidir.
 
 > **Atenção: este arquivo é só especificação.** O regulamento do hackathon proíbe código pré-existente. Aqui há apenas descrição do produto, contratos, regras e combinados do time. Nenhuma linha de implementação foi escrita antes do evento; todo o código deste repositório é escrito no sábado, 28/11/2026, a partir das 10h. Os blocos JSON abaixo são exemplos de contrato, não código.
@@ -36,7 +38,7 @@ Quem paga: o condomínio, desde o dia 1. A concessionária entra depois, pelos d
 
 O escopo está fechado. Nada entra sem o time concordar no evento. Claude não deve sugerir funcionalidades novas.
 
-**Nunca cortar (o núcleo da demo):** queda simulada → agente → relatório → painel da concessionária, e a página "Estou sem luz".
+**Nunca cortar (o núcleo da demo, depois do pivô):** queda simulada → agente → relatório → dossiê do prejuízo → ação conjunta, e a página "Estou sem luz".
 
 **Dentro (P0):**
 1. Simulador de dezenas de pontos em Laranjeiras, cada um com `trecho_id`, heartbeat e `last_gasp`. Cenários: "vendaval", "oscilação", "queda de um prédio só".
@@ -46,7 +48,7 @@ O escopo está fechado. Nada entra sem o time concordar no evento. Claude não d
 5. Relatório de ocorrência: local, início, abrangência, causa e evidências, gravidade (inclui morador com equipamento médico), autonomia restante, ação recomendada.
 6. Acionamento: `POST /ocorrencias` para a API **mockada** da concessionária e pedido à Comlurb quando a causa for `arvore`.
 7. Mapa ao vivo: pontos por status, polígono da área afetada, relatos como "pontos humanos".
-8. Painel da concessionária: tela separada, rotulada "simulação", lendo `GET /ocorrencias`.
+8. ~~Painel da concessionária~~ (pivô de 28/11: sai do build o centro de operações; no máximo uma lista simples de ocorrências recebidas). **Entram:** tela Dossiê do prejuízo, tela Ação conjunta, Casos semelhantes (amostra real coletada à mão ou placeholder "exemplo") e Escada de reclamação. Ver `docs/13-pivo-prova-e-acao-conjunta.md`.
 9. Página "Estou sem luz": um toque, GPS do navegador, endereço digitado se o GPS for negado, **nunca IP**, um relato por aparelho por ocorrência, aviso de LGPD.
 
 **Dentro (P1, só se o P0 estiver pronto às 14h):** backtest do vendaval de 29/07/2026 (Plácido + Samuel), confirmação da queda pelo síndico (uma mensagem por prédio, simulada e rotulada; detalhe em `docs/02-solucao.md`), relatório pronto para canais atuais.
@@ -357,6 +359,7 @@ Também entram a metodologia do motor de causa (com as fórmulas), a visão da p
 - Nunca escrever segredo em arquivo versionado.
 - Nunca usar IP para localização.
 - Responder e comentar em português.
+- Nunca dar conselho jurídico nem inventar decisão judicial: casos semelhantes só reais e coletados à mão, ou o placeholder rotulado "exemplo".
 
 ## 11. Decisões em aberto (preencher no evento)
 - Nome do produto: o time decide no evento. Até lá, `[Nome]` numa constante única. "Rede de Pontos de Chakra" está aposentado.

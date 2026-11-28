@@ -4,6 +4,8 @@
 
 **Claude, antes de escrever qualquer linha:** leia este arquivo inteiro, depois o `CLAUDE.md`, depois só os `.md` da sua parte (seção 5). Não reabra as decisões da seção 7. Não sugira funcionalidade nova.
 
+> **PIVÔ (28/11, 11h50):** o cliente passou a ser o condomínio e a administradora. A detecção, a causa e o relatório viram a **camada de prova**, e o agente termina em **dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação** (administrativo primeiro, depois advogado ou associação parceira). O centro de operações da concessionária saiu do build. **Leia `13-pivo-prova-e-acao-conjunta.md` logo depois deste arquivo**; ele prevalece sobre os outros `.md` onde houver conflito.
+
 ## 0. Para o agente que abre este repositório
 
 Esta pasta é copiada para `docs/` no repositório para que o Claude Code de cada pessoa do time a leia. Se você é um desses agentes:
@@ -20,7 +22,7 @@ Esta pasta é copiada para `docs/` no repositório para que o Claude Code de cad
 
 - **Problema:** a falta de luz é crônica na Zona Sul do Rio, e quem mora lá não sabe o que aconteceu, quanto vai durar nem como provar o prejuízo.
 - **Produto:** [Nome] (o nome é decidido pelo time no evento), um **registro independente da qualidade da energia**, agnóstico de concessionária.
-- **Como:** um **sensor âncora por trecho de rede** e um **botão "Estou sem luz"** para cada morador alimentam um **agente de IA** que diagnostica a causa da queda, aciona a concessionária e a Comlurb, escala para ANEEL e Procon se preciso, e guarda a prova.
+- **Como:** um **sensor âncora por trecho de rede** e um **botão "Estou sem luz"** para cada morador alimentam um **agente de IA** que diagnostica a causa da queda, guarda a prova e, desde o pivô, monta o dossiê do prejuízo e propõe a ação conjunta dos prédios atingidos (ver `13`).
 - **Recorte:** Laranjeiras, rede aérea. Usuário real: o tio do Ichiro, síndico de um prédio lá.
 - **Fecho:** "Um sensor de R$100 por trecho e um botão pra cada morador transformam o bairro num mapa de energia em tempo real. Começamos por Laranjeiras."
 
@@ -72,6 +74,7 @@ Se alguém travar mais de 20 minutos, avisa o Ichiro, que decide entre ajudar, s
 | 0 | `readmefirst.md` | Este arquivo | Todos | Primeiro, sempre |
 | 0 | `CLAUDE.md` | Regras do repositório, contratos, combinados | Todos | Vai na **raiz** do repo; é o que o Claude Code carrega sozinho |
 | 0 | `00-escopo-completo.md` | Mapa do produto completo: cada funcionalidade, se está Construída, Mostrada ou Documentada, e onde a banca vê | Todos | Antes de escrever README, slide ou fala; garante que o produto aparece inteiro |
+| 0 | `13-pivo-prova-e-acao-conjunta.md` | **O pivô:** cliente condomínio, dossiê, casos semelhantes, ação conjunta, escada de reclamação, o que saiu do build | Todos | Logo depois deste arquivo; prevalece sobre os outros |
 | 0 | `passo-a-passo.md` | O que cada pessoa faz a partir das 11h30, com os arquivos para o seu Claude e os checkpoints | Todos | Antes de começar o build |
 | 0 | `boaspraticas.md` | Versionamento, integração, checklists | Todos | Antes do primeiro commit e antes de cada merge |
 | 1 | `01-problema.md` | Dor, números com fonte, o que não dizer | Ichiro, Plácido | README, textos e pitch |

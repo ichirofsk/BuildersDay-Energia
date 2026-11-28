@@ -1,5 +1,7 @@
 # Prompt do agente — {{NOME_PRODUTO}}
 
+> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+
 2026-11-28 · Ichiro · **Versão revisada na pasta Legacy (revisão final, 28/11 madrugada).** Esta versão prevalece sobre `agente/prompt do agente.md` e sobre o doc do prompt.
 
 > **O que mudou na revisão final** (coerência com o motor, a stack e o contrato v1.1):
