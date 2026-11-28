@@ -101,7 +101,7 @@ Regra de precedência quando dois arquivos divergirem: **seção 7 deste arquivo
 | Notícias: vendaval de 29/07 (1,1 mi de clientes, 346 árvores), Copacabana jan/2026 (45 h+) | API da concessionária e da Comlurb (mocks rotulados "simulação") | Integração real com distribuidora, seguradora, Prefeitura |
 | Notebook do palco medindo o carregador de verdade | Nada do agente é gravado: ele roda ao vivo no deploy | Compensação automática na fatura |
 
-**Atenção (28/11, 11h15):** os arquivos do Alerta Rio, as interrupções e os limites de DEC/FEC da ANEEL e o limite de bairros **não foram salvos** na madrugada. Os números de 29/07 (60,4 km/h, 0,0 mm) ficam "a conferir" até o download de hoje. Status em `Legacy/dataset/README.md`.
+**Atenção (28/11, 11h15):** os arquivos do Alerta Rio, as interrupções e os limites de DEC/FEC da ANEEL **não foram salvos** (o limite de bairros foi baixado em 28/11, 11h20) na madrugada. Os números de 29/07 (60,4 km/h, 0,0 mm) ficam "a conferir" até o download de hoje. Status em `Legacy/dataset/README.md`.
 
 O INMET **ficou fora do ar** e não é citado em lugar nenhum. Números de cenário são ditos como simulados; estimativas, como estimativas.
 

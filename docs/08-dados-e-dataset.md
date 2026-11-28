@@ -34,7 +34,7 @@ Formatos: ANEEL com `;`, vírgula decimal e BOM UTF-8. Alerta Rio em `.txt` lati
 - **Descargas atmosféricas (INPE/ELAT)**: "500 Proxy Error". `buscar_descargas_atmosfericas` devolve `erro: indisponivel` e o sinal vira `sem_dado`.
 - **Inventário arbóreo**: não existe no data.rio.
 
-> **Atenção (28/11, 11h15):** só 5 arquivos foram salvos (1746, manutenção da Light, estações do Alerta Rio, atributos dos conjuntos e um dicionário da ANEEL). O resto da tabela acima está **não baixado**; ver o status em `Legacy/dataset/README.md` e baixar hoje, começando pelos meteorológicos e pluviométricos de 2026 do Alerta Rio, as interrupções da ANEEL, os limites de DEC/FEC e o limite de bairros.
+> **Atenção (28/11, 11h15):** só 5 arquivos foram salvos (1746, manutenção da Light, estações do Alerta Rio, atributos dos conjuntos e um dicionário da ANEEL). O resto da tabela acima está **não baixado**; ver o status em `Legacy/dataset/README.md` e baixar hoje, começando pelos meteorológicos e pluviométricos de 2026 do Alerta Rio, as interrupções da ANEEL e os limites de DEC/FEC. O limite de bairros já foi baixado (28/11, 11h20).
 
 ## Achado principal: em 29/07/2026 não choveu, só ventou (a conferir no download de hoje)
 

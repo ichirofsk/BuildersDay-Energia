@@ -8,7 +8,9 @@ Nenhum código de limpeza foi escrito para o projeto. Os dados chegam brutos; o 
 
 > **Correção de 28/11, 11h15 (Rio): o status abaixo foi revisado.** A pasta de Downloads do Chrome só tem **5 arquivos** dessa madrugada: o CSV do 1746 (`job_FBWvheUss-O_yFEWCAmnT3fH-VG3.csv`), `dm-indicadores-continuidade.pdf`, `dados-hackathon_light_manutencao-programada.csv`, `dados-hackathon_alertario_estacoes.geojson` e `dados-hackathon_aneel_atributos-conjuntos_LIGHT.csv`. Os outros estavam marcados "OK", mas **nunca foram salvos**. Eles estão marcados como **"Não baixado"**, com o link da fonte, e precisam ser baixados hoje (dado bruto pode ser baixado durante o evento).
 >
-> **Números que dependem de arquivo não baixado e precisam ser conferidos antes de ir para o README, a tela ou o pitch:** vento máximo de 60,4 km/h no Vidigal e 0,0 mm de chuva em 29/07/2026 (meteorológicos e pluviométricos de 2026 do Alerta Rio); interrupções e causas (prior por trecho e backtest); limites de DEC/FEC; limite de bairros.
+> **Números que dependem de arquivo não baixado e precisam ser conferidos antes de ir para o README, a tela ou o pitch:** vento máximo de 60,4 km/h no Vidigal e 0,0 mm de chuva em 29/07/2026 (meteorológicos e pluviométricos de 2026 do Alerta Rio); interrupções e causas (prior por trecho e backtest); limites de DEC/FEC. (O limite de bairros já foi baixado em 28/11, 11h20.)
+>
+> **Tentativas da nuvem em 28/11, 11h20:** o `websempre.rio.rj.gov.br` (Alerta Rio) recusa acesso automático ("Request Rejected") e o `dadosabertos.aneel.gov.br` derruba a conexão. Esses arquivos precisam ser baixados por alguém do time, no navegador.
 
 ## Resumo
 
@@ -21,8 +23,8 @@ Nenhum código de limpeza foi escrito para o projeto. Os dados chegam brutos; o 
 | `datasetBuildersDay_aneel_interrupcoes-energia-eletrica-2024/2025/2026.zip` | ANEEL | 2024 a 2026 (Brasil) | Não | **Não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/interrupcoes-de-energia-eletrica-nas-redes-de-distribuicao); 256 + 411 + 265 MB, fora do git) |
 | `datasetBuildersDay_aneel_ocorrencias-emergenciais-rede-distribuicao-2024/2025/2026.zip` | ANEEL | 2024 a 2026 (Brasil) | Não | **Não baixado** (portal de dados abertos da ANEEL; ~352 MB cada, fora do git) |
 | `datasetBuildersDay_aneel_*.pdf` | ANEEL | dicionários de dados | — | Só `dm-indicadores-continuidade.pdf` baixado; os outros dicionários **não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/interrupcoes-de-energia-eletrica-nas-redes-de-distribuicao)) |
-| `datasetBuildersDay_datario_limite-bairros.geojson` | data.rio / IPP | (cadastro) | Sim (polígonos) | **Não baixado** (portal data.rio, camada "Limite de Bairros") |
-| `dados-hackathon_alertario_estacoes.geojson` | Alerta Rio / GeoRio | (cadastro) | Sim | **Baixado** (6,8 KB) |
+| `datasetBuildersDay_datario_limite-bairros.geojson` | data.rio / IPP | (cadastro) | Sim (polígonos) | **Baixado em 28/11, 11h20, no repositório** (4,2 MB, 167 bairros, WGS84). Fonte: ArcGIS da Prefeitura, `Cartografia/Limites_administrativos`, camada 4 "Limite de Bairros" (pgeo3.rio.rj.gov.br), sem tratamento |
+| `dados-hackathon_alertario_estacoes.geojson` | Alerta Rio / GeoRio | (cadastro) | Sim | **Baixado** (6,8 KB; baixado de novo em 28/11, 11h20, para o repositório, da mesma camada ArcGIS) |
 | `dados-hackathon_alertario_pluviometricos_2026_33estacoes.zip` | Alerta Rio | jan–nov/2026 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/plv/)) |
 | `dados-hackathon_alertario_pluviometricos_2025_33estacoes.zip` | Alerta Rio | 2025 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/plv/)) |
 | `dados-hackathon_alertario_meteorologicos_2026_8estacoes.zip` | Alerta Rio | jan–nov/2026 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/met/)) |

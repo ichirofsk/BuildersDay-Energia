@@ -4,7 +4,7 @@
 
 Regra oficial do evento: dado bruto pode vir pronto, **dado tratado antes do evento fica de fora**, e scraping não é permitido. Os dados chegaram **brutos**. Nenhum código de leitura, limpeza ou filtro existe antes das 10h; tudo isso é escrito no evento. Este arquivo descreve os dados, não traz código.
 
-> **Correção de 28/11, 11h15 (Rio).** Só 5 arquivos foram de fato salvos na madrugada: o 1746, a manutenção programada da Light, as estações do Alerta Rio, os atributos dos conjuntos da ANEEL e o dicionário `dm-indicadores-continuidade.pdf`. **Todo o resto está "Não baixado"** (status e links no `README.md` desta pasta) e precisa ser baixado hoje. Até lá, **o achado de 29/07 (seção 4) e tudo que depende das interrupções, dos limites de DEC/FEC e do limite de bairros é "a conferir"**: não vai para README, tela ou pitch como dado real antes do download.
+> **Correção de 28/11, 11h15 (Rio).** Só 5 arquivos foram de fato salvos na madrugada: o 1746, a manutenção programada da Light, as estações do Alerta Rio, os atributos dos conjuntos da ANEEL e o dicionário `dm-indicadores-continuidade.pdf`. **Todo o resto está "Não baixado"** (status e links no `README.md` desta pasta) e precisa ser baixado hoje. Até lá, **o achado de 29/07 (seção 4) e tudo que depende das interrupções, e dos limites de DEC/FEC é "a conferir" (o limite de bairros foi baixado em 28/11, 11h20)**: não vai para README, tela ou pitch como dado real antes do download.
 
 ## 1. Onde os arquivos estão e como organizar
 
