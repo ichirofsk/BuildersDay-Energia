@@ -260,6 +260,7 @@ function trata(d){
   case 'causa_confirmada': S.confirmado=d; if(S.oc){S.oc.causa_confirmada=d.causa_confirmada;S.oc.confirmado_por=d.confirmado_por;S.oc.confirmado_em=d.confirmado_em;} ev(`causa confirmada · ${d.causa_confirmada} · ${d.confirmado_por}`,'green'); render(); break;
   case 'energia_voltou': S.fim=d; if(S.inc) S.inc.status='fechado'; if(S.oc){S.oc.fim=d.fim;S.oc.duracao_min=d.duracao_min;} ev(`relatório fechado · duração ${mmss(d.duracao_min*60)} · pergunta ao síndico a causa real`,'cyan'); desenharArea(); render(); break;
   case 'acao_conjunta_atualizada': S.acao=d; render(); break;
+  case 'caso_pronto': if(S.oc&&(!d.ocorrencia_id||d.ocorrencia_id===S.oc.ocorrencia_id)){ S.oc.caso=d; } ev('agente → seu caso pronto · força da prova '+((d.forca_da_prova||{}).nivel||'—'),'green'); render(); break;
   }
 }
 
@@ -362,7 +363,12 @@ async function confirmar(c){ modoErrou=false; await j('/ocorrencias/'+S.oc.ocorr
 async function tentar(){ S.erro=null; S.passos=[]; render(); try{ await post('/agente/'+S.inc.incidente_id+'/rodar'); }catch(e){ alert(e.message); } }
 
 /* ---------- força da prova (sem %; a confiança fica no back) ---------- */
+/* v1: quando o agente entrega o caso (entregar_caso), as provas e os argumentos vêm dele */
+const TXT_PROVA=['Falha na rede da rua, não no prédio','Quedas repetidas no mesmo trecho','Vento abaixo de temporal','Pedido de poda ignorado (1746)'];
+const TIT_ARG=['Falha na rede da rua, não dentro do prédio','Quedas repetidas no mesmo trecho','Vento abaixo de temporal','Árvore na rede com pedido de poda'];
+function casoAgente(){ return S.oc&&S.oc.caso&&S.oc.caso.fortalece_o_caso ? S.oc.caso : null; }
 function provas(){
+  const ca=casoAgente(); if(ca) return ca.fortalece_o_caso.map((p,k)=>({txt:TXT_PROVA[k], ok:!!p.tem, det:[p.evidencia,p.fonte].filter(Boolean).join(' · ')}));
   const oc=S.oc, i=S.inc, ps=S.passos;
   const passo=f=>ps.find(p=>p.ferramenta===f);
   const trecho=passo('consultar_trecho'), c1746=passo('buscar_chamados_1746'), vento=passo('buscar_vento'), motor=passo('calcular_probabilidades');
@@ -404,7 +410,8 @@ async function renderCaso(){
   const dur=m.duracao_min!=null?m.duracao_min*60:decorrido();
   const hmm=s=>{s=Math.floor(s/60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
   const cat=CAUSA[oc.causa_confirmada||oc.causa_provavel.categoria];
-  const casos=(casosCache.rotulo==='exemplo'?casosCache.casos:CASOS_DEMO.map(id=>casosCache.casos.find(c=>c.id===id)).filter(Boolean));
+  const ca=casoAgente();
+  const casos=(ca&&ca.casos_semelhantes.length?ca.casos_semelhantes:casosCache.rotulo==='exemplo'?casosCache.casos:CASOS_DEMO.map(id=>casosCache.casos.find(c=>c.id===id)).filter(Boolean));
   const statusPedido = escada.feito>0?['Pedido enviado às '+escada.horas[0],'prazo de resposta da distribuidora correndo',true]: total?['Pedido pronto para enviar','ressarcimento à distribuidora',false]:['Pedido aguardando os prejuízos','',false];
   const eu=a.predios.find(p=>p.predio_id===meu);
   el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
@@ -418,6 +425,12 @@ async function renderCaso(){
    <div>${total?`<small class="soft">prejuízo declarado</small><b class="amber" style="font-size:28px">R$ ${total.toLocaleString('pt-BR')}</b>`:`<small class="soft">prejuízo</small><div style="font-size:16px;margin:6px 0">Ainda não informado</div><small class="softd">liste os danos (elevador, equipamentos, alimentos)</small><br><button class="pri" style="margin-top:6px" onclick="document.getElementById('prej-novo').scrollIntoView({block:'center'});document.getElementById('prej-desc').focus()">Adicionar prejuízo</button>`}</div>
    <div style="${statusPedido[2]?'border:1px solid var(--green)':''}"><small class="soft">status do pedido</small><div style="font-size:17px;margin:6px 0;${statusPedido[2]?'color:var(--green)':''}">${statusPedido[0]}</div><small class="soft">${statusPedido[1]}</small></div>
   </div>
+  ${ca?`<div class="painel" style="border-color:rgba(91,214,138,.35);margin-bottom:16px"><div class="ph green">✦ O agente montou seu caso</div>
+    <p style="font-size:15px;margin-top:0;white-space:pre-line">${esc(ca.relatorio_texto)}</p>
+    <div class="s13"><b>Próximo passo:</b> ${esc(ca.caso.proximo_passo)} <span class="chip softd">degrau: ${esc(ca.caso.degrau_atual)}</span></div>
+    ${ca.falta_de_prova&&ca.falta_de_prova.length?`<div class="s13 soft" style="margin-top:6px"><b>O que falta:</b> ${ca.falta_de_prova.map(esc).join(' · ')}</div>`:''}
+    <p class="s13 softd" style="margin-bottom:0">Escrito pelo agente agora, a partir das ferramentas. Não é orientação jurídica; quem decide e envia é o síndico.</p></div>`
+   : S.erro?'' : `<div class="painel" style="margin-bottom:16px"><div class="soft"><span class="spin"></span> O agente está montando seu caso: casos semelhantes, dossiê, pedido e ação conjunta…</div></div>`}
   <div class="painel" style="border-color:rgba(255,182,39,.35);margin-bottom:16px"><div class="ph">🛡 Por que isso fortalece seu caso</div>${forca(true)}
    <p class="soft" style="font-size:14px">Causa provável: ${cat} (${oc.causa_confirmada?'confirmada':'provável'}). O que importa para você não é o diagnóstico, é que ele derruba as defesas da distribuidora:</p>
    <div class="g2" style="gap:10px">${argumentos(m).map(x=>`<div class="item"><b style="font-size:14px">${x[0]?'✓':'○'} ${esc(x[1])}</b><div class="s13 soft">${esc(x[2])}</div><div class="amber" style="font-size:12px">derruba: “${esc(x[3])}”</div></div>`).join('')}</div>
@@ -452,7 +465,7 @@ async function renderCaso(){
    <div class="painel"><div class="ph">↗ Casos semelhantes</div>
     ${casos.map(c=>{ const fav=c.favoravel_consumidor!=='nao'; const dt=c.data?MESES[Number(c.data.slice(5,7))-1]+'/'+c.data.slice(0,4):'data a confirmar';
       return `<div class="item s13"><div style="display:flex;justify-content:space-between;gap:6px"><span class="mono" style="font-size:12px;padding:2px 6px;border-radius:6px;${fav?'color:var(--amber)':'color:var(--red);background:#2A0F0B'}">${esc(c.tribunal)} · ${dt} · ${fav?'favorável':'desfavorável'}</span>${c.link?`<a class="cyan" target="_blank" href="${esc(c.link)}">fonte ↗</a>`:''}</div>
-      <div style="margin:4px 0;color:var(--paper)">${esc(c.resumo)}</div><div class="softd">${c.processo?esc(c.processo)+' · ':''}${esc(c.resultado||'')}${c.valor?' · '+esc(c.valor):''}</div></div>`; }).join('')}
+      <div style="margin:4px 0;color:var(--paper)">${esc(c.resumo)}</div><div class="softd">${c.processo?esc(c.processo)+' · ':''}${esc(c.resultado||'')}${c.valor?' · '+esc(c.valor):''}</div>${c.em_comum?`<div class="amber" style="font-size:12px;margin-top:2px">em comum: ${esc(c.em_comum)}</div>`:''}</div>`; }).join('')}
     <p class="s13 softd">${casosCache.rotulo==='exemplo'?esc(casosCache.aviso):'Amostra de casos públicos, coletada à mão; não é aconselhamento jurídico. Números de processo parciais, como na fonte.'}</p></div>
    <div class="painel" style="border-style:dashed"><div class="ph">👥 Ação conjunta <span class="chip softd">opcional</span></div>
     <p style="margin-top:0"><b>${a.predios.length-1} outros prédios tiveram a mesma queda, às ${hhmm(m.inicio)}. Quer agir junto?</b> <span class="soft">Seu pedido individual continua valendo. Juntos, os ${a.predios.length} registros viram um caso só, com mais peso.</span></p>
@@ -462,7 +475,8 @@ async function renderCaso(){
     <p class="s13 softd">Cada síndico decide. Os dados de um prédio só entram na ação com o aceite dele. Nomes simulados.</p></div>
   </div></div>`;
 }
-function argumentos(m){ const pv=provas(); return [
+function argumentos(m){ const ca=casoAgente(); if(ca) return ca.fortalece_o_caso.map((p,k)=>[!!p.tem, TIT_ARG[k], [p.evidencia,p.fonte,p.horario?hm(p.horario):''].filter(Boolean).join(' · '), p.derruba||'']);
+  const pv=provas(); return [
   [pv[0].ok,'Falha na rede da rua, não dentro do prédio',`${m.predios_afetados} prédios caíram juntos, medidos pelos sensores âncora. Falha interna do prédio não dá pedido; esta dá.`,'o problema é na instalação do prédio'],
   [pv[3].ok,'Árvore na rede com pedido de poda ignorado',`${pv[3].det||'Chamado de árvore no 1746'}. O TJRJ já tratou vegetação na rede como fortuito interno (caso abaixo).`,'foi força maior'],
   [pv[2].ok,'Vento abaixo de temporal',`${pv[2].det||'Vento medido pelo Alerta Rio'}. A rede deveria aguentar esse vento.`,'foi um evento climático extremo'],

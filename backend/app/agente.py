@@ -1,4 +1,8 @@
-"""Agente de diagnóstico: o LLM orquestra ferramentas; o motor calcula a causa.
+"""Agente do caso (v1): o LLM orquestra ferramentas; o motor calcula a causa.
+
+v1 (28/11): além do diagnóstico, conduz a missão do caso para o síndico (docs/06 e 13):
+casos semelhantes, dossiê, pedido de ressarcimento, ação conjunta, registro de prova
+e a entrega do "Seu caso" (entregar_caso). O prompt está em prompt_agente.md.
 
 Roda AO VIVO a cada incidente de rede (regra do evento). Se o LLM falhar, publica
 "agente indisponível, tente de novo" e não grava nada como se fosse ao vivo.
@@ -15,11 +19,12 @@ import anthropic
 
 from . import contexto
 from .motor import CATEGORIAS, SINAIS
+from .prova import casos_semelhantes
 from .tempo_real import agora_iso
 
 MODELO = os.getenv("LLM_MODELO", "claude-sonnet-5-5")
 ESFORCO = os.getenv("LLM_ESFORCO", "low")
-MAX_VOLTAS = 12
+MAX_VOLTAS = 24
 SISTEMA = (Path(__file__).parent / "prompt_agente.md").read_text(encoding="utf-8")
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 
@@ -57,6 +62,9 @@ FERRAMENTAS = [
                "ponto_unico_no_trecho": {"type": "boolean"}, "relatos_convergentes": {"type": "boolean"},
                "confirmacao_direta": {"type": "boolean"}, "modo": {"type": "string", "enum": ["ao_vivo", "cache"]}}}},
           ["trecho_id", "sinais", "contexto"]),
+    _tool("notificar_condominio",
+          "Uma mensagem por prédio afetado ao síndico ou à portaria (simulada): confirmação de um toque e o link 'Estou sem luz' para o grupo dos moradores. Nunca para cada morador.",
+          {"mensagem": {"type": "string", "description": "Texto curto para o síndico. Sem previsão de volta."}}, ["mensagem"]),
     _tool("enviar_ocorrencia",
           "Envia a ocorrência à API (mock) da concessionária e, se a causa for árvore com decisão acionar, o pedido à Comlurb. Causa, confiança, abrangência e motor são preenchidos pelo backend a partir do motor.",
           {"evidencias": {"type": "array", "items": {"type": "string"},
@@ -66,7 +74,44 @@ FERRAMENTAS = [
            "explicacao": {"type": "string", "description": "1 ou 2 frases explicando as contas do motor, sem fórmulas."},
            "mensagem_relato": {"type": "string", "description": "Mensagem curta para quem relatar 'Estou sem luz' na área. Sem previsão de volta."}},
           ["evidencias", "acao_recomendada", "mensagem_relato"]),
+    _tool("buscar_casos_semelhantes",
+          "Decisões judiciais públicas e reais, coletadas à mão (dataset/jurisprudencia.csv), ordenadas pela afinidade com a causa. Não é aconselhamento jurídico.",
+          {"categoria": {"type": "string", "enum": CATEGORIAS}}, ["categoria"]),
+    _tool("montar_dossie",
+          "Monta o dossiê do prejuízo de cada prédio afetado: o medido pelos sensores, a causa com fontes, o protocolo e a linha do tempo com hash. Danos só do síndico. Exige a ocorrência enviada.",
+          {"predio_ids": {"type": "array", "items": {"type": "string"}, "description": "Vazio = todos os prédios do incidente."}}),
+    _tool("preparar_pedido_ressarcimento",
+          "Prepara o pedido do degrau da escada (o síndico revisa e envia): texto, prazos com a fonte e o que falta de prova.",
+          {"degrau": {"type": "string", "enum": ["ressarcimento", "ouvidoria", "aneel_procon", "advogado_parceiro"]}}, ["degrau"]),
+    _tool("propor_acao_conjunta",
+          "Agrupa os prédios da mesma queda e abre a proposta de ação conjunta (reforço opcional, depois do pedido do prédio)."),
+    _tool("registrar_prova",
+          "Grava um registro só de acréscimo no registro independente, encadeado por hash.",
+          {"tipo": {"type": "string", "enum": ["diagnostico", "acionamento", "dossie", "adesao", "pedido", "atualizacao", "escalonamento", "confirmacao", "correcao"]},
+           "conteudo": {"type": "object", "description": "O que está sendo registrado, só com dados vindos das ferramentas."},
+           "anterior": {"type": "string", "description": "registro_id corrigido, se for correção."}}, ["tipo", "conteudo"]),
+    _tool("entregar_caso",
+          "Entrega final para o síndico ('Seu caso'). Chame uma única vez, no fim. O backend calcula o nível da força da prova pela contagem das provas.",
+          {"caso": {"type": "object", "properties": {
+              "tem_caso": {"type": "boolean"},
+              "motivo": {"type": "string", "description": "Uma frase: 'falha na rede da rua' ou por que não há caso."},
+              "degrau_atual": {"type": "string", "enum": ["aviso", "ressarcimento", "ouvidoria", "aneel_procon", "advogado_parceiro", "nenhum"]},
+              "proximo_passo": {"type": "string"}}, "required": ["tem_caso", "motivo", "degrau_atual", "proximo_passo"]},
+           "fortalece_o_caso": {"type": "array", "items": {"type": "object", "properties": {
+               "prova": {"type": "string", "enum": ["rede_da_rua", "quedas_repetidas", "vento_abaixo_de_temporal", "poda_pedida_1746"]},
+               "tem": {"type": "boolean"}, "evidencia": {"type": "string"}, "fonte": {"type": "string"},
+               "horario": {"type": ["string", "null"]}, "derruba": {"type": "string"}},
+               "required": ["prova", "tem", "evidencia", "fonte", "derruba"]},
+               "description": "As 4 provas, cada uma uma vez."},
+           "casos_escolhidos": {"type": "array", "items": {"type": "object", "properties": {
+               "id": {"type": "string"}, "em_comum": {"type": "string"}}, "required": ["id", "em_comum"]},
+               "description": "2 ou 3 ids devolvidos por buscar_casos_semelhantes, incluindo um desfavorável se houver."},
+           "falta_de_prova": {"type": "array", "items": {"type": "string"}},
+           "relatorio_texto": {"type": "string", "description": "Para o síndico: o que aconteceu, por que isso fortalece o caso, casos parecidos, o que falta, próximo passo. Sem porcentagem."},
+           "pendencias": {"type": "array", "items": {"type": "string"}}},
+          ["caso", "fortalece_o_caso", "casos_escolhidos", "relatorio_texto"]),
 ]
+PROVAS = ["rede_da_rua", "quedas_repetidas", "vento_abaixo_de_temporal", "poda_pedida_1746"]
 
 TITULOS = {
     "consultar_manutencao_programada": "Conferindo a agenda de manutenção",
@@ -80,6 +125,13 @@ TITULOS = {
     "consultar_relatos": "Relatos dos moradores",
     "calcular_probabilidades": "Motor de causa",
     "enviar_ocorrencia": "Acionando a concessionária",
+    "notificar_condominio": "Mensagem aos síndicos",
+    "buscar_casos_semelhantes": "Casos semelhantes",
+    "montar_dossie": "Dossiê do prejuízo",
+    "preparar_pedido_ressarcimento": "Pedido de ressarcimento",
+    "propor_acao_conjunta": "Ação conjunta",
+    "registrar_prova": "Registro independente",
+    "entregar_caso": "Seu caso pronto",
 }
 
 
@@ -107,12 +159,27 @@ def _resumo(nome: str, r: dict) -> tuple[str, str | None]:
         return f"Rede {r['tipo_rede']} · {r['conjunto_aneel']}", r["fonte"]
     if nome == "enviar_ocorrencia":
         return f"POST /ocorrencias → 201 · protocolo {r.get('protocolo')}", "API mock da concessionária (simulação)"
+    if nome == "notificar_condominio":
+        return f"{r['mensagens']} mensagem(ns), uma por prédio (simulado)", "WhatsApp (simulação)"
+    if nome == "buscar_casos_semelhantes":
+        return f"{len(r['casos'])} decisão(ões) públicas na amostra · {r['rotulo']}", "jurisprudencia.csv (coletada à mão)"
+    if nome == "montar_dossie":
+        return f"{len(r['dossies'])} dossiê(s) · danos informados em {sum(d['danos_preenchidos'] for d in r['dossies'])}", "registro independente"
+    if nome == "preparar_pedido_ressarcimento":
+        return f"Degrau {r['degrau']} · falta: {len(r['falta_de_prova'])} item(ns)", r.get("fonte_prazos")
+    if nome == "propor_acao_conjunta":
+        return f"{len(r['predios'])} prédios na mesma queda · {r['aderiram']} na ação", "ação conjunta (simulação)"
+    if nome == "registrar_prova":
+        return f"{r['registro_id']} · hash {r['hash']}", "registro independente"
+    if nome == "entregar_caso":
+        return f"Força da prova: {r['forca_da_prova']['nivel']} · degrau {r['caso']['degrau_atual']}", None
     return json.dumps(r, ensure_ascii=False)[:160], None
 
 
 class Agente:
     def __init__(self, con, motor, agrupador, repo, publicar):
         self.con, self.motor, self.agrupador, self.repo, self.publicar = con, motor, agrupador, repo, publicar
+        self.prova = None  # ligado em main.py depois de criar Prova
         self._cliente = None
         self.em_execucao: set[str] = set()
 
@@ -201,7 +268,71 @@ class Agente:
                 return {"erro": "Ocorrência já enviada.", "protocolo": estado["ocorrencia"]["protocolo"]}
             oc = await self.enviar_ocorrencia(inc, estado, args)
             return {"protocolo": oc["protocolo"], "ocorrencia_id": oc["ocorrencia_id"], "acionamentos": oc["acionamentos"]}
+        if nome == "notificar_condominio":
+            return {"mensagens": len(inc["predio_ids"]), "destinatarios": "síndico ou portaria de cada prédio",
+                    "link": "/semluz", "simulado": True, "texto": args.get("mensagem", "")}
+        if nome == "buscar_casos_semelhantes":
+            r = casos_semelhantes(args.get("categoria"))
+            campos = ("id", "tribunal", "data", "processo", "resumo", "tipo_dano", "resultado", "favoravel_consumidor",
+                      "valor", "condominio", "link", "exemplo")
+            r = {**r, "casos": [{k: c.get(k) for k in campos} for c in r["casos"]]}
+            estado["casos"] = {c["id"]: c for c in r["casos"] if c.get("id")}
+            return r
+        if nome == "propor_acao_conjunta":
+            return self.prova.acao_conjunta(inc["incidente_id"])
+        if nome == "registrar_prova":
+            return self.prova.registrar(inc["incidente_id"], args.get("tipo", "atualizacao"),
+                                        args.get("conteudo") or {}, args.get("anterior"))
+        if nome in ("montar_dossie", "preparar_pedido_ressarcimento"):
+            if "ocorrencia" not in estado:
+                return {"erro": "Envie a ocorrência antes: o protocolo é a primeira prova do dossiê."}
+            oc_id = estado["ocorrencia"]["ocorrencia_id"]
+            predios = [p for p in (args.get("predio_ids") or []) if p in inc["predio_ids"]] or inc["predio_ids"]
+            if nome == "preparar_pedido_ressarcimento":
+                return self.prova.preparar_pedido(oc_id, args.get("degrau", "ressarcimento"), predios)
+            dossies = []
+            for p in predios:
+                d = self.prova.dossie(oc_id, p)
+                dossies.append({"predio_id": p, "dossie_id": f"dos-{oc_id}-{p}", "nome_simulado": d["nome_simulado"],
+                                "danos_preenchidos": bool(d["danos"]), "hash_registro": d["hash_registro"],
+                                "eventos_na_linha_do_tempo": len(d["linha_do_tempo"])})
+            primeiro = self.prova.dossie(oc_id, predios[0])
+            return {"ocorrencia_id": oc_id, "dossies": dossies, "medido": primeiro["medido"],
+                    "selo": primeiro["selo"], "url": f"/dossies/{oc_id}?predio_id=<predio_id>", "simulacao": True}
+        if nome == "entregar_caso":
+            return await self.entregar_caso(inc, estado, args)
         return {"erro": f"ferramenta desconhecida: {nome}"}
+
+    async def entregar_caso(self, inc: dict, estado: dict, args: dict) -> dict:
+        if "caso" in estado:
+            return {"erro": "Caso já entregue."}
+        caso = args.get("caso") or {}
+        if caso.get("tem_caso") and "ocorrencia" not in estado:
+            return {"erro": "Há caso de rede: envie a ocorrência antes de entregar."}
+        provas = {p.get("prova"): p for p in args.get("fortalece_o_caso") or [] if p.get("prova") in PROVAS}
+        # Sem régua de temporal com fonte, essa prova não conta (docs/06): o backend garante.
+        if "vento_abaixo_de_temporal" in provas:
+            provas["vento_abaixo_de_temporal"]["tem"] = False
+        lista = [provas.get(p) or {"prova": p, "tem": False, "evidencia": "sem dado", "fonte": None, "derruba": None}
+                 for p in PROVAS]
+        n = sum(bool(p.get("tem")) for p in lista)
+        nivel = "forte" if n >= 3 else "media" if n == 2 else "fraca"
+        vistos = estado.get("casos", {})
+        escolhidos = [{**vistos[c["id"]], "em_comum": c.get("em_comum")} for c in args.get("casos_escolhidos") or []
+                      if c.get("id") in vistos][:3]
+        entrega = {
+            "versao_agente": "v1", "incidente_id": inc["incidente_id"],
+            "caso": caso, "fortalece_o_caso": lista,
+            "forca_da_prova": {"nivel": nivel if caso.get("tem_caso") else None, "provas_com_evidencia": n, "de": 4},
+            "casos_semelhantes": escolhidos, "falta_de_prova": args.get("falta_de_prova") or [],
+            "relatorio_texto": args.get("relatorio_texto", ""), "pendencias": args.get("pendencias") or [],
+            "entregue_em": agora_iso(),
+        }
+        estado["caso"] = entrega
+        if "ocorrencia" in estado:
+            self.repo.atualizar_ocorrencia(estado["ocorrencia"]["ocorrencia_id"], {"caso": entrega})
+        await self.publicar("caso_pronto", ocorrencia_id=estado.get("ocorrencia", {}).get("ocorrencia_id"), **entrega)
+        return entrega
 
     async def enviar_ocorrencia(self, inc: dict, estado: dict, args: dict) -> dict:
         m = estado["motor"]
@@ -285,8 +416,9 @@ class Agente:
     async def rodar_llm(self, inc: dict) -> None:
         estado = {"passo": 0}
         pedido = (f"Incidente {inc['incidente_id']}: falha de rede em {', '.join(inc['trecho_ids'])}, "
-                  f"{inc['pontos_afetados']} pontos em {inc['predios_afetados']} prédios, início {inc['inicio']}. "
-                  "Diagnostique e acione.")
+                  f"{inc['pontos_afetados']} pontos em {inc['predios_afetados']} prédios "
+                  f"({', '.join(inc['predio_ids'])}), início {inc['inicio']}. "
+                  "Conduza a missão do caso e termine com entregar_caso.")
         msgs = [{"role": "user", "content": pedido}]
         try:
             for _ in range(MAX_VOLTAS):
@@ -313,10 +445,15 @@ class Agente:
                     resultados.append({"type": "tool_result", "tool_use_id": u.id,
                                        "content": json.dumps(r, ensure_ascii=False, default=str), "is_error": erro})
                 msgs.append({"role": "user", "content": resultados})
-                if "ocorrencia" in estado and resp.stop_reason != "tool_use":
+                if "caso" in estado:
                     break
-            if "ocorrencia" not in estado:
+            sem_caso = (estado.get("caso") or {}).get("caso", {}).get("tem_caso") is False
+            if "ocorrencia" not in estado and not sem_caso:
                 raise RuntimeError("o agente terminou sem enviar a ocorrência")
+            if "caso" not in estado:
+                await self.publicar("agente_erro", incidente_id=inc["incidente_id"],
+                                    mensagem="o agente não entregou o caso; o diagnóstico e a ocorrência valem",
+                                    detalhe="sem entregar_caso")
         except Exception as e:
             traceback.print_exc()
             await self.publicar("agente_erro", incidente_id=inc["incidente_id"],

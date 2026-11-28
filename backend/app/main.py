@@ -57,6 +57,7 @@ repo = Repositorio(con)
 agente = Agente(con, motor, agrupador, repo, hub.publicar)
 agrupador.ao_abrir.append(agente.ao_abrir_incidente)
 prova = Prova(con, agrupador, repo, hub.publicar)
+agente.prova = prova
 
 
 async def _fechar_ocorrencia(inc: dict) -> None:
@@ -412,6 +413,12 @@ def dossie_conjunto(inc_id: str):
     if not d:
         raise HTTPException(404, "sem ocorrência para este incidente")
     return d
+
+
+@app.get("/registros/{inc_id}")
+def listar_registros(inc_id: str):
+    """Registro independente do incidente: só de acréscimo, cada item com o hash do anterior."""
+    return prova.registros(inc_id)
 
 
 @app.get("/casos-semelhantes")

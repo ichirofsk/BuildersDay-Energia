@@ -18,7 +18,22 @@ CREATE TABLE IF NOT EXISTS adesoes (
   incidente_id TEXT NOT NULL, predio_id TEXT NOT NULL, aderiu_em TEXT NOT NULL,
   PRIMARY KEY (incidente_id, predio_id)
 );
+CREATE TABLE IF NOT EXISTS registros (
+  registro_id TEXT PRIMARY KEY, incidente_id TEXT NOT NULL, tipo TEXT NOT NULL, conteudo TEXT NOT NULL,
+  anterior TEXT, hash TEXT NOT NULL, registrado_em TEXT NOT NULL
+);
 """
+
+# Prazos da escada administrativa: resumo do IDEC e da AGR-GO sobre a REN ANEEL 1.000/2021
+# (dataset/jurisprudencia.md). O texto oficial não foi conferido: a fonte vai junto, sempre.
+FONTE_PRAZOS = "resumo do IDEC e da AGR-GO sobre a REN ANEEL 1.000/2021 (texto oficial não conferido)"
+PRAZOS_RESSARCIMENTO = [
+    {"etapa": "Pedir o ressarcimento", "prazo": "até 5 anos do dano; até 90 dias pelo rito simplificado"},
+    {"etapa": "Vistoria do equipamento", "prazo": "10 dias corridos; 1 dia útil para alimento perecível ou medicamento"},
+    {"etapa": "Resposta da distribuidora", "prazo": "15 dias (pedido feito em até 90 dias)"},
+    {"etapa": "Pagamento", "prazo": "20 dias"},
+]
+DEGRAUS = ["ressarcimento", "ouvidoria", "aneel_procon", "advogado_parceiro"]
 CASOS = Path(__file__).resolve().parents[2] / "data" / "casos-semelhantes.json"
 
 ESCADA = [
@@ -148,8 +163,60 @@ class Prova:
         return {**ac, "dossies": [self.dossie(ac["ocorrencia_id"], p["predio_id"]) for p in membros],
                 "valor_total_informado_pelos_sindicos": sum(p["valor_informado_pelo_sindico"] or 0 for p in membros) or None}
 
+    # ---------- registro independente (só de acréscimo) ----------
+    def registrar(self, incidente_id: str, tipo: str, conteudo: dict, anterior: str | None = None) -> dict:
+        """Cada registro guarda o hash do anterior do mesmo incidente: corrigir é acrescentar, nunca editar."""
+        ult = self.con.execute("SELECT registro_id, hash FROM registros WHERE incidente_id=? ORDER BY rowid DESC LIMIT 1",
+                               (incidente_id,)).fetchone()
+        n = self.con.execute("SELECT COUNT(*) FROM registros WHERE incidente_id=?", (incidente_id,)).fetchone()[0] + 1
+        reg_id = f"reg-{incidente_id}-{n:03d}"
+        em = agora_iso()
+        corpo = json.dumps({"tipo": tipo, "conteudo": conteudo, "anterior": anterior,
+                            "hash_anterior": ult["hash"] if ult else None, "em": em}, sort_keys=True, ensure_ascii=False)
+        h = hashlib.sha256(corpo.encode()).hexdigest()[:24]
+        self.con.execute("INSERT INTO registros VALUES (?,?,?,?,?,?,?)",
+                         (reg_id, incidente_id, tipo, json.dumps(conteudo, ensure_ascii=False), anterior, h, em))
+        self.con.commit()
+        return {"registro_id": reg_id, "registrado_em": em, "hash": h, "hash_anterior": ult["hash"] if ult else None}
+
+    def registros(self, incidente_id: str) -> list[dict]:
+        return [{**dict(r), "conteudo": json.loads(r["conteudo"])} for r in
+                self.con.execute("SELECT * FROM registros WHERE incidente_id=? ORDER BY rowid", (incidente_id,))]
+
+    # ---------- pedido do degrau (o agente prepara; o síndico envia) ----------
+    def preparar_pedido(self, oc_id: str, degrau: str, predio_ids: list[str]) -> dict:
+        oc = self.repo.obter_ocorrencia(oc_id)
+        if not oc:
+            return {"erro": "ocorrência não encontrada"}
+        if degrau not in DEGRAUS:
+            return {"erro": f"degrau precisa ser um de {DEGRAUS}"}
+        com_danos = {p: self.danos(oc_id, p) for p in predio_ids}
+        falta = []
+        sem = [p for p, d in com_danos.items() if not d]
+        if sem:
+            falta.append(f"Prejuízos de {len(sem)} prédio(s) ainda não informados pelo síndico (com notas e fotos)")
+        if not oc.get("fim"):
+            falta.append("Volta da energia ainda não medida (duração em aberto)")
+        if not oc.get("causa_confirmada"):
+            falta.append("Causa ainda provável: foto do síndico ou fechamento da distribuidora confirmam")
+        base = self.escada(oc)["pedido_pronto"]
+        textos = {
+            "ressarcimento": base,
+            "ouvidoria": f"Reclamação à ouvidoria da distribuidora sobre o pedido de ressarcimento do protocolo {oc['protocolo']}, "
+                         "negado ou sem resposta no prazo. Segue o dossiê medido.",
+            "aneel_procon": f"Reclamação à ANEEL e ao Procon: queda registrada por sensores independentes, protocolo {oc['protocolo']}, "
+                            "sem solução pela distribuidora e pela ouvidoria. Segue a linha do tempo medida.",
+            "advogado_parceiro": "Encaminhamento do dossiê (individual ou conjunto) a advogado ou associação parceira, "
+                                 "a pedido do síndico. O produto não escolhe a ação nem dá parecer.",
+        }
+        return {"ocorrencia_id": oc_id, "degrau": degrau, "texto": textos[degrau],
+                "prazos": PRAZOS_RESSARCIMENTO if degrau == "ressarcimento" else [], "fonte_prazos": FONTE_PRAZOS,
+                "falta_de_prova": falta, "predios": list(com_danos),
+                "cuidado": "Não conserte o equipamento antes da vistoria da distribuidora: pode derrubar o pedido.",
+                "quem_envia": "síndico", "aviso": "Não é aconselhamento jurídico."}
+
     def zerar(self) -> None:
-        self.con.executescript("DELETE FROM danos; DELETE FROM adesoes;")
+        self.con.executescript("DELETE FROM danos; DELETE FROM adesoes; DELETE FROM registros;")
         self.con.commit()
 
 
