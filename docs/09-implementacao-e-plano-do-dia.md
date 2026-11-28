@@ -1,6 +1,6 @@
 # 09 · Implementação e plano do dia (sáb 28/11/2026)
 
-> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+> **PIVÔ (28/11, 11h50), já incorporado:** a integração das 13h–14h termina no dossiê e na ação conjunta, não no painel da concessionária. Agenda por pessoa em `passo-a-passo.md`; resumo do pivô em `13-pivo-prova-e-acao-conjunta.md`.
 
 **Para quem é este arquivo:** os quatro, e o Claude de cada um, para saber o que construir em que ordem, quando integrar e o que cortar. Base: Roteiro do hackathon, corrigido (sem camada de risco, sem INMET, sem modelador) e ajustado às regras oficiais do evento.
 
@@ -14,13 +14,15 @@
 | 10h30 | Notebook-sensor | O notebook do palco detecta o carregador saindo (`chargingchange`) | — |
 | 11h | Contratos congelados | Samuel valida a v1.1 e as lacunas (`04` §5 e §6) | — |
 | **12h30** | **Checkpoint 1 + primeiro deploy** | Disparar "vendaval" → pontos âmbar → um relatório sai, mesmo feio, com mocks, **no link público** | `v0.1` |
-| **14h** | **Checkpoint 2 + corte de escopo + 1ª entrega** | Relato da página aparece no mapa; ocorrência chega no painel; **formulário enviado** com repo e deploy | `v0.2` |
+| **14h** | **Checkpoint 2 + corte de escopo + 1ª entrega** | Relato da página aparece no mapa; dossiê gerado e proposta de ação conjunta; **formulário enviado** com repo e deploy | `v0.2` |
 | 15h30 | Teste de fora | Alguém de fora do time segue o passo a passo do README no deploy, sozinho | `v0.3` (opcional) |
 | **16h30** | **Code freeze** | Deploy final estável; README completo | `v1.0` |
 | **até 17h30** | **Entrega final** | Formulário reenviado com os links finais (alvo: 17h) | — |
 | 18h30 | Finalistas | Pitch de 6 min cravados, se classificar (ver `11`) | — |
 
 ## Hora a hora
+
+> **O `passo-a-passo.md` (revisado às 11h55, com o pivô) é a agenda por pessoa e prevalece sobre esta tabela** onde houver diferença; esta é a visão geral.
 
 | Horário | Ichiro (PO/PM, agente, integração) | Samuel (back e motor) | Luiz (front) | Plácido (dados, backtest, números) |
 |---|---|---|---|---|
@@ -31,9 +33,9 @@
 | 11h30–12h30 | Ligar agente → motor → relatório | Agrupador; `POST /relatos`; ferramentas lendo `/data`; **primeiro deploy (back e front)** | Relatório (causa, anel, barras, "Por quê", ação) | Prior do trecho pela ANEEL (se der); começar o backtest |
 | **12h30** | **Checkpoint 1: merge, deploy, tag `v0.1`** | | | |
 | 12h30–13h | Almoço em turnos | | | |
-| 13h–14h | Integração agente → `POST /ocorrencias` → painel | Mock da concessionária (`GET`, `PATCH`), Comlurb, `GET /estado`; limite de disparos no deploy | Painel da concessionária; "Estou sem luz" | Backtest com o Samuel; números do problema |
+| 13h–14h | Agente → `POST /ocorrencias` (trilha de prova) → `montar_dossie` → `propor_acao_conjunta` → `preparar_pedido_ressarcimento` | Mock da concessionária como destinatária (protocolo), Comlurb, `GET /estado`; rotas v1.3 (dossiê, ação conjunta, casos semelhantes); limite de disparos no deploy | Relatório e "Estou sem luz"; início da aba Ressarcimento | Recorte da jurisprudência em `/data`; README: números do problema |
 | **14h** | **Checkpoint 2: corte de escopo, tag `v0.2`, 1ª entrega no formulário** | | | |
-| 14h–15h30 | Ponta a ponta no deploy; README: arquitetura, "como a IA foi usada", "O que veio pronto" | Robustez do deploy (WebSocket, CORS, reinício) | P1 do front; capturas de tela | README: problema com números, usuário (síndico), "Real vs. simulado" |
+| 14h–15h30 | `buscar_casos_semelhantes`; ponta a ponta no deploy; README: arquitetura, "como a IA foi usada", "O que veio pronto" | Robustez do deploy (WebSocket, CORS, reinício) | Aba Ressarcimento (dossiê, escada, ação conjunta, casos); P1 do front; capturas de tela | README: problema com números, usuário (síndico), "Real vs. simulado" |
 | 15h30–16h30 | Teste de fora com o passo a passo; vídeo opcional de até 60 s | Corrigir o que quebrar no teste | Operar o vídeo; GIF do topo | README: backtest e fontes |
 | **16h30** | **Code freeze, tag `v1.0`** | | | |
 | 16h30–17h | README final; **entrega no formulário** (alvo 17h, limite 17h30) | Conferir o deploy de uma rede de fora (4G) | Conferir links e imagens | Conferir números e fontes |
@@ -49,8 +51,8 @@ Se alguém travar mais de 20 minutos, avisa o Ichiro, que decide entre ajudar, s
 4. Notebook-sensor (teste às 10h30; se `getBattery()` falhar, fica o botão).
 5. Motor de causa com o caso de teste (árvore 97,6% / 0,85) antes de ligar o LLM.
 6. Agente: system prompt escrito no dia, ferramentas. Primeiro deploy às 12h30.
-7. Relatório, painel da concessionária, "Estou sem luz".
-8. Backtest (P1).
+7. Relatório, "Estou sem luz", aba Ressarcimento (dossiê, escada, ação conjunta).
+8. Casos semelhantes lendo a amostra real; backtest (P1).
 9. README (todos, 14h–17h) e vídeo opcional de até 60 s.
 
 ## Cortes (o primeiro sai primeiro)
@@ -58,13 +60,14 @@ Se alguém travar mais de 20 minutos, avisa o Ichiro, que decide entre ajudar, s
 1. Notebook-sensor → botão "Derrubar trafo-lrj-07".
 2. Backtest no código → resultado escrito no README, ou some.
 3. Painel "Aprendizado do agente", pergunta de causa no celular, mini mapa, animações de entrada.
-4. Comlurb → só a concessionária.
+4. Casos semelhantes → placeholder "exemplo".
+5. Comlurb → só a concessionária.
 
-**Nunca cortar:** queda → agente ao vivo → relatório → painel, "Estou sem luz", **deploy público** e README. O vídeo é opcional.
+**Nunca cortar:** queda → agente ao vivo → relatório → dossiê → ação conjunta, "Estou sem luz", **deploy público** e README. O vídeo é opcional.
 
 ## Roteiro do cenário (para ensaio e para o teste do jurado)
 
-Relógio começa em 14:05:00; após a queda, anda 20× mais rápido. Clique em "Derrubar trafo-lrj-07" → blecaute → 18 pontos de trafo-lrj-07 e trafo-lrj-08 apagam (150 ms cada) → em 3 s abre o incidente → 6 passos do agente (1,4 s cada) → 11 relatos aparecem → `POST /ocorrencias → 201` → "Religar trecho" fecha o relatório com a duração. Detalhe em `07-front-prototipo.md` §7.
+Relógio começa em 14:05:00; após a queda, anda 20× mais rápido. Clique em "Derrubar trafo-lrj-07" → blecaute → 18 pontos de trafo-lrj-07 e trafo-lrj-08 apagam (150 ms cada) → em 3 s abre o incidente → 6 passos do agente (1,4 s cada) → 11 relatos aparecem → `POST /ocorrencias → 201` (protocolo) → "Montar dossiê de ressarcimento" → editar um prejuízo, "Gerar pedido", "Entrar na ação conjunta" (4 de 9), casos semelhantes reais → "Religar trecho" fecha o relatório e o dossiê com a duração. Detalhe em `07-front-prototipo.md` §7.
 
 ## O que levar
 

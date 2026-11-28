@@ -1,18 +1,21 @@
 # 10 · Mercado (TAM, SAM, SOM) e estratégia de mercado
 
-> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+> **PIVÔ (28/11, 11h50), já incorporado:** quem paga é o condomínio, via administradora; vender para a Light está fora. Por isso **o slide passa a usar o Cenário 1 (só condomínios)** como base. A receita de distribuidora do Cenário 2 deixa de valer; seguradoras e Prefeitura ficam como upside, e outras concessionárias como roadmap. Parcerias com advogados e associações não entram no TAM (modelo depois do evento, regras da OAB). Resumo em `13-pivo-prova-e-acao-conjunta.md`.
 
 **Para quem é este arquivo:** o Claude do Plácido (slide de negócio, respostas da banca) e quem escrever a seção de negócio do README. Fonte: Estudo de mercado (https://claude.ai/artifact/CaJV1hWuSJbwViftzGTX8B), abas "Tab 1" e "Estratégia de mercado". **Todo TAM, SAM e SOM é estimativa sobre dados com fonte; dizer "estimativa" no palco.**
 
-## Resumo para o slide (vai o Cenário 2)
+## Resumo para o slide (depois do pivô, vai o Cenário 1)
 
 | Camada | Cenário 1: só condomínios | Cenário 2: produto completo | Recorte |
 |---|---|---|---|
-| TAM | R$393 mi/ano | **R$526 mi/ano** | Brasil: 327 mil condomínios, compensações de todas as distribuidoras, seguro residencial, 27 capitais |
-| SAM | R$41 mi/ano | **R$47 mi/ano** | Cidade do Rio e área da Light |
-| SOM (24 meses) | R$480 mil/ano | **R$1,1 mi/ano** (otimista: R$5,1 mi) | Zona Sul, começando por Laranjeiras: 400 prédios + piloto com a Light, uma seguradora e a Prefeitura |
+| TAM | **R$393 mi/ano** | R$526 mi/ano | Brasil: 327 mil condomínios, compensações de todas as distribuidoras, seguro residencial, 27 capitais |
+| SAM | **R$41 mi/ano** | R$47 mi/ano | Cidade do Rio e área da Light |
+| SOM (24 meses) | **R$480 mil/ano** | R$1,1 mi/ano (otimista: R$5,1 mi) | Zona Sul, começando por Laranjeiras: 400 prédios. O Cenário 2 somava um piloto com a Light, uma seguradora e a Prefeitura |
+| **Cenário pivô** (condomínios + seguradora + Prefeitura, sem distribuidora) | TAM ≈ R$414 mi · SAM ≈ R$42 mi · SOM ≈ R$824 mil | — | Mesma conta do Cenário 2, sem a linha da distribuidora (estimativa; o Plácido confere antes de citar) |
 
-O Cenário 1 é a resposta se a banca perguntar "quanto vale sem a Light". **O deck ainda não tem o slide de TAM/SAM/SOM**: entra na preparação do pitch, depois do code freeze.
+O Cenário 1 é o número do slide: é o mercado de quem paga. O Cenário 2 só aparece se a banca perguntar pelo roadmap com distribuidoras. **O deck ainda não tem o slide de TAM/SAM/SOM**: entra na preparação do pitch, depois do code freeze.
+
+**Como ler o mercado depois do pivô:** o TAM e o SAM são **condomínios, alcançados pelas administradoras** (uma administradora leva a carteira inteira). As **parcerias com advogados e associações de consumidores** são a segunda ponta: elas recebem casos com prova organizada, e a jurisprudência pública mostra que o caso existe (13 decisões em `dataset/jurisprudencia.csv`, de R$3.240 a R$38.196 de dano material por elevador ou equipamento, e uma ação civil pública da Defensoria contra a Light). **Não há número de receita para essa ponta**: o modelo de remuneração segue as regras da OAB e fica para depois do evento, então ela não entra no TAM. Os valores das decisões são de cada caso, não média nem previsão. Outras concessionárias, com menos controle regulatório, são roadmap.
 
 "Por que agora": as distribuidoras pagaram **R$1,12 bilhão** em compensações por falta de luz em 2024, recorde, em 27,3 milhões de compensações (Cenário Energia, abr/2025).
 
@@ -47,15 +50,17 @@ Contas: TAM C1 = 327.248 × R$1.200. SAM C1 = 1.025.417 ÷ 30 ≈ 34.200 prédio
 
 ## Estratégia de mercado
 
-**Em uma frase:** vendemos para o condomínio por meio das administradoras, sem custo de entrada, e com as seguradoras ajudando a pagar.
+**Em uma frase:** vendemos para o condomínio por meio das administradoras, sem custo de entrada. A administradora ganha um argumento de serviço para a carteira inteira (prova, dossiê e ação conjunta), e as seguradoras podem ajudar a pagar.
 
 | Canal | Papel | Como | Status |
 |---|---|---|---|
 | Administradoras de condomínio | Principal | Um acordo abre centenas de prédios; comissão ou revenda | O prédio de Laranjeiras é administrado pela **Masset**. Apresentação possível, **não feita; não há parceria**. Carteira a confirmar |
 | Venda direta | Secundário | Autogestão ou síndico profissional | Depois do piloto |
-| Seguradoras | Canal e pagador | Desconto no seguro do condomínio com sensor | Hipótese, sem conversa |
+| Seguradoras | Canal e pagador | Desconto no seguro do condomínio com sensor; prova de hora e duração para sinistro | Hipótese, sem conversa |
+| Advogados e associações de consumidores | Parceiros, não clientes | Recebem casos com o dossiê conjunto quando o administrativo não resolve | Modelo de remuneração depois do evento, dentro das regras da OAB; o produto não capta cliente |
+| Outras concessionárias | Roadmap, não moat | Com a base de quedas medidas, concessionárias com menos controle regulatório | Não é o plano de hoje |
 
-**Contornar a assembleia:** (1) comodato do sensor; (2) mensalidade abaixo do limite que o síndico aprova sozinho (limite a confirmar com o síndico); (3) piloto grátis de 3 meses; (4) taxa de sucesso opcional sobre o ressarcimento recuperado.
+**Contornar a assembleia:** (1) comodato do sensor; (2) mensalidade abaixo do limite que o síndico aprova sozinho (limite a confirmar com o síndico); (3) piloto grátis de 3 meses; (4) taxa de sucesso opcional sobre o ressarcimento recuperado (a validar: não pode virar captação de causa nem honorário, por causa das regras da OAB).
 
 **Morador:** o link gratuito vai no grupo do prédio e da rua; cada relato adensa o mapa sem custo de aquisição.
 
@@ -67,12 +72,13 @@ Frase do pitch: "Vendemos via administradoras, sem custo de entrada pro condomí
 |---|---|
 | Assembleia lenta | Ticket abaixo do limite do síndico, piloto grátis, síndico parceiro como referência |
 | Hardware | Um sensor por trecho, não por prédio; o produto funciona antes do sensor com dados públicos e relatos |
-| Resistência da concessionária | Agnóstico: vale para o condomínio sem ela; para ela, religar mais rápido e pagar menos compensação |
+| Resistência da concessionária | Ela é destinatária, não cliente: o produto vale para o condomínio sem ela, e o caminho é a escada administrativa (ressarcimento, ouvidoria, ANEEL, Procon) |
+| "Isso é advocacia?" | Não: o produto mede, organiza e prepara pedidos administrativos que o síndico envia. O judicial é do advogado parceiro |
 | Ticket incerto | Validar com o síndico de Laranjeiras e os 10 primeiros prédios |
 
 ## Respostas curtas para a banca
 
-- *De onde vem o TAM?* R$393 mi de 327 mil condomínios × R$1.200/ano; os outros R$133 mi de 10% das compensações, seguradoras e Prefeituras.
-- *Qual número é chute?* 30 apartamentos por prédio, ticket de R$100, adoção de 5%, os 10% das compensações e os preços de R$1 por unidade, R$1 por apólice e R$300 mil por Prefeitura.
-- *E se a Light não quiser?* O produto funciona sem ela; ANEEL e Procon são o caminho de escalonamento; para a Light, o dado reduz compensação e multa.
+- *De onde vem o TAM?* R$393 mi de 327 mil condomínios × R$1.200/ano. Com seguradoras e Prefeituras, cerca de R$414 mi (estimativa).
+- *Qual número é chute?* 30 apartamentos por prédio, ticket de R$100, adoção de 5%, R$1 por apólice e R$300 mil por Prefeitura.
+- *E a Light?* Ela é destinatária da reclamação, não cliente. O produto funciona sem ela; a escada vai do pedido de ressarcimento à ouvidoria, à ANEEL e ao Procon, e depois ao advogado parceiro.
 - *Masset?* "Um canal possível", nunca "parceira".

@@ -1,20 +1,21 @@
 # 01 · Problema
 
-> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+> **PIVÔ (28/11, 11h50), já incorporado:** o cliente é o condomínio e a administradora. A dor central é o **prejuízo sem prova e sem ressarcimento**; um prédio sozinho é fraco, vários prédios do mesmo trecho com a mesma prova medida são fortes. Resumo em `13-pivo-prova-e-acao-conjunta.md`.
 
 **Para quem é este arquivo:** qualquer Claude que vá escrever o README, os textos de tela, o relatório do agente ou o pitch. Ele diz qual dor resolvemos, para quem, com quais números e o que **não** pode ser dito.
 
 ## Em uma frase
 
-A falta de luz é crônica na Zona Sul do Rio. Quem mora lá não sabe o que aconteceu, quanto vai durar nem como provar o prejuízo, e hoje a síndica descobre tudo pelo grupo do WhatsApp.
+A falta de luz é crônica na Zona Sul do Rio. O prejuízo (bomba, elevador, portão, eletrodomésticos queimados, comida perdida, gerador alugado) cai no condomínio e no morador e quase nunca é ressarcido: falta prova de quando caiu, quanto durou e quem mais foi atingido, e falta fôlego para reclamar sozinho. Hoje a síndica descobre tudo pelo grupo do WhatsApp.
 
-## As quatro dores (vêm do PRD e estão no slide do síndico)
+## As cinco dores (as quatro do PRD e a do pivô)
 
 | Dor | O que acontece hoje | O que o produto entrega |
 |---|---|---|
 | Sem informação | Não existe feed público de quedas nem API da concessionária. A abrangência se descobre no WhatsApp | Mapa ao vivo com sensores âncora e relatos |
 | Sem diagnóstico | Ninguém cruza a queda com vento, chuva e chamados de árvore | Agente com motor de causa: causa provável, confiança e evidências |
-| Sem prova | O síndico não tem registro confiável de início, duração e impacto | Registro independente, só de acréscimo, que serve para ressarcimento |
+| Sem prova | O síndico não tem registro confiável de início, duração e impacto | Registro independente, só de acréscimo, que vira o **dossiê do prejuízo** de cada prédio |
+| Sozinho, ninguém é ouvido | Cada prédio reclama por conta própria, sem prova, e desiste; o pedido de ressarcimento quase nunca é feito | **Ação conjunta** dos prédios do mesmo trecho, **casos semelhantes** reais e a **escada de reclamação** (administrativo primeiro, depois advogado ou associação parceira) |
 | Essencial parado | Bomba d'água, elevador e portão param | Gravidade e autonomia da bateria no relatório. O dimensionamento da bateria é visão (fora do build) |
 
 ## Recorte: Laranjeiras, rede aérea
@@ -51,14 +52,19 @@ Do síndico de Laranjeiras: **a entrevista ainda não foi registrada nos docs** 
 - Não prometer previsão de volta da energia. Só repassamos previsão oficial (concessionária ou agenda de manutenção).
 - Não apresentar número do cenário simulado (18 pontos, 9 prédios, 85%, chamado 1746 a 300 m) como dado real.
 - Não dizer que prevenimos todas as causas. Raio e temporal são resiliência; furto de cabos está fora.
+- Não dar conselho jurídico nem prever resultado de processo. Casos semelhantes são só decisões públicas reais, coletadas à mão, com número e link; se não houver, "exemplo".
+- Não dizer que vendemos para a Light: ela é destinatária da reclamação.
+- Não estimar o prejuízo do prédio: os valores são preenchidos pelo síndico.
 
 ## Personas (hipóteses a validar)
 
 | Persona | Papel | Dor principal |
 |---|---|---|
-| Síndica Marta | Compradora (prédio de 40 a 80 unidades) | Ligações de moradores, bomba parada, nenhuma prova |
+| Síndica Marta | Compradora (prédio de 40 a 80 unidades) | Ligações de moradores, bomba parada, prejuízo sem ressarcimento, nenhuma prova |
+| Administradora | Compradora para a carteira inteira | Precisa de um argumento de serviço para os condomínios que administra |
 | Zelador João | Operador | Não sabe se é da rua ou do prédio |
 | Dona Lia | Moradora com equipamento médico elétrico | Risco à saúde; vira prioridade no relatório (só uma contagem, com consentimento) |
 | Seu Carlos | Morador sem assinatura (camada gratuita) | Sem saber por quê nem até quando; reclamação sozinha não pesa |
-| Operador da concessionária | Recebe a ocorrência (proposta, mockada) | Descobre a abrangência tarde |
+| Concessionária | **Destinatária** da ocorrência e do pedido de ressarcimento (mock), não cliente | — |
+| Advogado ou associação parceira | Recebe o caso com o dossiê conjunto, se o administrativo não resolver | Casos chegam sem prova organizada |
 | Comlurb | Recebe pedido de desobstrução ou poda | Chamados vagos e duplicados |

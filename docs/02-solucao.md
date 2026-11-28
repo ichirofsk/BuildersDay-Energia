@@ -1,14 +1,14 @@
 # 02 · Solução
 
-> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+> **PIVÔ (28/11, 11h50), já incorporado:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório são a camada de prova, e o agente termina em dossiê do prejuízo, casos semelhantes, ação conjunta e escada de reclamação. Resumo em `13-pivo-prova-e-acao-conjunta.md`.
 
 **Para quem é este arquivo:** quem precisa explicar o produto (README, pitch, textos de tela) ou entender por que cada peça existe antes de construí-la.
 
 ## Em uma frase
 
-Um **registro independente da qualidade da energia**, agnóstico de concessionária: um sensor âncora por trecho de rede e um botão "Estou sem luz" para cada morador alimentam um agente de IA que descobre a causa da queda, aciona quem resolve e guarda a prova.
+**A prova da falta de luz, para o condomínio.** Um **registro independente da qualidade da energia**, agnóstico de concessionária: um sensor âncora por trecho de rede, a confirmação do síndico e um botão "Estou sem luz" alimentam um agente de IA que descobre a causa da queda, avisa a concessionária (o protocolo vira prova), monta o dossiê do prejuízo de cada prédio, propõe a ação conjunta entre os prédios atingidos e prepara a escada de reclamação.
 
-Frase de fechamento (literal): "Um sensor de R$100 por trecho e um botão pra cada morador transformam o bairro num mapa de energia em tempo real. Começamos por Laranjeiras."
+Frase de fechamento (literal): "Um prédio sozinho não consegue provar nada. Nove prédios com a mesma prova medida conseguem."
 
 ## Três fontes de verdade
 
@@ -29,11 +29,23 @@ Quando o sensor detecta a queda, sai **uma mensagem de WhatsApp por prédio**, p
 - **Redundância:** se o síndico não responder em alguns minutos, o fluxo segue com o sensor e os relatos do site. A confirmação nunca bloqueia o agente.
 - **No MVP:** o link "Estou sem luz" é construído. A mensagem de WhatsApp aparece como **simulação rotulada**, porque a API oficial exige verificação da Meta. Fala do pitch: "Em produção, o síndico recebe isso no WhatsApp."
 
+## Da prova à ação: as quatro entregas do agente
+
+Depois do relatório, o agente segue sozinho até deixar a ação pronta para o síndico decidir:
+
+0. **Por que isso fortalece seu caso:** a causa não é curiosidade. Árvore na rede é fortuito interno da distribuidora (TJRJ, J08), pedidos de poda abertos no 1746, vento medido e quedas repetidas no trecho derrubam a defesa de força maior; falha local e manutenção programada são filtradas e não viram pedido. Detalhe em `13` §3 (0).
+1. **Dossiê do prejuízo** (um por prédio e por queda): o **medido** (início, volta e duração pelo sensor âncora, trechos e prédios afetados, causa provável com fontes e confiança, protocolo da concessionária, linha do tempo do registro), os **danos preenchidos pelo síndico** (equipamento queimado, bomba, elevador, comida, gerador; valores, notas e fotos; campos em branco, nunca estimados) e o **selo** "registro independente, medido por sensores do bairro".
+2. **Casos semelhantes:** 13 decisões **públicas e reais**, lidas na fonte, em `dataset/jurisprudencia.csv` (12 contra concessionárias, com elevador de condomínio, queda prolongada e vegetação na rede, e 1 ação civil pública da Defensoria contra a Light em Copacabana). Limites: só J01 e J13 nomeiam a Light; a maioria dos números de processo é parcial (LegJur); não há STJ verificado; muitos casos são de seguradora. O agente só aponta semelhança (causa, dano, duração); não prevê resultado. Se a amostra sumir, a área vira um placeholder "exemplo".
+3. **Ação conjunta:** "9 prédios dos trechos 07 e 08 ficaram sem luz na mesma queda. Agir juntos?" Cada síndico entra com um toque, e o agente consolida o **dossiê conjunto** (mesma prova medida, danos somados por prédio).
+4. **Escada de reclamação:** pedido de ressarcimento de danos elétricos à distribuidora → ouvidoria → ANEEL e Procon → encaminhamento a advogado ou associação parceira, com o dossiê conjunto. O agente prepara cada pedido; o síndico envia. Os prazos da REN ANEEL 1.000/2021 vêm de resumos do IDEC e da AGR-GO (`dataset/jurisprudencia.md`), valem só para o grupo B (baixa tensão), e o texto oficial não foi conferido: a tela cita a fonte do resumo.
+
+**Quem decide agir é o síndico.** O produto organiza a prova e nunca dá parecer jurídico nem capta cliente (regras da OAB).
+
 ## Duas frentes, ligadas por aprendizado
 
 | Frente | O que faz | No build? |
 |---|---|---|
-| **Remediação** | Detecta a queda, separa falha da rede de falha do prédio, diagnostica a causa entre 8 categorias, escreve o relatório, aciona a concessionária (API proposta, mockada) e a Comlurb, escala para ANEEL e Procon se não houver resposta, e guarda a prova | **Sim, é a demo** |
+| **Remediação e prova** | Detecta a queda, separa falha da rede de falha do prédio, diagnostica a causa entre 8 categorias, escreve o relatório, avisa a concessionária (mock, só destinatária) e a Comlurb, escala o aviso se não houver resposta, guarda a prova e termina no dossiê, nos casos semelhantes, na ação conjunta e na escada de reclamação | **Sim, é a demo** |
 | **Prevenção** | Mapa de risco, poda priorizada antes do temporal, alerta de desgaste pela tensão, modelador de bateria do prédio | **Não.** Só no README e nos slides, como visão |
 
 O ciclo: cada causa confirmada soma +1 na contagem daquela causa no trecho (Dirichlet), e a próxima queda parecida já começa mais perto da causa certa. É isso que liga as duas frentes. No build, o ciclo aparece na confirmação pelo síndico ou pela concessionária e no painel "O agente aprendeu".
@@ -67,6 +79,7 @@ O pedido à Comlurb segue uma escada, e a remoção nunca é a primeira opção:
 
 ## Posicionamento e quem paga (resumo; detalhe em `10-mercado-e-estrategia.md`)
 
-- "Registro independente", agnóstico de concessionária: Light, Enel ou qualquer distribuidora.
-- Quem paga: o **condomínio**, desde o dia 1, via **administradoras** (a Masset é uma apresentação possível, não uma parceria). Comodato do sensor, piloto grátis de 3 meses, seguradoras como canal. A concessionária entra depois, pelos dados.
+- "Registro independente", agnóstico de concessionária: Light, Enel ou qualquer distribuidora. A concessionária é **destinatária** da reclamação, não cliente.
+- Quem paga: o **condomínio**, desde o dia 1, via **administradoras** (a Masset é uma apresentação possível, não uma parceria), que ganham um argumento de serviço para a carteira inteira. Comodato do sensor, piloto grátis de 3 meses, seguradoras como canal (prova de hora e duração para sinistro), parcerias com advogados e associações (modelo depois do evento, dentro das regras da OAB).
+- Vender para a Light está fora. Outras concessionárias, com menos controle regulatório, são roadmap, não moat.
 - Sem "fase 1" e "fase 2" no pitch.

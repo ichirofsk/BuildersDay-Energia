@@ -1,13 +1,13 @@
 # Boas práticas de versionamento e integração
 
-> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+> **PIVÔ (28/11, 11h50), já incorporado:** o fluxo que a `main` sempre precisa rodar é queda → relatório → dossiê → ação conjunta; a v1.3 do contrato (dossiê, ação conjunta, casos semelhantes) está no changelog como proposta. Resumo em `13-pivo-prova-e-acao-conjunta.md`.
 
 **Para quem é este arquivo:** os quatro e o Claude Code de cada um. São 4 pessoas, build das 10h ao code freeze das 16h30, entrega até 17h30 e um único repositório que precisa estar **demonstrável o tempo todo**. Parte das regras já estava no CLAUDE.md (seção 8); o resto são padrões consolidados (trunk-based development, Conventional Commits, SemVer para tags), ajustados ao evento.
 
 ## 1. Modelo: trunk-based com branches curtas
 
-- A `main` é o tronco e está **sempre demonstrável**: nada entra sem rodar o fluxo queda → relatório → painel.
-- Uma branch por peça, no formato `<tipo>/<peça>`: `feat/contratos`, `feat/simulador`, `feat/motor`, `feat/agente`, `feat/agrupador`, `feat/mapa`, `feat/relatorio`, `feat/concessionaria`, `feat/semluz`, `feat/sensor-notebook`, `feat/dados`, `docs/readme`, `fix/<assunto>`.
+- A `main` é o tronco e está **sempre demonstrável**: nada entra sem rodar o fluxo queda → relatório → dossiê → ação conjunta.
+- Uma branch por peça, no formato `<tipo>/<peça>`: `feat/contratos`, `feat/simulador`, `feat/motor`, `feat/agente`, `feat/agrupador`, `feat/mapa`, `feat/relatorio`, `feat/ressarcimento`, `feat/jurisprudencia`, `feat/semluz`, `feat/sensor-notebook`, `feat/dados`, `docs/readme`, `fix/<assunto>`.
 - Vida curta: **horas, não o dia**. Toda branch é integrada pelo menos a cada checkpoint.
 - Cada pessoa mexe na sua pasta: Samuel em `/backend` e `/sensor` (simulador), Luiz em `/front` e na página do notebook-sensor, Ichiro no agente (`/backend`, parte do agente), em `/contracts` e no README, Plácido em `/data`. **Não editar a pasta do outro sem combinar** no grupo.
 
@@ -16,7 +16,7 @@
 Formato: `<tipo>(<escopo>): <descrição curta no imperativo>`.
 
 - Tipos: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `data`.
-- Escopos: `contratos`, `simulador`, `motor`, `agente`, `agrupador`, `api`, `mapa`, `relatorio`, `concessionaria`, `semluz`, `sensor`, `dados`, `readme`.
+- Escopos: `contratos`, `simulador`, `motor`, `agente`, `agrupador`, `api`, `mapa`, `relatorio`, `dossie`, `acao-conjunta`, `casos`, `semluz`, `sensor`, `dados`, `readme`.
 - Exemplos: `feat(motor): aplica as regras R1 a R5`, `fix(mapa): não recria os marcadores a cada evento`, `data(dados): snapshot do Alerta Rio de 29/07`.
 - Commits pequenos e frequentes (a cada 20–40 min de trabalho que funciona). Um commit por mudança lógica.
 - Mudança de contrato tem tipo próprio e aviso: `feat(contratos)!: …` quando quebra (só em último caso; ver seção 4).
@@ -63,11 +63,12 @@ O contrato v1.1 está aceito, mas pode ser corrigido no evento, desde que a muda
 | v1.0 | antes do evento | `POST /eventos`, `POST /ocorrencias`, pedido à Comlurb, `POST /relatos` | Ichiro, Samuel |
 | v1.1 | antes do evento | `tipo_falha` + `indeterminada`; `status` + `escalada`; `motivos`, `hipoteses_alternativas`, `motor`; confirmação via `PATCH`; `confirmado_por` + `foto_morador` (pendente); lacunas de `04` §6 | Revisão final, aceita pelo Ichiro em 28/11 |
 | v1.2 (proposta) | 28/11 | `POST /relatos`: `canal` + `sindico`, campo opcional `predio_id` (confirmação da queda pelo síndico, `04` §6f) | Ichiro, 28/11 |
+| v1.3 (proposta, pivô) | 28/11, 11h50 | `GET`/`PATCH /dossies/{ocorrencia_id}`, `GET /acao-conjunta/{incidente_id}`, `POST .../adesao`, `GET /casos-semelhantes`, WebSocket `acao_conjunta_atualizada` (`04` §6g, `13` §5). Aditiva | Ichiro, 28/11; Samuel valida |
 
 ## 5. Mocks primeiro
 
 - Cada peça nasce falando com um mock do vizinho, montado a partir dos exemplos de `/contracts`. O front não espera o back; o agente não espera o simulador; o motor tem o caso de teste do `05` antes de existir o LLM.
-- O mock da concessionária e da Comlurb **é** o produto no evento: aparece rotulado "simulação" na tela.
+- O mock da concessionária (só destinatária, devolve o protocolo) e o da Comlurb aparecem rotulados "simulação" na tela. Não se constrói o centro de operações.
 
 ## 6. Segredos e configuração
 
@@ -98,7 +99,7 @@ O contrato v1.1 está aceito, mas pode ser corrigido no evento, desde que a muda
 | Tag | Quando | Critério |
 |---|---|---|
 | `v0.1` | Checkpoint 1, 12h30 | Ponta a ponta "feio": queda simulada → relatório na tela, com mocks; **primeiro deploy público no ar** |
-| `v0.2` | Checkpoint 2, 14h | Relato no mapa e ocorrência no painel; corte de escopo feito; **primeira entrega no formulário** |
+| `v0.2` | Checkpoint 2, 14h | Relato no mapa, dossiê gerado e proposta de ação conjunta; corte de escopo feito; **primeira entrega no formulário** |
 | `v0.3` (opcional) | 15h30 | Deploy estável, testado por alguém de fora do time |
 | `v1.0` | Code freeze, 16h30 | Deploy final testado de fora seguindo o passo a passo do README; entrega final no formulário até 17h30 |
 
@@ -111,7 +112,7 @@ Tags anotadas, criadas pelo Ichiro na `main`, com uma linha do que entrou. Só s
 3. Não adicionar funcionalidade fora do escopo de `03-prd-escopo.md`. Na dúvida, perguntar.
 4. Não editar a pasta de outra pessoa sem o humano confirmar que combinou.
 5. Não copiar o HTML do protótipo visual nem o texto do `06` como prompt; reproduzir a partir das especificações, escrevendo no dia.
-6. Rodar a demo (queda → relatório → painel) antes de propor merge ou push na `main`, e conferir o deploy depois do merge.
+6. Rodar a demo (queda → relatório → dossiê → ação conjunta) antes de propor merge ou push na `main`, e conferir o deploy depois do merge.
 7. Commits no padrão da seção 2; nunca commitar `.env`, chave, ZIP grande ou dado pessoal.
 8. Rotular tudo o que é mock ou simulado. Nunca usar IP para localização. Nunca citar o INMET.
 9. Preferir a solução mais simples que funcione até o code freeze das 16h30. Infraestrutura nova só o deploy público (obrigatório).
@@ -120,7 +121,8 @@ Tags anotadas, criadas pelo Ichiro na `main`, com uma linha do que entrou. Só s
 ## 11. Checklist pré-merge (toda vez)
 
 - [ ] Branch atualizada com a `main`.
-- [ ] Demo roda: derrubar trafo-lrj-07 → relatório → painel da concessionária.
+- [ ] Demo roda: derrubar trafo-lrj-07 → relatório → dossiê → ação conjunta (9 prédios).
+- [ ] Nenhum texto dá conselho jurídico; todo caso semelhante tem link para a fonte pública.
 - [ ] Nenhum campo de contrato renomeado ou removido; exemplos de `/contracts` batem.
 - [ ] Nada de segredo, `.env` ou arquivo grande no diff.
 - [ ] Mensagens de commit no padrão.

@@ -33,6 +33,7 @@ Nenhum código de limpeza foi escrito para o projeto. Os dados chegam brutos; o 
 | `dados-hackathon_alertario_meteorologicos_2025_8estacoes.zip` | Alerta Rio | 2025 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/met/)) |
 | `dados-hackathon_light_manutencao-programada.csv` | Light | jan–nov/2026 | Não (endereço) | **Baixado** (383 KB) |
 | `datasetBuildersDay_1746_poda-arvore_zonasul_2024-2026.csv` (era `job_FBWvheUss-O_yFEWCAmnT3fH-VG3.csv`, renomeado) | data.rio / BigQuery | 2024 a 2026 | Sim (lat/long) | **Baixado** (2,9 MB; 13.358 linhas) |
+| `jurisprudencia.csv` + `jurisprudencia.md` | TJRJ, TJGO (ementas públicas, lidas uma a uma, sem scraping) | 2017 a 2026 | Não | **Levantado à mão em 28/11, 12h** (13 decisões; no repo pelo PR #1). Limites em `jurisprudencia.md` |
 | INMET horário (vento/rajada) | INMET | — | — | **Faltou** |
 | Descargas atmosféricas | INPE/ELAT | — | — | **Faltou** |
 

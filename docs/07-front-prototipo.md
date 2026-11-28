@@ -1,11 +1,11 @@
 # 07 · Front: especificação da demo (protótipo.md revisado)
 
-> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+> **PIVÔ (28/11, 11h50), já incorporado:** a tela 3 deixou de ser o centro de operações da distribuidora e virou **Ressarcimento do condomínio** (`#dos`): dossiê do prejuízo, escada de reclamação, ação conjunta e casos semelhantes. Ela reúne, numa aba só, a "tela Dossiê" e a "tela Ação conjunta" de `13-pivo-prova-e-acao-conjunta.md` e do `passo-a-passo.md`. Não há aba nem tela da distribuidora.
 
-> **Revisão Legacy (28/11, 11h30).** Cópia revisada de `front/protótipo.md` (versão de 28/11 às 11h17, com o centro de operações, o escalonamento em dois degraus e a confirmação do síndico por WhatsApp) e prevalece sobre ela. As regras oficiais do evento (`readmefirst.md` §2) prevalecem sobre as duas. O que mudou em relação ao original:
+> **Revisão Legacy (28/11, 12h).** Cópia revisada de `front/protótipo.md` (versão de 28/11 às 11h57, já com a tela de Ressarcimento do pivô) e prevalece sobre ela. As regras oficiais do evento (`readmefirst.md` §2) prevalecem sobre as duas. O que mudou em relação ao original:
 > 1. **"Ver metodologia"** abre `docs/05b-metodologia-motor-de-causa.md` no GitHub do repositório, não o link do claude.ai, que é privado.
 > 2. **Foto do morador** confirma com `confirmado_por = foto_morador`, não "foto_sindico ou equivalente". Auditoria (`05b` §9): localização e hora a até 300 m e 1 h do incidente, peso 0,5; selo "foto do morador · em auditoria" até a causa ser "confirmada no local" (2 fotos convergentes, ou 1 que bate com os sensores) ou validada pela concessionária.
-> 3. **Abaixo de 50%** a confiança vem `null`: a linha de exemplo da concessionária mostra "—" no lugar de 0,41.
+> 3. **Abaixo de 50%** a confiança vem `null` e a tela mostra "—".
 > 4. **Tiles (regra oficial):** os tiles recoloridos e a receita de recolorir foram feitos antes do evento e **não entram no repositório**. O mapa usa os tiles do OpenStreetMap direto (`tile.openstreetmap.org`), com a atribuição "© OpenStreetMap" visível; um filtro CSS escrito no dia pode escurecer a camada. Onde este arquivo fala em tiles locais ou em "offline", leia "tiles OSM online". O deploy público é a entrega; offline é só reserva do palco.
 > 5. **Nada é resultado fixo apresentado como ao vivo:** os textos de passo, a causa e os números vêm da resposta real do agente e do motor no deploy; os valores daqui são os esperados no cenário, não strings para fixar na tela. O botão "Avançar até o prazo (demo)" é controle de demonstração e fica rotulado assim.
 > 6. **"DEC estimado evitado"** é estimativa e aparece rotulado. A conta usa 40 unidades por prédio e o estudo de mercado (`10`) usa 30 apartamentos; o Plácido escolhe um valor e alinha os dois.
@@ -13,6 +13,10 @@
 > 8. Lacunas de contrato: `docs/04-arquitetura-e-contratos.md` §6 (inclui a confirmação do síndico, §6f, proposta v1.2); para corrigir o contrato, `docs/boaspraticas.md` §4.1.
 > 9. Dados de 29/07 conferidos nos arquivos brutos em 28/11: vento de 60,4 km/h no Vidigal às 16h45 e 0,0 mm de chuva em Laranjeiras.
 > 10. O link do protótipo HTML abaixo é privado e fica fora do repositório; é só referência visual, nunca fonte de código.
+> 11. **Casos semelhantes (prevalece `13` §3):** a amostra real existe desde 28/11, 12h: 13 decisões públicas lidas na fonte, em `dataset/jurisprudencia.csv` (limites de uso em `dataset/jurisprudencia.md`), copiadas para `/data` no dia. Os cartões mostram **casos públicos reais** (número do processo, tribunal, data, resumo de uma linha, tipo de dano, resultado e link), com o rótulo "Amostra de casos públicos, coletada à mão; não é aconselhamento jurídico". Os números do LegJur vêm mascarados (`XXXXXXX-12.2024.8.19.0001`): mostrar como estão, com "número parcial". Só nomear a Light quando a ementa nomeia (J01, J13). O placeholder "EXEMPLO" (sem número e sem desfecho) só volta se a amostra sumir. Os 3 cartões inventados da seção 5.2 ("Condomínio residencial × distribuidora" etc.) **não são usados**: no lugar deles, 2 ou 3 casos reais da categoria detectada; no cenário do vendaval, por exemplo, J08 (vegetação na rede é fortuito interno), J01 ou J10 (elevador de condomínio) e J12 (desfavorável: laudo unilateral não prova o nexo, que é o papel do sensor). Em nenhum caso a tela mostra "semelhança N%" (número sem fonte) nem prevê resultado; o agente só diz o que há em comum (causa, dano, duração).
+> 12. **Prejuízos (prevalece `13` §3):** os campos de dano começam **em branco**; o agente nunca estima valor. Para a demo, um botão rotulado "Preencher exemplo (demo)" coloca os valores de exemplo da seção 5.2, com a nota "Valores de exemplo".
+> 14. **"Seu caso" (pedido do Ichiro às 12h; a thread do front está reenquadrando o protótipo):** para o síndico, a tela principal é "seu caso", e a causa aparece como **"Por que isso fortalece seu caso"**: as evidências que derrubam a defesa de força maior (vegetação na rede é fortuito interno, J08; pedidos de poda no 1746; vento medido; quedas repetidas no trecho) e o aviso de que falha local e manutenção programada não viram pedido (`13` §3 (0)). Quando o front publicar a nova versão do `protótipo.md`, sincronizar este arquivo.
+> 13. **Dados da tela 3:** com as rotas v1.3 validadas (`04` §6g), o dossiê lê `GET /dossies/{id}?predio_id=` e grava `PATCH /dossies/{id}`; a ação conjunta lê `GET /acao-conjunta/{incidente_id}` e grava `POST .../adesao`, com `acao_conjunta_atualizada` no WebSocket; os casos vêm de `GET /casos-semelhantes`. Até lá, estado local rotulado. Os 3 prédios que já aderiram e os nomes "Prédio N" são simulados e aparecem assim.
 
 > **Leia isto primeiro, agente de código.**
 > 1. **Este arquivo é especificação, não código.** O regulamento do Builders Day proíbe código escrito antes do evento. Escreva o front **do zero**, no sábado 28/11/2026, a partir das 10h, seguindo este documento. **Não copie, cole nem adapte o HTML do protótipo** (https://claude.ai/artifact/4RHToKu31XWbLzb3eMJS2y). Ele é só a referência visual: abra para comparar o resultado, e nunca como fonte de código.
@@ -23,7 +27,7 @@
 
 Dono: Luiz (front). Integração e contratos: Ichiro. Back: Samuel.
 Stack: React + Leaflet com OpenStreetMap. Tempo real via WebSocket, com SSE como plano B.
-Fontes: CLAUDE.md do repo, `docs/04-arquitetura-e-contratos.md`, `docs/05b-metodologia-motor-de-causa.md` (seção 9 = contrato v1.1).
+Fontes: CLAUDE.md do repo, `docs/04-arquitetura-e-contratos.md`, `docs/05b-metodologia-motor-de-causa.md` (seção 9 = contrato v1.1), `docs/13-pivo-prova-e-acao-conjunta.md`.
 
 ---
 
@@ -32,44 +36,46 @@ Fontes: CLAUDE.md do repo, `docs/04-arquitetura-e-contratos.md`, `docs/05b-metod
 A ordem casa com os checkpoints e com a ordem de corte do CLAUDE.md (seção 2) e do roteiro. Termine cada bloco antes de abrir o próximo.
 
 **P0: o núcleo da demo (nunca cortar). Pronto "feio", com mocks, no checkpoint das 12h30.**
-1. Casca: tokens, fontes, cabeçalho com as 4 abas por hash (`#mapa`, `#rel`, `#conc`, `#mob`) e a barra "Controle da demo" (seção 2).
+1. Casca: tokens, fontes, cabeçalho com as 4 abas por hash (`#mapa`, `#rel`, `#dos`, `#mob`) e a barra "Controle da demo" (seção 2).
 2. Mock local a partir de `/contracts` (o front não espera o back) e o cliente de tempo real: WebSocket, com `GET /estado` como plano B.
-3. Mapa ao vivo (tela 1): Leaflet com tiles locais, pontos e âncoras por status, polígono, KPIs, cronômetro e eventos ao vivo.
+3. Mapa ao vivo (tela 1): Leaflet com tiles do OpenStreetMap (com atribuição), pontos e âncoras por status, polígono, KPIs, cronômetro e eventos ao vivo.
 4. Relatório (tela 2): cabeçalho, faixa de números, causa com anel, barras e "Por quê", ação recomendada, acionamentos e registro independente.
-5. Concessionária (tela 3), versão mínima: fila com a ocorrência nova no topo, detalhe com causa, evidências e ação, e os botões "Aceitar" e "Fechar com causa real" com `PATCH` (seção 5, itens P0).
+5. Ressarcimento (tela 3), versão mínima: cabeçalho, números, dossiê (linha do tempo, prejuízos editáveis com total, trilha de evidências), o passo 1 da escada e a ação conjunta (seção 5).
 6. "Estou sem luz" (tela 4): estados Inicial, Localizando, GPS negado e Enviado, com o `POST /relatos` e o aviso de LGPD.
 7. Momento da queda (seção 3.5): blecaute, tremor, banner, ondas e pulso dos âncoras. É barato (CSS) e é o ponto alto da demo.
 
-**Checkpoint 14h** (critério do roteiro): o relato aparece no mapa e a ocorrência aparece no painel da concessionária. É aqui que o time decide os cortes.
+**Checkpoint 14h** (critério do roteiro): o relato aparece no mapa, o relatório sai e o dossiê abre com a proposta de ação conjunta. É aqui que o time decide os cortes.
 
 **P1: só depois das 14h, com o P0 verde.**
 8. Raciocínio do agente ao vivo (os 6 passos da seção 4.6) e a caixa de confirmação do síndico, com o `PATCH` e o selo "Confirmada".
 9. Estados "Já relatado" e "Sem internet" do celular, a pergunta de causa e o mini mapa. A mensagem simulada ao síndico (seção 3.7) entra aqui.
-10. Centro de operações completo (seção 5, itens P1): KPIs do dia, prioridade na fila, cronômetro de escalonamento (SLA), "Despachar equipe", linha do tempo e o mapa das ocorrências.
+10. Ressarcimento completo: escada inteira e casos semelhantes (seção 5).
 11. Painel "Aprendizado do agente", animações de entrada e o ajuste fino para o telão.
 12. Página do notebook-sensor (seção 6.4). No CLAUDE.md ela é P0, mas é o **primeiro corte** do roteiro, então só entra com o núcleo pronto.
 
-**P2: só se sobrar tempo antes das 16h.**
-13. "Trechos com queda recorrente" e "Saúde dos sensores" no centro de operações, o KPI "Sensores" e a linha de saúde dos sensores no mapa do condomínio (seção 3.6).
+**P2: só se sobrar tempo antes do code freeze.**
+13. A linha de saúde dos sensores no mapa do condomínio (seção 3.6).
 
-**Code freeze às 16h.**
+**Code freeze às 16h30.**
 
 **Ordem de corte se atrasar** (o primeiro sai primeiro):
-0. Tudo o que é P2: trechos com queda recorrente, saúde dos sensores (no centro de operações e no mapa) e o KPI "Sensores".
+0. Tudo o que é P2: a linha de saúde dos sensores no mapa.
 1. Página do notebook-sensor (corte 1 do roteiro). O botão "Derrubar trafo-lrj-07" manda o mesmo evento.
 2. Painel "Aprendizado do agente".
 3. Pergunta de causa no celular e mini mapa.
 4. Animações de entrada.
-4b. Do centro de operações: o mapa das ocorrências, depois os KPIs do dia, depois "Despachar equipe". O cronômetro de escalonamento é o último a sair, porque conta a história do registro independente.
+4b. Do ressarcimento: os casos semelhantes viram o placeholder "EXEMPLO". **O dossiê, o passo 1 da escada e a ação conjunta não saem** (núcleo depois do pivô).
 5. Comlurb (corte 3 do roteiro): saem a linha "Comlurb" dos acionamentos e o evento "Comlurb: …", e a ação recomendada fica só com a concessionária. O chamado 1746 continua no mapa e no "Por quê", porque é evidência.
 
-O backtest (corte 2 do roteiro) não tem tela no front. **Nunca corte**: queda no mapa → relatório → concessionária, e a página "Estou sem luz".
+O backtest (corte 2 do roteiro) não tem tela no front. **Nunca corte**: queda no mapa → relatório → dossiê → ação conjunta, e a página "Estou sem luz".
 
 ---
 
 ## 0.1 Escopo do produto: o que é construído, o que é simulado e o que é visão
 
 O produto é um **registro independente da qualidade da energia**, agnóstico de concessionária, começando por Laranjeiras. Ele tem duas frentes ligadas por aprendizado: prevenção e remediação (CLAUDE.md, seção 1). No hackathon só a remediação vira software; a prevenção aparece como visão no README e no slide.
+
+**Pivô de 28/11: o cliente é o condomínio ou a administradora.** O sensor e o relatório viram **prova**, e o fluxo do agente termina no **ressarcimento** do prejuízo (tela 3, `#dos`). Vender para a Light não é o plano; a base de dados pode abrir conversa com outras distribuidoras depois, como roadmap, não como moat. O centro de operações da distribuidora **saiu do build** (escopo amplo demais).
 
 | Peça do produto | Quem usa | Onde aparece na demo | Prioridade | Real ou simulado |
 |---|---|---|---|---|
@@ -78,13 +84,17 @@ O produto é um **registro independente da qualidade da energia**, agnóstico de
 | Confirmação da queda pelo síndico ou portaria (1 mensagem de WhatsApp por prédio, com o link "Estou sem luz" para o grupo dos moradores) | síndico, portaria | tela 1 (celular simulado) | P1 | **simulado**: hoje só o link é real; a API oficial do WhatsApp depende da verificação da Meta |
 | Agrupamento rede × local e diagnóstico da causa (regras R1–R5 + Naive Bayes, teto de 85%) | agente | relatório, "Por quê", barras | P0 | motor real; clima real (Alerta Rio, 29/07/2026); 1746 simulado |
 | Relatório da ocorrência (abrangência, gravidade, autonomia, ação) | síndico, concessionária | tela 2 | P0 | dados de cenário |
-| Acionamento da concessionária (`POST /ocorrencias`) | agente | tela 3 | P0 | API proposta, mockada |
+| Protocolo na distribuidora (`POST /ocorrencias`) | agente | relatório, dossiê | P0 | API proposta, mockada; vira prova no dossiê |
+| Dossiê do prejuízo (linha do tempo, causa, prédios, prejuízos que o síndico preenche, trilha de evidências) | síndico, administradora | tela 3 | P0 | dados de cenário; danos em branco, "Preencher exemplo (demo)" rotulado |
+| Escada: pedido de ressarcimento → ouvidoria → ANEEL e Procon → advogado parceiro | agente, síndico | tela 3 | P1 | simulado; sem linguagem de orientação jurídica |
+| Ação conjunta dos prédios da mesma queda | síndicos | tela 3 | P0 | adesões dos outros prédios e nomes simulados |
+| Casos semelhantes (jurisprudência) | síndico | tela 3 | P1 | amostra real coletada à mão, com link; sem amostra, placeholder **"EXEMPLO"** sem processo nem desfecho (nota 11 do topo) |
 | Pedido à Comlurb (desobstrução e poda) | agente | acionamentos, linha do tempo | P0 (corte 3) | mock |
-| Centro de operações da distribuidora (fila priorizada, SLA, despacho, KPIs) | concessionária | tela 3 | P1 | simulação rotulada |
-| Prazos de resposta: reenvio aos 30 min com aviso ao síndico; escalada para ANEEL e Procon aos 2 h (+2 h em crise; prepara, não envia) | agente, síndico | tela 3, relatório | P1 | texto preparado, nada é enviado |
-| Confirmação da causa (síndico com foto, ou concessionária) e aprendizado por trecho | síndico, concessionária | telas 2 e 3 | P1 | histórico simulado |
-| Saúde dos sensores | condomínio, concessionária | mapa e tela 3 | P2 | simulado |
-| Trechos com queda recorrente (das causas confirmadas) | concessionária | tela 3 | P2 | histórico simulado |
+| Centro de operações da distribuidora (fila, despacho, KPIs, mapa de calor) | concessionária | não aparece | **fora** | saiu do build no pivô; roadmap |
+| Prazos de resposta: reenvio aos 30 min com aviso ao síndico; escalada para ANEEL e Procon aos 2 h (+2 h em crise; prepara, não envia) | agente, síndico | relatório, dossiê | P1 | texto preparado, nada é enviado |
+| Confirmação da causa (síndico com foto, ou concessionária) e aprendizado por trecho | síndico | tela 2 | P1 | histórico simulado |
+| Saúde dos sensores | condomínio | mapa | P2 | simulado |
+| Trechos com queda recorrente (das causas confirmadas) | concessionária | não aparece | fora | roadmap |
 | Mapa de risco, poda priorizada, alerta de desgaste, modelador de bateria | condomínio, concessionária | **só README e slide** | visão | não entra no build |
 | Integração real com concessionária ou Comlurb, hardware, 4G ou LoRa, login, cobrança, app | — | não aparece | fora | — |
 
@@ -94,7 +104,7 @@ Regras que valem para todas as telas: tudo o que é mock ou simulado aparece rot
 
 ## 1. Tokens de design
 
-### 1.1 Cores (tema único escuro; a tela da concessionária tem tema claro próprio, na seção 5)
+### 1.1 Cores (tema único escuro em todas as telas)
 
 | Token | Hex | Uso exclusivo |
 |---|---|---|
@@ -362,7 +372,7 @@ Centralizado: o ícone `file-text` de 40 px em `--softd`, o título "Nenhum rela
   2. Status: "Em análise" (texto e borda âmbar), depois "Ocorrência aberta" (neutro) e "Energia voltou" (ciano).
   3. "Gravidade alta" (texto e borda `--red`).
   4. Texto solto em 14px `--soft`: "Falha de rede · Laranjeiras · trafo-lrj-07 e trafo-lrj-08".
-- À direita: o botão fantasma "Ver na concessionária" (ícone `building`), desabilitado até a ocorrência ser enviada.
+- À direita: o botão primário âmbar "Montar dossiê de ressarcimento" (ícone `shield-check`), desabilitado até a ocorrência ser enviada; leva a `#dos` (seção 5).
 
 ### 4.3 Faixa de números (4 colunas; 2 colunas abaixo de 800 px)
 
@@ -478,106 +488,42 @@ Abaixo de 600 px, o cartão vira 2 colunas: a pílula desce para baixo do títul
 
 ---
 
-## 5. Tela 3 — Centro de operações da distribuidora (`#conc`)
+## 5. Tela 3 — Ressarcimento do condomínio (`#dos`)
 
-**O que a banca vê em 3 segundos:** a ocorrência do vendaval no topo da fila, em vermelho "Crítica", com um cronômetro correndo até o escalonamento para ANEEL e Procon.
+O cliente é o condomínio ou a administradora. Esta tela é onde o fluxo do agente termina: ele transforma o registro da queda em **prova** e organiza o pedido de ressarcimento. Aba "Ressarcimento" (ícone `shield-check`) com o badge "1" quando a ocorrência é criada. O relatório ganha o botão primário âmbar "Montar dossiê de ressarcimento" (no lugar de "Ver na concessionária"), que leva a `#dos`. Mesmo tema escuro das telas 1 e 2.
 
-**É outro visual de propósito: claro e utilitário, de sistema interno de uma concessionária.** O rótulo "SIMULAÇÃO · API MOCKADA" e a faixa de obra ficam sempre visíveis. Todos os números desta tela são simulados e coerentes com o cenário (trechos 07 e 08, 18 pontos, 9 prédios, 2 moradores com equipamento médico, 190 min de autonomia, 85%, 11 relatos).
+Regras de texto: **nada de orientação jurídica** ("o agente organiza provas, prazos e documentos; a decisão é do síndico"). Casos semelhantes são sempre **"EXEMPLO ILUSTRATIVO"**: sem nome de tribunal, número de processo ou partes reais. Não cite preços nem prazos legais exatos.
 
-Prioridades dentro da tela: **P0** = fila simples, detalhe com causa, evidências e ação, "Aceitar" e "Fechar com causa real". **P1** = prioridade e ordenação da fila, KPIs do dia, SLA com escalonamento, "Despachar equipe", linha do tempo, mapa das ocorrências. **P2** = trechos com queda recorrente, saúde dos sensores e KPI "Sensores".
-
-### 5.1 Tokens próprios
-
-| Elemento | Valor |
-|---|---|
-| Fundo da tela | `#E9ECEF` |
-| Superfícies | `#FFFFFF`, borda `#CDD3DA`, raio 8, sombra `0 8px 24px -14px rgba(27,35,48,.25)` |
-| Linhas internas | `#E3E7EB` e `#F1F3F5` |
-| Texto | `#1B2330`; secundário `#5A6472`; terciário `#3A4553` |
-| Prioridade crítica | `#B42318` (chip com texto branco; borda esquerda do cartão) |
-| Prioridade alta | fundo `#FDE7C8`, texto `#7A3E00`, borda `#B45309` |
-| Prioridade média | fundo `#DCEBF7`, texto `#0B4A6F`, borda `#1D6FA5` |
-| Status | "Aberta" `#FFE2A3`/`#6B4300`; "Em atendimento" `#D6ECFA`/`#0B4A6F`; "Resolvida" `#DDE8DD`/`#2C5530`; "Escalada" `#FFD9D3`/`#7A1F12`. Pílula 12px 700, raio 4 |
-| SLA | normal: trilho `#E9ECEF`, barra `#1D6FA5`; menos de 10 min: fundo `#FFF6E0`, borda `#F0C36A`, barra `#B45309`; vencido: fundo `#FDE8E6`, borda `#F2B8B0`, barra e número `#B42318`/`#9A1C12`; aceito: fundo `#EAF5EC`, borda `#B9DDC0`, texto `#1E7A45` |
-| Fonte | Inter; JetBrains Mono para protocolo, horários, rotas e o cronômetro. Nenhum texto abaixo de 13 px, exceto o selo "P2" (11px) |
-| Botões | primário: fundo `#1B2330`, texto branco; secundário: fundo branco, borda `#1B2330`; raio 6; 13px 600; desabilitado com opacidade .4 |
+### 5.1 Estado vazio
+Ícone `shield-check`, "Nenhum dossiê ainda" e "Quando os sensores registram uma queda, o agente monta aqui o dossiê do prejuízo do condomínio."
 
 ### 5.2 Estrutura (de cima para baixo)
+- **Cabeçalho**: mono 13px `--softd` "<ocorrencia_id> · Cond. Pires de Almeida 120"; título 30px "Ressarcimento do condomínio"; 15px `--soft` "O agente montou o dossiê com o registro da queda. Falta você: confira os prejuízos e anexe as notas."; à direita a `simtag` "EXEMPLO · DADOS DE CENÁRIO".
+- **Números** (4 cartões; 2 colunas abaixo de 1000 px; número Space Grotesk 28px âmbar): duração `H:MM` ("sem energia até agora" / "duração medida"), "9" prédios na mesma queda, causa ("Árvore na rede · 85% (teto sem confirmação)" ou "· confirmada", 16px `--paper`), total "R$ X" de prejuízo declarado (atualiza ao digitar).
+- Grid 2 colunas (`1.1fr 1fr`; 1 coluna abaixo de 1000 px).
 
-1. **Faixa de obra**: 8 px de altura, listras diagonais de 14 px alternando `#FFB627` e `#1B2330`.
-2. **Cabeçalho branco**: ícone `building` de 20 px, "Centro de Operações · Distribuidora" (Inter 20px 700) e a linha "Recebe `POST /ocorrencias` da API proposta. Lista via `GET /ocorrencias`." em 13px. À direita, o selo "SIMULAÇÃO · API MOCKADA" (fundo `#1B2330`, texto âmbar, mono 12px 700, raio 6).
-3. **KPIs do dia (P1)**: 5 cartões em linha (2 colunas abaixo de 1000 px). Rótulo 13px 600 `#5A6472`, número Inter 28px 700, subtítulo 13px.
+**Esquerda: Dossiê do prejuízo** (painel, ícone `file-text`; subtítulos 13px 600 ciano em caixa alta):
+1. **Linha do tempo** (mesmo estilo `.tline` do relatório, ordenada por hora): queda medida pelos 2 âncoras; síndico confirmou (verde, se houver); "Protocolo <protocolo> entregue à distribuidora"; Comlurb; reenvio aos 30 min e escalada (vermelho, se houver); causa confirmada (verde); "Energia voltou" ou pendente "Volta: aguardando os sensores âncora".
+2. **Prejuízos (o síndico preenche)**: linhas com checkbox, descrição e "R$ [número]" editável. Itens de exemplo: "Bomba d’água: motor queimado na volta da energia" 2.800; "Placa do portão eletrônico" 1.200; "Elevador: chamada técnica e reparo" 1.900; "Alimentos perdidos (4 apartamentos)" 950. Linha final para adicionar ("Outro prejuízo (ex.: geladeira do zelador)", valor, "Adicionar"). Nota 13px `--softd`: "Valores de exemplo. No produto, cada item leva foto e nota fiscal."
+3. **Trilha de evidências** (lista com ✓ ou ○): queda e volta medidas pelos âncoras (registro independente); protocolo na distribuidora; N relatos pelo link "Estou sem luz"; confirmação do síndico (ou "sem resposta (o dossiê segue sem ela)" em `--softd`); vento 60,4 km/h Alerta Rio Vidigal; chamado 1746 a 300 m (simulado); fotos e notas fiscais (ilustrativas).
 
-| Cartão | Antes da ocorrência | Depois do `POST` | Regra |
-|---|---|---|---|
-| "Ocorrências hoje" | 2 · "nenhuma aberta" | 3 · "1 aberta agora" | anteriores do dia + a nova |
-| "Tempo médio de resposta" | 15 min | 15 min; após "Aceitar", a média inclui o aceite desta (ex.: 10 min) | média de (POST → aceite); subtítulo "do POST ao aceite · meta 30 min" |
-| "Prédios sem energia agora" | 0 · "nenhum trecho fora" | **9** em `#B45309` · "18 pontos · 2 c/ equip. médico" | volta a 0 quando a energia volta |
-| "DEC estimado evitado" | 67 cons·h | 217 cons·h | estimativa: aviso 25 min antes do 1º chamado × 40 unidades por prédio (9 × 40 × 25/60 = 150, mais 67 da manhã). Subtítulo com essa conta |
-| "Sensores" (P2, selo "P2") | 63/63 verde · "online · bateria média 92%" | "online · 18 em bateria" | conta dos pontos do mapa |
+**Direita, painel 1: Próximos passos** (ícone `route`), escada de 4 degraus com círculo numerado (atual âmbar, feito verde ✓, futuros com opacidade .55):
+1. "Pedido de ressarcimento à distribuidora" · "O agente monta o pedido com o dossiê e as provas. O síndico revisa e envia." · botão âmbar "Gerar pedido".
+2. "Ouvidoria da distribuidora" · "Se o pedido for negado ou ficar sem resposta no prazo da distribuidora." · "Abrir na ouvidoria".
+3. "ANEEL e Procon" · "Reclamação com a linha do tempo medida pelos sensores, não pela distribuidora." · "Preparar reclamação" (se a regra de prazos já escalou: "reclamação já pronta pela regra de prazos").
+4. "Advogado parceiro" · "Se o síndico quiser levar adiante, o agente encaminha o dossiê completo." · "Encaminhar dossiê".
+Cada clique marca o degrau como feito ("pedido enviado às HH:MM (simulado)" etc., verde 13px), libera o próximo e gera o evento `ressarcimento · <degrau> (simulado)`. Nota: "O agente organiza provas, prazos e documentos. Ele não dá orientação jurídica; a decisão de cada passo é do síndico."
 
-4. **Grid de 3 colunas** acima de 1560 px: `370px minmax(0,1fr) 330px`, gap 16. Entre 1000 e 1560 px: `350px minmax(0,1fr)`, e a coluna da direita desce para uma linha com 3 cartões lado a lado. Abaixo de 1000 px: uma coluna.
+**Direita, painel 2: Ação conjunta** (ícone `users`): "9 prédios dos trechos 07 e 08 caíram na mesma queda, às HH:MM. Um prédio sozinho tem pouco peso; juntos, o pedido é um só caso com 9 registros." Grade de 9 blocos (3 colunas; 2 abaixo de 1000 px): "R. Pires de Almeida 120 / você" (borda âmbar), "Prédio 2 · trecho 07" a "Prédio 4 · trecho 07" "na ação" (borda e texto verdes), os demais "convidado". Linha "3 de 9 prédios na ação" + botão âmbar "Entrar na ação conjunta" → "4 de 9" e "✓ Você entrou. O agente avisa os outros síndicos pelo WhatsApp (simulado)." Nota: "Cada síndico decide. Os dados de um prédio só entram na ação com o aceite dele."
 
-**a) Fila priorizada (esquerda).** Cabeçalho "Fila priorizada" (15px 700) e, à direita, "equip. médico → prédios → autonomia" (13px).
-- Mostra só as ocorrências ativas (aberta, em atendimento, escalada), **ordenadas por**: moradores com equipamento médico (desc), depois prédios afetados (desc), depois autonomia restante (asc). As fechadas vão para "Fechadas hoje (N)", um `<details>` recolhido no fim.
-- Prioridade do cartão: "Crítica" se houver morador com equipamento médico; "Alta" com 5 ou mais prédios; senão "Média".
-- Cartão (botão inteiro clicável; borda esquerda de 4 px na cor da prioridade; selecionado com fundo `#FFF6E0` e borda `#F0C36A`; o novo entra com flash `#FFE2A3` de 1,8 s):
-  - linha 1, em grid `auto 1fr auto`: chip de prioridade, protocolo em mono 13px 700 (corta com reticências), pílula de status;
-  - linha 2: "HH:MM · <rua> · <trecho(s)>";
-  - etiquetas (fundo `#F1F3F5`, 13px): "2 c/ equip. médico" (fundo `#FDE8E6`, texto `#9A1C12`, 700), "9 prédios · 18 pontos", "autonomia 190 min", "arvore 0,85";
-  - linha de SLA (só na ocorrência viva): barra de 5 px e o texto "reenvio em MM:SS" (etapa a), "reenviada · escala em H:MM:SS" (etapa b), "escalada · ANEEL e Procon", "aceita em MM:SS" ou "fechada". Nas anteriores, uma nota em 13px.
-- Ocorrências anteriores de hoje (simuladas, sempre presentes):
+**Direita, painel 3: Casos semelhantes** (ícone `trending-up`): 3 cartões com borda tracejada, selo mono âmbar "EXEMPLO ILUSTRATIVO" e "semelhança N%":
+- "Condomínio residencial × distribuidora" (88%): queda de 6 h após vendaval, árvore na rede, bomba e portão queimados; "Desfecho do exemplo: ressarcimento dos equipamentos, com notas fiscais e registro da duração."; "em comum: árvore na rede · queda longa · bomba d’água".
+- "Prédios vizinhos agindo juntos" (79%): 5 prédios do mesmo trecho; "Desfecho do exemplo: acordo, com ressarcimento para cada prédio."
+- "Comércio de bairro × distribuidora" (64%): alimentos; "Desfecho do exemplo: pedido negado por falta de prova da duração. É o que o registro independente resolve."
+Nota: "Não são decisões reais. Na versão real, o agente busca em decisões públicas e mostra a fonte de cada uma."
 
-| Protocolo | Hora | Local | Trecho | Causa | Prédios · pontos | Autonomia | Status | Nota | Resposta |
-|---|---|---|---|---|---|---|---|---|---|
-| LIGHT-20261128-4452 | 11:20 | R. Pereira da Silva | trafo-lrj-06 | desconhecida — | 4 · 8 | 75 min | Em atendimento | "energia voltou às 11:58 · causa em investigação" | 12 min |
-| LIGHT-20261128-4439 | 08:15 | R. Gago Coutinho | trafo-lrj-03 | desgaste ✓ 0,62 | 2 · 5 | — | Resolvida | "fechada pela concessionária às 09:40" | 18 min |
-
-  Falha local (um prédio só) **não** entra nesta fila: ela vai para o condomínio, não para a distribuidora.
-
-**b) Detalhe da ocorrência (centro).** Vazio: "Aguardando ocorrências" e "Quando o agente enviar uma ocorrência por `POST /ocorrencias`, ela entra na fila já priorizada. As da fila de hoje são exemplos simulados."
-- Cabeçalho: "<ocorrencia_id> · recebido HH:MM" em mono 13px `#5A6472`; título "LIGHT-20261128-4471 · R. Pires de Almeida" (Inter 20px 700); chips "Prioridade crítica", status e "rede · trafo-lrj-07 e trafo-lrj-08".
-- **Faixa de escalonamento (SLA, P1)**: caixa com título 14px 700, subtítulo 13px, cronômetro em mono 30px 700 à direita e barra de 8 px que esvazia.
-  - **Regra de prazos** (contados a partir do `recebido_em` do 201):
-    1. **30 min sem aceite**: o agente **reenvia** a demanda (`enviar_ocorrencia`) e avisa o síndico (`notificar_condominio`). **Não escala ainda.** É o `{{PRAZO_RESPOSTA_MIN}}` do prompt do agente.
-    2. **2 h sem aceite**: status vira **"escalada"** e a reclamação para ANEEL e Procon fica pronta (`preparar_escalonamento`; preparada, não enviada).
-    3. **Crise**: com mais de 20% dos trechos fora **ou** alerta de temporal do Alerta Rio, somam-se **até 2 h** ao prazo da etapa 2. O vendaval da demo conta como crise: 2 de 7 trechos fora (29%). Logo, a escalada da demo é em 4 h.
-  - Demo: o relógio anda 20× depois da queda, então os 30 min do reenvio passam **ao vivo em 90 s**. As 3 h 30 restantes não são esperadas: o apresentador narra, ou aperta "Avançar até o prazo (demo)" (botão 13px secundário, à direita das etapas, visível só na etapa b), que leva o relógio a `recebido_em` + 4 h e dispara a escalada.
-  - Etapa a (0 a 30 min): título "Prazo de resposta da distribuidora" · subtítulo "30 min (90 s na demo). Sem aceite, o agente reenvia a demanda e avisa o síndico" · cronômetro `MM:SS` · barra esvaziando em 30 min.
-  - Ao passar 30 min: eventos `30 min sem aceite · agente → enviar_ocorrencia (reenvio)` e `agente → notificar_condominio (síndico)`; na linha do tempo do registro, "30 min sem aceite: demanda reenviada e síndico avisado".
-  - Etapa b (30 min a 4 h): tema de atenção; título "Demanda reenviada · escalonamento para ANEEL e Procon" · subtítulo "2 h, mais 2 h de crise: o vendaval derrubou 2 de 7 trechos (29%, acima de 20%)" · cronômetro `H:MM:SS` (começa em 3:30:00) · barra esvaziando até as 4 h.
-  - Abaixo da faixa, 3 pílulas de etapa (13px, raio 999, borda `#E3E7EB`): "30 min · reenvio à distribuidora e aviso ao síndico", "2 h · escalada para ANEEL e Procon", "+2 h em crise (vendaval: 2 de 7 trechos fora)". A etapa atual tem borda azul `#1D6FA5` e texto 600; as cumpridas ficam com fundo `#F1F3F5` e riscadas.
-  - Às 4 h sem aceite: status vira **"escalada"** (`PATCH status=escalada`), eventos `4 h sem resposta · PATCH <id> → escalada` e `agente → preparar_escalonamento (ANEEL, Procon)`. Aparece acima da faixa o alerta vermelho "Sem resposta em 4 h (2 h + 2 h de crise)" / "O registro independente preparou a reclamação para ANEEL e Procon com a linha do tempo medida. Ela não é enviada sem o síndico." A faixa mostra "Escalada para ANEEL e Procon" · "aceite ainda possível; a reclamação fica pronta" · "0:00:00". Na linha do tempo, "4 h sem resposta · reclamação preparada para ANEEL e Procon (não enviada)".
-  - Aceita: tema verde, "Aceita pela central" · "prazo cumprido, o escalonamento foi cancelado" · "aceita em MM:SS". No relatório, "ANEEL e Procon" mostra "não precisou".
-  - Fechada: "Ocorrência fechada" · "sem pendências".
-- **Ações**: "Aceitar" (primário; habilitado em aberta ou escalada) → `PATCH status=em_atendimento`; "Despachar equipe" (P1) → também aceita se ainda não foi, registra "Equipe LRJ-12 despachada · chegada estimada HH:MM (simulado)" (agora + 25 min simulados) e vira "Equipe despachada" desabilitado; select com as 8 categorias + "Fechar com causa real" → `PATCH status=resolvida` com `causa_confirmada`, `confirmado_por=concessionaria`, `confirmado_em`. Depois de fechada: "Fechada com causa real: <causa>" em verde, e o relatório passa para o selo "✓✓ Confirmada pela concessionária".
-- **Corpo em 2 colunas** (1 abaixo de 1000 px), caixas com borda `#E3E7EB`, raio 8, título em 13px 700 caixa alta `#5A6472`:
-  - esquerda: **Causa provável** ("Árvore na rede" 20px 700 e "85%" em mono `#7A3E00`; barras Árvore 85% (`#B45309`), Poste caído 2%, Outras 1%; os 3 motivos com a fonte à direita: "Chamado de árvore a 300 m · 1746 · simulado", "Vento de 60,4 km/h · Alerta Rio · Vidigal", "Dois trechos juntos em 40 s · sensores âncora"; nota "Estimativa do motor de causa, com teto de 85% sem confirmação." ou "Confirmada: síndico com foto"). Depois, **Evidências**: as 4 evidências da ocorrência com a fonte à direita, e "N relatos de moradores na área · Estou sem luz" (N ao vivo; 11 no fim do cenário).
-  - direita: **Ação recomendada** (borda esquerda de 4 px `#B45309`, fundo `#FFFBF2`): o texto de `acao_recomendada` em 14px 600 e, abaixo em 13px, "Ordem para árvore: desobstrução da rede, poda de afastamento, poda de limpeza. Remoção só com avaliação técnica (árvore morta, inclinada ou caída)." Depois **Abrangência e gravidade** (Início, Prédios "9 · 18 pontos", Equip. médico "2 moradores" em `#9A1C12`, Autonomia "190 min (bomba, elevador, portão)"). Depois **Linha do tempo** (hora em mono 13px azul; verde para volta e confirmação; vermelho para escalonamento), ordenada por hora: queda medida, `POST` recebido, pedido à Comlurb, aceite, despacho, escalonamento, energia voltou, causa confirmada.
-- Rodapé em mono 13px `#5A6472`: "PATCH /ocorrencias/{id} → status · causa_confirmada · confirmado_por".
-- Ao clicar numa ocorrência anterior, o detalhe mostra só cabeçalho, causa, abrangência, "aceita em N min" e "Ocorrência anterior de hoje, simulada, para dar contexto à fila."
-
-**c) Coluna da direita.**
-- **Ocorrências no mapa (P1)**: Leaflet **sem interação** (sem arrasto, zoom ou teclado), 230 px de altura, raio 6, com os mesmos tiles locais da tela 1 e a atribuição "© OpenStreetMap". Enquadre os 7 trechos (`pad .12`) e aplique a mesma trava de zoom da seção 3.2. Um `circleMarker` por trecho (raio 5, borda `--ink`): cinza `#9AA5B1` sem ocorrência, âmbar e raio 7 nos trechos com ocorrência aberta, ciano no trafo-lrj-06 (em atendimento). Sobre a ocorrência aberta, uma "mancha de calor" com 3 círculos âmbar concêntricos (330, 220 e 120 m; opacidade .16, .22 e .30) no ponto médio de 07 e 08; ela some quando a energia volta. Legenda: aberta, em atendimento, sem ocorrência. Crie o mapa só quando a aba estiver visível e chame `invalidateSize` ao abrir a aba.
-- **Trechos com queda recorrente (P2, selo "P2")**: tabela de 3 colunas (trecho em mono, "N quedas", causa dominante em negrito e a sugestão em `#5A6472`):
-  - lrj-07 · 5 quedas · árvore · "poda de afastamento preventiva";
-  - lrj-08 · 4 quedas · árvore · "poda de afastamento preventiva";
-  - lrj-06 · 3 quedas · desconhecida · "inspeção do trecho";
-  - lrj-03 · 2 quedas · desgaste · "revisão de conexões".
-  Nota: "Últimos 90 dias, com as causas confirmadas. Insumo para a manutenção preventiva. Histórico simulado." Isto não é o mapa de risco (que é visão): é só a contagem das quedas já registradas.
-- **Saúde dos sensores (P2, selo "P2")**: "63/63" em 28px 700 verde e "online · último heartbeat há 10 s"; lista de 2 colunas: "Em bateria agora" (nenhum, ou 18 durante a queda), "Bateria média" 92%, "Bateria mais baixa" "lrj-019 · 31% (trocar)", "Sinal fraco" "4 sensores". Nota "Sensores simulados."
-
-### 5.3 Estados e transições (resumo)
-
-| Estado | Fila | Detalhe | KPIs |
-|---|---|---|---|
-| Antes da queda | 1 ativa (4452) + 1 fechada | "Aguardando ocorrências" | 2 · 15 min · 0 · 67 · 63/63 |
-| `POST` recebido | 4471 no topo, Crítica, Aberta, "reenvio em 30:00" | SLA correndo | 3 · 15 min · 9 · 217 · 18 em bateria |
-| 90 s sem aceite (30 min simulados) | 4471 Aberta, "reenviada · escala em 3:30:00" | faixa em atenção, etapa 2 ativa, botão "Avançar até o prazo (demo)" | iguais |
-| "Avançar até o prazo (demo)" (4 h simulados) | 4471 Escalada | alerta vermelho + "Escalada" | iguais |
-| "Aceitar" ou "Despachar" | 4471 Em atendimento, "aceita em MM:SS" | faixa verde | tempo médio recalculado |
-| "Religar trecho" | nota "energia voltou às HH:MM" | linha do tempo ganha a volta; mancha some | prédios sem energia = 0 |
-| "Fechar com causa real" | 4471 vai para "Fechadas hoje" | "Fechada com causa real" | — |
+### 5.3 Fora do build
+O centro de operações da distribuidora (fila, SLA visual, despacho, KPIs, mapa de calor) saiu no pivô. A regra de prazos (seção 0.1) continua no agente e aparece no relatório e no dossiê. Sem a tela da distribuidora, o aceite não acontece na demo: aos 90 s o reenvio aparece no log; a escalada é narrada.
 
 ---
 
@@ -662,8 +608,9 @@ O relógio começa em 14:05:00. Antes da queda, ele anda 1 s por segundo; depois
 | 3,0 s (junto) | O celular simulado abre no canto inferior esquerdo com a mensagem ao síndico. Clique "Sim, estamos sem luz" para mostrar a confirmação, ou deixe correr. |
 | 3,0 s + 15 s | Sem resposta do síndico (5 min simulados): o fluxo segue com sensores e relatos; o painel de incidente e o log dizem isso. |
 | 3,6 s + 0,9 s × i | 11 relatos de moradores aparecem dentro da área. |
-| fim do passo 6 | `POST /ocorrencias → 201`. Os badges "1" aparecem, a linha nova entra na concessionária e "Religar trecho" é habilitado. |
-| fim do passo 6 + 90 s | Se ninguém clicou "Aceitar" na tela 3, o agente reenvia a demanda e avisa o síndico (ao vivo). Narre: "sem resposta em 2 h, mais 2 h por ser crise, escala para ANEEL e Procon". Para mostrar a escalada, aperte "Avançar até o prazo (demo)": a ocorrência vira "escalada" e a reclamação fica pronta (não é enviada). No pitch, mostre um dos dois caminhos: aceitar antes, ou deixar escalar. |
+| fim do passo 6 | `POST /ocorrencias → 201`. Os badges "1" aparecem, o protocolo entra no relatório e no dossiê, e "Religar trecho" é habilitado. |
+| fim do passo 6 + 90 s | Sem aceite da distribuidora, o agente reenvia a demanda e avisa o síndico (log e linha do tempo). Narre: "sem resposta em 2 h, mais 2 h por ser crise, escala para ANEEL e Procon". |
+| depois | Relatório → "Montar dossiê de ressarcimento". Mostre: edite um prejuízo (o total muda), "Gerar pedido", "Entrar na ação conjunta" (4 de 9) e os casos semelhantes, dizendo que são exemplos ilustrativos. |
 | "Religar trecho" | Os pontos voltam, um a cada 80 ms (`energia_voltou`). O relatório fecha com a duração. O celular mostra "energia voltou". |
 
 O cenário é determinístico (seed fixa). Os dados reais do cenário são o vento máximo de 60,4 km/h no Vidigal (Alerta Rio, 29/07/2026) e a ausência de chuva (0,0 mm). Tudo o mais é simulado: os trechos, os 18 pontos, o chamado 1746 a 300 m (confira no arquivo real antes da demo), o protocolo e o histórico de confirmações. **Não cite o INMET** enquanto ele estiver fora do ar. A chuva vem da estação Laranjeiras do Alerta Rio (código 31).
@@ -689,8 +636,7 @@ O cenário é determinístico (seed fixa). Os dados reais do cenário são o ven
 | Ação recomendada | `acao_recomendada` (texto do agente, seguindo a regra de árvores da seção 4.7) |
 | Acionamentos | `acionamentos[]` e a resposta `201 {protocolo, recebido_em}` |
 | Selo de confirmação, caixa e timeline | `causa_confirmada`, `confirmado_por` (sindico, foto_sindico, foto_morador, concessionaria), `evidencia_url`, `confirmado_em` (v1.1), via `PATCH /ocorrencias/{id}` |
-| Centro de operações: fila, detalhe e KPIs | `GET /ocorrencias` (todas do dia); prioridade calculada no front a partir de `gravidade.moradores_com_equipamento_medico`, `abrangencia.predios_afetados` e `autonomia_restante_min` |
-| Aceitar, Despachar, Fechar | `PATCH /ocorrencias/{id}`: `status` em_atendimento ou resolvida, `causa_confirmada`, `confirmado_por=concessionaria`, `confirmado_em`. A equipe despachada é só estado de tela (simulado) |
+| Ressarcimento | v1.3 proposta (`04` §6g): `GET`/`PATCH /dossies/{ocorrencia_id}`, `GET /acao-conjunta/{incidente_id}`, `POST .../adesao`, `GET /casos-semelhantes`, WebSocket `acao_conjunta_atualizada`. Até a validação, o dossiê lê a ocorrência (`GET /ocorrencias/{id}`) e o resto é estado local rotulado |
 | Mensagem ao síndico | `notificar_condominio` (canal WhatsApp, 1 por prédio; simulado no front) com o link de `POST /relatos`; a resposta entra como confirmação de peso alto (ver lacuna 7 da seção 9) |
 | SLA e escalonamento | a partir do `recebido_em` do 201: aos 30 min sem aceite, reenvio por `enviar_ocorrencia` e aviso por `notificar_condominio`; aos 2 h (+ até 2 h em crise: >20% dos trechos fora ou alerta de temporal do Alerta Rio), `status=escalada` (v1.1) e `preparar_escalonamento` (orgao aneel e procon, motivo sem_resposta) |
 | Trechos com queda recorrente (P2) | contagem das ocorrências com `causa_confirmada` por `trecho_id` nos últimos 90 dias (no MVP, fixa no mock) |
@@ -722,7 +668,7 @@ O cenário é determinístico (seed fixa). Os dados reais do cenário são o ven
 - [ ] Nenhuma tela diz "remoção de árvore" como ação. A Comlurb aparece com "desobstrução e poda".
 - [ ] Os nomes de ferramenta no raciocínio são os do prompt do agente.
 - [ ] `prefers-reduced-motion` desliga as animações.
-- [ ] (Superado pela regra oficial: vale o deploy público com tiles OSM online; offline só como reserva do palco.) Funciona offline em modo demo: tiles locais em `/front/public/tiles`, dados do cenário em cache. Com o Wi-Fi desligado, o mapa real aparece igual.
+- [ ] (Superado pela regra oficial: vale o deploy público com tiles OSM online e atribuição; offline só como reserva do palco.)
 
 ### Mapa
 - [ ] Ao abrir: mapa real escuro de Laranjeiras, com ruas legíveis; 63 pontos ciano e 7 losangos de âncora nas ruas da tabela; a estação Alerta Rio marcada; atribuição OSM visível; KPI "pontos sem energia" = 0.
@@ -744,19 +690,15 @@ O cenário é determinístico (seed fixa). Os dados reais do cenário são o ven
 - [ ] "Confirmar: árvore na rede" muda o selo para verde, o anel para ✓ e o placar para 24/30, adiciona o evento verde na linha do tempo e envia o PATCH.
 - [ ] "Não foi isso" → escolher "Poste caído" muda o título para "Queda por poste caído" e mostra a nota de erro do agente.
 
-### Concessionária (centro de operações)
-- [ ] O rótulo "SIMULAÇÃO · API MOCKADA" e a faixa de obra estão sempre visíveis.
-- [ ] A ocorrência do vendaval entra no topo da fila como "Crítica", com o flash, até 300 ms depois do `POST`.
-- [ ] A fila ordena por equipamento médico, prédios e autonomia, e as fechadas ficam em "Fechadas hoje".
-- [ ] O cronômetro sai de 30:00 e zera em 90 s reais; aí o agente reenvia e avisa o síndico (eventos no log e na linha do tempo), sem escalar, e o cronômetro passa a 3:30:00.
-- [ ] "Avançar até o prazo (demo)" leva a 4 h: o status vira "Escalada", o alerta "Sem resposta em 4 h (2 h + 2 h de crise)" aparece e o relatório mostra "reclamação pronta".
-- [ ] Abaixo do anel aparece "(teto sem confirmação)".
-- [ ] "Aceitar" para o cronômetro e muda o tempo médio de resposta; "Despachar equipe" registra a equipe na linha do tempo.
-- [ ] "Fechar com causa real" muda o selo do relatório para "✓✓ Confirmada pela concessionária".
-- [ ] A ação recomendada fala em desobstrução e poda, nunca em remoção.
-- [ ] Os KPIs batem com o cenário: 3 ocorrências, 9 prédios sem energia durante a queda, 217 cons·h com a conta visível.
-- [ ] Sem rolagem lateral em 1920, 1440, 1280 e 390 px.
-- [ ] (P2) Trechos com queda recorrente e saúde dos sensores aparecem com o selo "P2" e "simulado".
+### Ressarcimento
+- [ ] Antes da queda, a aba mostra o estado vazio; depois do `POST`, o badge "1" aparece e o botão do relatório leva ao dossiê.
+- [ ] A linha do tempo do dossiê bate com a do relatório (inclui a confirmação do síndico quando houver).
+- [ ] Editar um valor ou desmarcar um item muda o total na hora; "Adicionar" inclui um item novo.
+- [ ] Os 4 degraus avançam em ordem, cada um com hora e "(simulado)" e um evento no log.
+- [ ] "Entrar na ação conjunta" muda para 4 de 9 e o seu bloco fica verde.
+- [ ] Caso semelhante real tem número, tribunal e link, sob o rótulo "Amostra de casos públicos, coletada à mão; não é aconselhamento jurídico"; sem amostra, o cartão diz "EXEMPLO", sem processo nem desfecho. Nenhuma "semelhança N%". Nenhum texto dá orientação jurídica.
+- [ ] Os campos de prejuízo começam em branco; "Preencher exemplo (demo)" coloca os valores rotulados.
+- [ ] Não há aba nem tela da distribuidora.
 
 ### Estou sem luz
 - [ ] Um toque → GPS → enviado em até 3 s com GPS liberado.

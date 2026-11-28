@@ -23,7 +23,7 @@
 | 12h30 | **Checkpoint 1**: merge na `main` na ordem contratos → back → agente → front; rodar o fluxo no deploy; tag `v0.1` | Link público mostra queda → relatório |
 | 13h–14h | Agente → `POST /ocorrencias` (trilha de prova) → `montar_dossie` → `propor_acao_conjunta` → `preparar_pedido_ressarcimento`; mensagem simulada ao síndico | Queda gera dossiê e proposta de ação conjunta |
 | 14h | **Checkpoint 2** + corte de escopo + tag `v0.2` + **primeira entrega no formulário** (repo + deploy) | Formulário enviado |
-| 14h–15h | `buscar_casos_semelhantes` lendo a amostra do Plácido em `/data` (ou devolvendo `exemplo: true`) | Casos aparecem no dossiê, reais ou rotulados "exemplo" |
+| 14h–15h | `buscar_casos_semelhantes` lendo o recorte de `jurisprudencia.csv` em `/data`, por `categoria` (ou devolvendo `exemplo: true` se vazio) | Casos reais aparecem no dossiê, com link |
 | 14h–16h30 | Ponta a ponta no deploy; seção "Arquitetura" e "Como a IA foi usada para construir" do README | Alguém de fora testa sozinho |
 | 16h30 | **Code freeze**, tag `v1.0` | |
 | 16h30–17h | README final; **entrega final** no formulário | Antes das 17h |
@@ -48,10 +48,10 @@
 
 | Hora | O que fazer | Pronto quando |
 |---|---|---|
-| 11h30–12h15 | React com as abas mapa, relatório, **dossiê**, **ação conjunta** e "Estou sem luz" lendo um mock local dos contratos; mapa Leaflet com os 7 trechos | Queda no mock pinta os pontos de âmbar |
+| 11h30–12h15 | React com as abas mapa (`#mapa`), relatório (`#rel`), **ressarcimento** (`#dos`: dossiê e ação conjunta) e "Estou sem luz" (`#mob`) lendo um mock local dos contratos; mapa Leaflet com os 7 trechos | Queda no mock pinta os pontos de âmbar |
 | 12h15–12h30 | Build do front no deploy, com o Samuel | Link público abre o mapa |
 | 12h30–14h | Relatório (causa, anel, "(teto sem confirmação)", barras, "Por quê", ação); página "Estou sem luz" (GPS, endereço, nunca IP) | Relato aparece no mapa |
-| 14h–15h30 | **Tela Dossiê** (medido, campos de danos do síndico, selo, casos semelhantes com o rótulo "amostra" ou "exemplo", escada de reclamação) e **tela Ação conjunta** ("9 prédios… agir juntos?", adesão com um toque, dossiê conjunto); celular simulado do síndico rotulado "SIMULAÇÃO". **Não construir o centro de operações** | Fluxo completo no deploy |
+| 14h–15h30 | **Aba Ressarcimento (`#dos`, `07` §5)**, que junta a tela Dossiê (medido, danos em branco do síndico, selo, escada de reclamação, casos semelhantes reais com o rótulo "Amostra de casos públicos, coletada à mão") e a tela Ação conjunta ("9 prédios… agir juntos?", adesão com um toque, dossiê conjunto); celular simulado do síndico rotulado "SIMULAÇÃO". **Não construir o centro de operações** | Fluxo completo no deploy |
 | 15h30–16h30 | Capturas das 4 telas e GIF para o README; vídeo opcional de até 60 s gravado do deploy | Imagens no repositório |
 
 Corte, se atrasar: primeiro o notebook-sensor (fica o botão), depois o painel "Aprendizado do agente", depois os casos semelhantes (ficam como placeholder "exemplo"). Dossiê e ação conjunta não saem.
@@ -63,7 +63,7 @@ Corte, se atrasar: primeiro o notebook-sensor (fica o botão), depois o painel "
 | Hora | O que fazer | Pronto quando |
 |---|---|---|
 | 11h30–12h30 | Baixar no navegador o que falta da ANEEL (interrupções 2026 e limites de DEC/FEC da Light; links em `dataset/README.md`); os ZIPs passam de 100 MB e ficam fora do git (só o recorte da Light, feito hoje, vai para `/data`); o CSV de limites é pequeno e vai para `dataset/` | Status do README do dataset atualizado |
-| 12h30–13h30 | **Casos semelhantes:** coletar à mão 3 a 5 decisões públicas reais sobre dano por falta de energia no Rio (número do processo, tribunal, data, resumo, tipo de dano, resultado, link) e salvar em `/data` com commit. Sem scraping; nunca inventar. Se não achar, avisar o Samuel para usar o placeholder "exemplo" | Amostra em `/data` ou placeholder combinado |
+| 12h30–13h30 | **Casos semelhantes:** a amostra já existe (13 decisões em `dataset/jurisprudencia.csv`, PR #1). Revisar os limites em `jurisprudencia.md`, completar números mascarados pela consulta do TJRJ se der, e fazer o recorte em `/data` com commit. Sem scraping; nunca inventar | Recorte em `/data` |
 | 13h30–14h | README: problema com números e fontes, "Real vs. simulado", "O que veio pronto", Trilha 2 e o time (estrutura em `12`) | Primeira versão para a entrega das 14h |
 | 14h–15h30 | Usuário com nome: frase do síndico e quanto custa hoje, **com autorização** (nada estimado); decidir 30 ou 40 unidades por prédio e alinhar o KPI de DEC | Seção do usuário no README |
 | 15h30–16h30 | Seguir o teste em 3 passos do README no deploy, sozinho, como jurado; corrigir o que travar | Teste feito |

@@ -1,6 +1,6 @@
 # 05 · Motor de causa (resumo para implementar)
 
-> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+> **PIVÔ (28/11, 11h50):** o motor não muda, mas o papel dele muda: ele é o **"por que isso fortalece seu caso"**. A causa `arvore` com vento medido e pedidos de poda no 1746 vira evidência contra a defesa de força maior (vegetação na rede é fortuito interno, TJRJ, J08); as regras R2 (manutenção programada) e R3 (falha local) filtram o que não tem pedido contra a distribuidora. A causa e a confiança entram no dossiê com as fontes, e a categoria é um filtro de `buscar_casos_semelhantes`. Ver `13` §3 (0). Resumo em `13-pivo-prova-e-acao-conjunta.md`.
 
 **Para quem é este arquivo:** o Claude do Samuel, que implementa o motor, e o do Ichiro, que liga o agente a ele. A matemática completa, a procedência de cada número e o plano de calibração estão em `05b-metodologia-motor-de-causa.md`. Aqui está o que é preciso para construir e testar. Fórmulas não aparecem na tela; ficam na metodologia e no README.
 

@@ -2,14 +2,15 @@
 
 **Para quem é este arquivo:** o time e o Claude que ajudar a ajustar o deck **depois do code freeze (16h30)**. Regra oficial: os 5 finalistas apresentam às **18h30**, em **6 minutos cravados**, mais perguntas. Pesos da banca: Impacto 30, Fluxo agêntico 20, Produto 15, Engenharia 15, Ideia 10, Apresentação 10; empate vai para Impacto. Por isso o usuário com nome (o síndico) e o agente decidindo os passos ganham tempo de palco.
 
-Deck: https://claude.ai/artifact/9RptzSWb69UWQwc4cNApN3 (11 slides, visual escuro com âmbar #FFB627 e ciano #4CC9F0). Editar esse deck, não criar outro. Tempo: 6 minutos cravados (regra oficial).
+Deck: o deck do time (link privado, fora do repositório; 11 slides, visual escuro com âmbar #FFB627 e ciano #4CC9F0). Editar esse deck, não criar outro. Tempo: 6 minutos cravados (regra oficial).
 
 ## Regras de palco
 
 - Sem "fase 1" e "fase 2". Mostrar o que funciona hoje e fechar com a visão.
 - Tudo o que é simulado é dito como simulado: sensores, quedas, protocolo, chamado 1746 a 300 m, histórico de confirmações.
 - Dados reais da demo: vento de 60,4 km/h no Vidigal e 0,0 mm de chuva, Alerta Rio, 29/07/2026. **Não citar o INMET.**
-- A API da concessionária é "a nossa proposta, mockada". Hoje o relatório sai pelos canais atuais.
+- A concessionária é destinatária: o aviso é mock rotulado e o protocolo entra na prova.
+- Casos semelhantes: são reais, com link; dizer "decisões públicas", nunca "a Light perdeu" (só J01 e J13 nomeiam a Light). Os prazos da ANEEL vêm de resumo do IDEC (grupo B).
 - Não prometer previsão de volta; não prometer valor de ressarcimento.
 - Masset é "um canal possível", não parceira.
 
@@ -25,10 +26,11 @@ Deck: https://claude.ai/artifact/9RptzSWb69UWQwc4cNApN3 (11 slides, visual escur
 | demo (notas) | Passo 1 "Prevenção: mapa de risco… modelador" e "ESP32" | Tirar: prevenção não foi construída; o sensor do palco é o notebook |
 | voz | "recebe a causa provável, a previsão de volta e o caminho do ressarcimento" | "recebe a causa provável, o protocolo e o caminho do ressarcimento" |
 | negocio | "Sensor de R$100 a R$500 por prédio e R$50 a R$200 por mês" | "A partir de R$100 por mês em Laranjeiras, proporcional ao valor do m² do bairro (de R$60 a R$180), sensor em comodato, piloto grátis de 3 meses (estimativas)" |
-| negocio | Sem canal | Acrescentar "via administradoras; seguradoras ajudam a pagar" |
+| negocio | Sem canal | Acrescentar "via administradoras; advogados e associações parceiros recebem casos com prova; seguradoras podem ajudar a pagar" |
+| (todos) | Centro de operações, "API para a concessionária", concessionária como cliente | Tirar: a concessionária é destinatária (pivô) |
 | (novo) | Não há slide do produto completo | Depois da demo: "O que vocês viram funcionando é o núcleo. Aqui está o produto completo." + o mapa de `00-escopo-completo.md` resumido (Construído / Mostrado / Documentado) |
 | (novo) | Não há slide "Como construímos" | Uma linha: código escrito no dia com Claude Code a partir da especificação; o que veio pronto está declarado no README |
-| (novo) | Não há slide de mercado | Slide TAM/SAM/SOM do Cenário 2: R$526 mi / R$47 mi / R$1,1 mi, "estimativa" |
+| (novo) | Não há slide de mercado | Slide TAM/SAM/SOM do Cenário 1 (condomínios via administradoras): R$393 mi / R$41 mi / R$480 mil, "estimativa"; parceiros jurídicos e seguradoras como upside sem número (ver `10`) |
 | time | Samuel "Simulador, agente, APIs" | Ichiro: PO/PM, agente e integração. Plácido: dados, backtest e números. Samuel: back e motor de causa. Luiz: front |
 | sindico | Citação e números em branco | Manter os cartões com o texto "preencher após entrevista"; o Ichiro faz a entrevista e preenche (nunca estimar) |
 | frentes | Prevenção como lista | Manter, mas dizer "visão" na fala |
@@ -42,7 +44,7 @@ A demo roda **no deploy público**, ao vivo. Frase-tese: **"Um prédio sozinho n
 | 0:00–0:40 | Ichiro | Problema + usuário | "Em julho, um vendaval deixou 1,1 milhão de clientes da Light sem luz. [Nome do síndico, com autorização] é síndico em Laranjeiras: [como resolve hoje] e [quanto custa]. Bomba, elevador e portão queimados quase nunca são ressarcidos, porque falta prova e falta fôlego." (preencher após a entrevista; nunca estimar) |
 | 0:40–1:00 | Ichiro | Solução | "O [Nome] é um registro independente da energia para o condomínio. Um sensor por trecho mede a queda; um agente transforma isso em prova e junta os prédios atingidos." |
 | 1:00–2:15 | Luiz na tela, Ichiro narra | Mapa no deploy; tirar o carregador; "Estou sem luz" no celular; mensagem simulada ao síndico | "O sensor mede na hora. O síndico confirma com um toque e repassa o link. Agora o agente trabalha, ao vivo." |
-| 2:15–2:50 | Samuel | Raciocínio do agente e relatório | "Agenda, trechos juntos, vento de 60,4 km/h no Vidigal, chamado de árvore: árvore na rede, 85%, com as fontes. A ocorrência e o protocolo vão para a concessionária e entram na trilha de prova." |
+| 2:15–2:50 | Samuel | Raciocínio do agente e "Por que isso fortalece seu caso" | "Agenda, trechos juntos, vento de 60,4 km/h no Vidigal, chamado de árvore: árvore na rede, 85%, com as fontes. E isso importa para o caso: o tribunal do Rio já tratou vegetação na rede como risco da própria distribuidora, não como força maior. Se fosse só este prédio, o agente diria: é interno, chame o eletricista. O protocolo vai para a concessionária e entra na prova." |
 | 2:50–3:50 | Luiz e Ichiro | **Dossiê** e **Ação conjunta** | "Para cada prédio, o dossiê do prejuízo: hora, duração, causa, protocolo, e o síndico lista os danos. O agente acha casos parecidos e vê que 9 prédios caíram na mesma queda: agir juntos? Um toque e o dossiê vira conjunto." |
 | 3:50–4:20 | Ichiro | Escada | "Primeiro o caminho administrativo: pedido de ressarcimento, ouvidoria, ANEEL, Procon. Se não resolver, o dossiê conjunto vai para um advogado ou associação parceira. Nós não somos advogados: entregamos a prova." |
 | 4:20–5:10 | Plácido | Negócio e mercado | "Quem paga é o condomínio, via administradora: a partir de R$100 por mês. Parceiros jurídicos recebem casos com prova pronta. Outras concessionárias, com menos controle regulatório, são roadmap; hoje defendemos a prova e a ação conjunta." (TAM/SAM/SOM como estimativa) |
@@ -54,11 +56,12 @@ Se passar de 6:00, corta-se primeiro "Como construímos" (vira uma frase), depoi
 ## Perguntas prováveis da banca (resposta curta primeiro)
 
 - **Isso é advocacia? (Ichiro)** Não. Medimos, organizamos a prova e preparamos os pedidos administrativos, que o síndico envia. O judicial é do advogado ou da associação parceira; não damos conselho jurídico nem captamos cliente.
-- **Os casos semelhantes são reais? (Plácido)** Só decisões públicas coletadas à mão, com o link. Onde a amostra não tem caso, a tela diz "exemplo".
+- **Os casos semelhantes são reais? (Plácido)** Sim: 13 decisões públicas, lidas uma a uma na fonte, com link. Limites ditos na hora: a maioria tem o número parcial (a fonte gratuita mascara), só duas nomeiam a Light, não há STJ verificado. O agente aponta semelhança; não prevê resultado.
+- **Para o síndico, importa por que a luz caiu? (Ichiro)** Importa para o caso. A distribuidora alega força maior; árvore na rede, poda pedida no 1746 e quedas repetidas no trecho mostram risco da própria atividade. E o motor filtra o que não tem pedido: se só um prédio caiu, é interno, e o agente não abre reclamação.
 - **Por que não vender para a Light? (Ichiro)** Porque o prejuízo é do condomínio, e é ele quem precisa da prova. A Light vira destinatária da reclamação; outras concessionárias são roadmap.
 
-- **Quem paga? (Plácido)** O condomínio, via administradoras, pelo monitoramento, pela prova para ressarcimento e pelo plano de bateria. Referência de R$100/mês em Laranjeiras, proporcional ao m² do bairro (piso R$60, teto R$180), com sensor em comodato e piloto grátis de 3 meses (estimativas, validando com síndicos). Seguradoras podem dar desconto.
-- **Por que não falar direto com a Light? (Ichiro)** Porque o condomínio precisa de um registro que não dependa da concessionária. O relatório vai para ela agir e fica guardado de forma independente; sem resposta, embasa ANEEL e Procon. Funciona com qualquer distribuidora.
+- **Quem paga? (Plácido)** O condomínio, via administradoras, pelo monitoramento e pela prova para ressarcimento. Referência de R$100/mês em Laranjeiras, proporcional ao m² do bairro (piso R$60, teto R$180), com sensor em comodato e piloto grátis de 3 meses (estimativas, validando com síndicos). Seguradoras podem dar desconto.
+- **Por que não falar direto com a Light? (Ichiro)** Porque o condomínio precisa de um registro que não dependa da concessionária. O aviso vai para ela e o protocolo fica guardado de forma independente; sem resposta, embasa ouvidoria, ANEEL e Procon. Funciona com qualquer distribuidora.
 - **Os sensores existem? (Samuel)** Sim, peças de prateleira: ESP32 com ZMPT101B ou PZEM-004T, R$100 a R$150 (estimativa). No palco o notebook faz o papel do sensor e fala o mesmo contrato `POST /eventos`, então o sensor real se pluga sem mudar o back. Falta o `last_gasp` por LoRa ou 4G, porque o Wi-Fi cai junto com a luz.
 - **Os dados são reais? (Plácido)** O contexto é real e público: ANEEL, 1746 e Alerta Rio. As quedas ao vivo são simuladas, porque não existe feed público de quedas; é esse o buraco que o produto preenche.
 - **Como o agente chega em 85%? (Samuel)** Um motor estatístico calcula, não o LLM: regras duras, Naive Bayes com prior por trecho vindo da ANEEL e do 1746, e contagens que aprendem com cada causa confirmada. O motor deu 97,6%; mostramos 85% porque há um teto até haver foto ou confirmação da concessionária.

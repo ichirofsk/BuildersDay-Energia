@@ -1,6 +1,6 @@
 # CLAUDE.md — [Nome] · Builders Day 1565 × Taicor
 
-> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+> **PIVÔ (28/11, 11h50), já incorporado neste arquivo:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório são a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build; a concessionária é destinatária da reclamação. Resumo em `docs/13-pivo-prova-e-acao-conjunta.md`, que prevalece onde ainda houver conflito.
 
 > Versão revisada na pasta `docs/` (revisão final, madrugada de 28/11/2026). Vai na raiz do repositório. Antes deste arquivo, leia `docs/readmefirst.md`. As decisões em aberto da revisão foram fechadas pelo Ichiro em 28/11 (ver `docs/readmefirst.md` §9); só o nome do produto fica para o time decidir.
 
@@ -8,20 +8,27 @@
 
 Idioma do projeto: português (código, commits, textos de tela e relatórios do agente).
 
-Fontes da verdade: a pasta `docs/` consolida tudo (comece por `readmefirst.md`). Onde houver conflito, vale a seção "Decisões fechadas" do `readmefirst.md`, depois a seção "Versão final" do PRD:
-- PRD: https://claude.ai/artifact/5oJHitvGzSZpZDPG6Z9DVM
-- Documentação técnica: https://claude.ai/artifact/PSxJ1Ndh3sDYWW6UZn6FYD
-- Roteiro do dia e do pitch: https://claude.ai/artifact/LTyWLWpRA3T9dC5CkwR81m
+Fontes da verdade: a pasta `docs/` consolida tudo (comece por `readmefirst.md`, depois `13-pivo-prova-e-acao-conjunta.md` e `passo-a-passo.md`). Ordem de precedência: regras oficiais do evento (`readmefirst.md` §2) → `13` (pivô) → "Decisões fechadas" do `readmefirst.md` → este arquivo → o `.md` da parte → `/contracts` para nomes de campo. Os docs originais (PRD, Documentação, Roteiro) são privados do time, ficam fora do repositório e estão desatualizados em relação ao pivô; não citar os links deles no README nem na tela.
 
 ---
 
 ## 1. Resumo do projeto
 
-Falta de luz é crônica na Zona Sul do Rio, e quem mora lá não sabe o que aconteceu, quanto vai durar nem como provar o prejuízo. O produto é um **registro independente da qualidade da energia**, agnóstico de concessionária (Light, Enel ou qualquer outra). O MVP começa em **Laranjeiras**, que tem rede aérea.
+Falta de luz é crônica na Zona Sul do Rio. O prejuízo (bomba, elevador, portão, eletrodomésticos queimados, comida perdida, gerador alugado) cai no condomínio e no morador e quase nunca é ressarcido, porque falta prova e falta fôlego. O produto é **a prova da falta de luz, para o condomínio**: um **registro independente da qualidade da energia**, agnóstico de concessionária (Light, Enel ou qualquer outra). O MVP começa em **Laranjeiras**, que tem rede aérea.
+
+**O cliente é o condomínio, via administradora.** A concessionária é **destinatária** da reclamação, não cliente.
+
+O fluxo agêntico, do sinal à ação:
+```
+sensor + síndico + relatos → detecção e causa → relatório (com o aviso à concessionária e o protocolo)
+  → (1) dossiê do prejuízo → (2) casos semelhantes → (3) ação conjunta entre prédios
+  → (4) escada de reclamação: ressarcimento → ouvidoria → ANEEL/Procon → advogado ou associação parceira
+```
+O agente decide os passos (quais prédios entram na ação conjunta, quais casos são parecidos, em que degrau o caso está, o que falta de prova). **Quem decide agir é o síndico.** O produto nunca dá parecer jurídico nem capta cliente (regras da OAB).
 
 Duas frentes, ligadas por aprendizado:
-- **Prevenção:** mapa de risco, poda priorizada, alertas de desgaste, dimensionamento da bateria do prédio.
-- **Remediação:** detecção, diagnóstico da causa, relatório, acionamento da concessionária e da Comlurb, prova para ressarcimento. Sem resposta, o caso escala para ANEEL e Procon.
+- **Prevenção (visão, fora do build):** mapa de risco, poda priorizada, alertas de desgaste, dimensionamento da bateria do prédio.
+- **Remediação e prova (o build):** detecção, diagnóstico da causa, relatório, aviso à concessionária e pedido à Comlurb, dossiê do prejuízo, ação conjunta e escada de reclamação.
 
 Cada queda remediada recalibra a prevenção (risco do trecho, prioridade de poda, limiares de desgaste, tamanho da bateria).
 
@@ -32,9 +39,9 @@ Três fontes de verdade do produto:
 | Relato gratuito | Link web, sem app, um toque em "Estou sem luz" | Abrangência em tempo real; voz para quem não paga |
 | Dados públicos | ANEEL, 1746, Alerta Rio (chuva e vento), agenda da concessionária. O INMET ficou fora do ar e não é citado | Prior por trecho e evidências de causa |
 
-Quem paga: o condomínio, desde o dia 1. A concessionária entra depois, pelos dados. No pitch não se fala em "fase 1" e "fase 2".
+Quem paga: o condomínio, desde o dia 1, via administradora (assinatura por R$/m²). Parcerias com advogados e associações de consumidores recebem casos com prova organizada (modelo depois do evento, dentro das regras da OAB). Vender para a Light está fora; outras concessionárias são roadmap, não moat. No pitch não se fala em "fase 1" e "fase 2".
 
-## 2. Escopo congelado do MVP (27/11/2026)
+## 2. Escopo congelado do MVP (27/11/2026, revisto no pivô de 28/11)
 
 O escopo está fechado. Nada entra sem o time concordar no evento. Claude não deve sugerir funcionalidades novas.
 
@@ -46,9 +53,9 @@ O escopo está fechado. Nada entra sem o time concordar no evento. Claude não d
 3. Agrupador: junta quedas próximas e classifica falha de rede (vários prédios) ou falha local (um prédio só).
 4. Agente: cruza com Alerta Rio, vento e 1746, chama o motor de causa (seção 7), que dá a probabilidade de cada categoria, e escreve o relatório.
 5. Relatório de ocorrência: local, início, abrangência, causa e evidências, gravidade (inclui morador com equipamento médico), autonomia restante, ação recomendada.
-6. Acionamento: `POST /ocorrencias` para a API **mockada** da concessionária e pedido à Comlurb quando a causa for `arvore`.
+6. Aviso como trilha de prova: `POST /ocorrencias` para a API **mockada** da concessionária (o protocolo entra no dossiê) e pedido à Comlurb quando a causa for `arvore`.
 7. Mapa ao vivo: pontos por status, polígono da área afetada, relatos como "pontos humanos".
-8. ~~Painel da concessionária~~ (pivô de 28/11: sai do build o centro de operações; no máximo uma lista simples de ocorrências recebidas). **Entram:** tela Dossiê do prejuízo, tela Ação conjunta, Casos semelhantes (amostra real coletada à mão ou placeholder "exemplo") e Escada de reclamação. Ver `docs/13-pivo-prova-e-acao-conjunta.md`.
+8. **Tela Dossiê do prejuízo** (medido pelo sensor, campos de danos preenchidos pelo síndico, selo "registro independente"), **tela Ação conjunta** ("9 prédios dos trechos 07 e 08 ficaram sem luz na mesma queda. Agir juntos?", adesão com um toque, dossiê conjunto), **Casos semelhantes** (amostra real coletada à mão ou placeholder "exemplo") e **Escada de reclamação** no relatório. Spec em `docs/13-pivo-prova-e-acao-conjunta.md` e `docs/07-front-prototipo.md`. O centro de operações da concessionária **não** é construído; se já existir, fica no máximo uma lista simples de ocorrências recebidas.
 9. Página "Estou sem luz": um toque, GPS do navegador, endereço digitado se o GPS for negado, **nunca IP**, um relato por aparelho por ocorrência, aviso de LGPD.
 
 **Dentro (P1, só se o P0 estiver pronto às 14h):** backtest do vendaval de 29/07/2026 (Plácido + Samuel), confirmação da queda pelo síndico (uma mensagem por prédio, simulada e rotulada; detalhe em `docs/02-solucao.md`), relatório pronto para canais atuais.
@@ -57,9 +64,9 @@ O escopo está fechado. Nada entra sem o time concordar no evento. Claude não d
 
 **A queda da demo derruba os trechos `trafo-lrj-07` e `trafo-lrj-08`**, nas posições definidas em `docs/07-front-prototipo.md`. Simulador, notebook-sensor, seeds e respostas em cache usam esses dois trechos.
 
-**Ordem de corte se atrasar:** (1) notebook-sensor, fica o botão "derrubar trecho X"; (2) backtest ao vivo, vira resultado no README ou some; (3) pedido à Comlurb, fica só a concessionária.
+**Ordem de corte se atrasar:** (1) notebook-sensor, fica o botão "derrubar trecho X"; (2) backtest ao vivo, vira resultado no README ou some; (3) painel "Aprendizado do agente"; (4) casos semelhantes viram o placeholder "exemplo"; (5) pedido à Comlurb, fica só a concessionária. **Dossiê e ação conjunta não saem.**
 
-**Fora:** integração real com concessionária ou Comlurb, hardware real, 4G ou LoRa de verdade, login, cobrança, multi-tenant, app mobile, previsão com modelo treinado, pedido formal à ANEEL, detecção de "energia limpa".
+**Fora:** centro de operações da concessionária (fila, SLA visual, despacho, KPIs, mapa de calor), envio real de pedidos administrativos, parecer jurídico, petição, integração real com concessionária ou Comlurb, hardware real, 4G ou LoRa de verdade, login, cobrança, multi-tenant, app mobile, previsão com modelo treinado, pedido formal à ANEEL, detecção de "energia limpa".
 
 ## 3. Stack
 
@@ -76,17 +83,18 @@ Stack definida no roteiro. Não trocar durante o evento.
 
 Estrutura do monorepo:
 ```
-/backend    ingestão, agrupador, agente, acionador, mocks da concessionária e da Comlurb
-/front      mapa, painel da concessionária, página "Estou sem luz" (spec: docs/07-front-prototipo.md)
+/backend    ingestão, agrupador, agente, acionador, dossiê, ação conjunta, casos semelhantes, mocks da concessionária (destinatária) e da Comlurb
+/front      mapa, relatório com escada de reclamação, Dossiê, Ação conjunta, página "Estou sem luz" (spec: docs/07-front-prototipo.md)
 /sensor     simulador e página do notebook-sensor
 /contracts  schema compartilhado e exemplos (criados no evento a partir da seção 5)
-/data       snapshots das fontes públicas e fontes citadas
-/docs       a pasta Legacy/docs (readmefirst, specs, prompt, metodologia), menos este CLAUDE.md, que fica na raiz. Os dados brutos (Legacy/dataset) ficam fora do git
+/data       recortes do dia das fontes públicas e a amostra de casos semelhantes (coletada à mão)
+/docs       a especificação (readmefirst, 13, passo-a-passo, specs, ideias do prompt, metodologia); este CLAUDE.md fica na raiz
+/dataset    dados brutos de até 100 MB, como vieram dos portais (os ZIPs grandes da ANEEL ficam fora do git)
 ```
 
 ## 4. Arquitetura e donos
 
-Fluxo: sensores e relatos → ingestão → agrupador → (se falha de rede) agente busca clima e 1746 → relatório → acionador → API mock da concessionária e Comlurb → painel. O estado ao vivo vai para o mapa pelo canal de tempo real. Tudo o que é mock aparece rotulado como mock.
+Fluxo: sensores, síndico e relatos → ingestão → agrupador → (se falha de rede) agente busca clima e 1746 → motor de causa → relatório → acionador (API mock da concessionária e Comlurb; o protocolo vira prova) → dossiê de cada prédio → casos semelhantes → proposta de ação conjunta → escada de reclamação. O estado ao vivo vai para o mapa pelo canal de tempo real. Tudo o que é mock aparece rotulado como mock.
 
 | Componente | Responsabilidade | Entrada → saída | Dono |
 |---|---|---|---|
@@ -95,12 +103,13 @@ Fluxo: sensores e relatos → ingestão → agrupador → (se falha de rede) age
 | Ingestão | Recebe eventos, guarda o estado de cada ponto, publica no tempo real | Eventos → estado ao vivo | Samuel |
 | Agrupador | Junta quedas próximas e classifica rede vs. local | Quedas → incidente | Samuel |
 | Agente de diagnóstico | Chama ferramentas, estima causa e confiança, escreve o relatório | Incidente → relatório | Samuel (código) + Ichiro (prompt) |
-| Acionador | `POST /ocorrencias` e pedido à Comlurb; plano B gera texto para os canais atuais | Relatório → ocorrência | Samuel |
-| API mock da concessionária | Recebe e lista ocorrências | POST → lista | Samuel (rota) + Luiz (painel) |
-| Mapa ao vivo | Pontos por status, área afetada, relatório | Tempo real → tela | Luiz |
-| Painel da concessionária | Outro visual, rotulado "simulação" | `GET /ocorrencias` → tela | Luiz |
+| Acionador | `POST /ocorrencias` e pedido à Comlurb; plano B gera texto para os canais atuais | Relatório → ocorrência e protocolo | Samuel |
+| API mock da concessionária | Destinatária: recebe a ocorrência e devolve o protocolo | POST → protocolo | Samuel |
+| Dossiê e ação conjunta | Monta o dossiê de cada prédio, agrupa os prédios do incidente, consolida o dossiê conjunto; serve os casos semelhantes de `/data` | Relatório → dossiês, adesões | Samuel (rotas) + Ichiro (ferramentas do agente) |
+| Mapa ao vivo | Pontos por status, área afetada, relatório com escada de reclamação | Tempo real → tela | Luiz |
+| Telas Dossiê e Ação conjunta | Medido, danos do síndico, selo, casos semelhantes, "Agir juntos?", adesão com um toque | Rotas v1.3 → tela | Luiz |
 | Página "Estou sem luz" | Botão, GPS, endereço, cookie, resposta do agente | Toque → `POST /relatos` | Luiz (tela) + Samuel (rota) |
-| Dados | Baixa, limpa e salva as fontes; snapshot do vendaval | Portais → `/data` | Plácido |
+| Dados | Baixa, limpa e salva as fontes; snapshot do vendaval; amostra de casos semelhantes coletada à mão | Portais → `/data` | Plácido |
 | Backtest (P1) | Roda o agente sobre o vendaval de 29/07 e compara com a causa registrada | Snapshot → acerto de causa | Plácido + Samuel |
 | Integração, contratos, README e história | Guarda os contratos, faz os merges dos checkpoints, cuida do README e do roteiro da demo | Peças → demo | Ichiro |
 
@@ -221,16 +230,26 @@ Detalhe em `docs/04-arquitetura-e-contratos.md`, seção "Lacunas".
 - Fim da queda na ocorrência: `fim` (ISO) e `duracao_min`, preenchidos no `PATCH` quando chega `energia_voltou`.
 - Endereço → coordenada: o back converte por uma lista fixa de ruas de Laranjeiras em `/data` (sem serviço externo).
 
+### 5.7 Proposta v1.2 e v1.3: síndico e pivô (aditivas; Samuel valida)
+- **v1.2:** `POST /relatos` aceita `canal: "sindico"` com `predio_id`; tem peso de sensor e conta sozinho (`docs/04-arquitetura-e-contratos.md` §6f).
+- **v1.3** (detalhe em `docs/13-pivo-prova-e-acao-conjunta.md` §5):
+  - `GET /dossies/{ocorrencia_id}?predio_id=...`: o dossiê medido de um prédio (início, volta, duração, trechos, prédios, causa com fontes e confiança, protocolo, linha do tempo com hash).
+  - `PATCH /dossies/{ocorrencia_id}`: o síndico preenche `danos[]` `{tipo, descricao, valor_estimado_pelo_sindico, comprovante_url}`. O agente nunca estima dano.
+  - `GET /acao-conjunta/{incidente_id}`: `predios[]` `{predio_id, nome_simulado, aderiu}` e `dossie_conjunto_url`.
+  - `POST /acao-conjunta/{incidente_id}/adesao`: `{predio_id}`.
+  - `GET /casos-semelhantes?categoria=...&dano=...`: `casos[]` `{processo, tribunal, data, resumo, tipo_dano, resultado, link, exemplo}`; `exemplo: true` quando a amostra estiver vazia.
+  - WebSocket: `acao_conjunta_atualizada`.
+
 ## 6. Fontes de dados
 
-Nenhuma fonte foi validada por download ainda. Plácido baixa tudo cedo e salva em `/data`, com o snapshot do vendaval de 29/07/2026.
+Os brutos estão em `/dataset` (status real em `dataset/README.md`). Baixados e conferidos em 28/11: Alerta Rio (pluviométricas e meteorológicas, leituras de 5 min), 1746 de poda e árvore da Zona Sul (13.358 chamados), manutenção programada da Light, atributos dos conjuntos ANEEL da Light, limites de bairros. **Faltam** as interrupções da ANEEL e os limites de DEC/FEC. Os recortes em `/data` são feitos no dia, com commit, a partir de `/dataset`.
 
 | Fonte | O que traz | Granularidade | Uso | Status |
 |---|---|---|---|---|
 | ANEEL dados abertos (DEC/FEC e interrupções) | Duração, frequência e causa de interrupções por conjunto | Por conjunto e por interrupção | Prior por trecho no motor; contexto no relatório; backtest | A validar |
 | 1746 (data.rio) | Chamados de poda e queda de árvore | Por chamado | Evidência de `arvore`; pedido à Comlurb | A validar |
-| Alerta Rio, estações pluviométricas | Chuva por estação | 15 min | Evidência de chuva | Baixado |
-| Alerta Rio, estações meteorológicas | Vento, direção, temperatura | 15 min | Evidência de vento (Vidigal = referência da Zona Sul) | Baixado |
+| Alerta Rio, estações pluviométricas | Chuva por estação | 5 min | Evidência de chuva | Baixado |
+| Alerta Rio, estações meteorológicas | Vento, direção, temperatura | 5 min | Evidência de vento (Vidigal = referência da Zona Sul) | Baixado |
 | OpenStreetMap | Postes e transformadores, onde mapeados | Por objeto | Grafo aproximado da rede | Cobertura parcial |
 | Agenda de manutenção da concessionária | Desligamentos programados | Por aviso | Não tratar como falha | CSV baixado da lista pública, recortado em `/data`; sem scraping |
 | Sensores (simulados) e notebook-sensor | Heartbeat, last gasp, volta | Segundos | Início, fim e abrangência | Simulado |
@@ -264,7 +283,7 @@ Regras gerais do agente:
 8. Causa `arvore` com 50% ou mais aciona também a Comlurb.
 9. Quando a energia volta, o agente fecha o relatório com a duração e pergunta a causa real ao síndico (ciclo de confirmação, que alimenta a camada 3).
 
-Ferramentas do agente (17, proposta em `docs/06-prompt-do-agente.md`, ajustável até as 11h): `consultar_trecho`, `consultar_relatos`, `consultar_predio`, `consultar_manutencao_programada`, `consultar_tipo_rede`, `buscar_chuva`, `buscar_vento`, `buscar_chamados_1746`, `buscar_descargas_atmosfericas` (opcional), `consultar_dec_fec`, `calcular_probabilidades`, `enviar_ocorrencia`, `enviar_pedido_comlurb`, `notificar_condominio`, `preparar_escalonamento`, `pedir_confirmacao_causa`, `registrar_prova`.
+Ferramentas do agente (17, proposta em `docs/06-prompt-do-agente.md`, ajustável até as 11h): `consultar_trecho`, `consultar_relatos`, `consultar_predio`, `consultar_manutencao_programada`, `consultar_tipo_rede`, `buscar_chuva`, `buscar_vento`, `buscar_chamados_1746`, `buscar_descargas_atmosfericas` (opcional), `consultar_dec_fec`, `calcular_probabilidades`, `enviar_ocorrencia`, `enviar_pedido_comlurb`, `notificar_condominio`, `preparar_escalonamento`, `pedir_confirmacao_causa`, `registrar_prova`. **Depois do pivô, mais 4:** `montar_dossie` (dossiê do prédio a partir do relatório), `buscar_casos_semelhantes` (lê a amostra em `/data`; só casos reais coletados; `exemplo: true` se vazia), `propor_acao_conjunta` (agrupa os prédios do incidente) e `preparar_pedido_ressarcimento` (pedido à distribuidora, ouvidoria, ANEEL ou Procon, conforme o degrau). Nenhuma ferramenta escreve parecer jurídico. O system prompt é escrito no dia, no repositório; `docs/06` é só referência de ideias.
 
 | Categoria | Assinatura nos sensores | Cruza com |
 |---|---|---|
@@ -308,8 +327,8 @@ Modelador (só README e slide, não entra no build): kWh = soma das potências e
 - Commits pequenos, no padrão Conventional Commits, com a descrição em português (ex.: `feat(agente): chama o motor de causa`).
 
 **`main` sempre demonstrável**
-- Nada entra na `main` sem rodar o fluxo queda → relatório → painel.
-- Checkpoints: 12h30 = ponta a ponta "feio" com mocks; 14h = relato no mapa e ocorrência no painel, corte de escopo; 16h30 = código congelado, deploy final testado por alguém de fora do time.
+- Nada entra na `main` sem rodar o fluxo queda → relatório → dossiê.
+- Checkpoints: 12h30 = queda → relatório no deploy público; 14h = relato no mapa, dossiê gerado e proposta de ação conjunta, corte de escopo, primeira entrega no formulário; 16h30 = código congelado, deploy final testado por alguém de fora do time.
 - Marcar cada checkpoint que funcionou com uma tag: `v0.1` às 12h30, `v0.2` às 14h, `v1.0` no code freeze das 16h30. Entrega pelo formulário até 17h30 (entregar cedo; vale a última).
 
 **Variáveis de ambiente**
@@ -342,10 +361,10 @@ Modelador (só README e slide, não entra no build): kWh = soma das potências e
 O README é obrigatório pelo regulamento e é o que a banca lê antes de testar. Dono: Ichiro. Estrutura completa em `docs/12-readme-do-repo-e-video.md`. Ele precisa ter, no mínimo: nome do time, integrantes, **Trilha 2**, problema, resumo, o usuário com nome (o síndico, com autorização), arquitetura com **como a IA foi usada para construir**, **"O que veio pronto"** (os `.md` de `docs/`, este `CLAUDE.md`, os exemplos de contrato e os dados brutos), o **link do deploy com o passo a passo para o jurado testar**, e:
 1. **Link do deploy e GIF no topo**; vídeo opcional de até 60 s.
 2. **Problema com números**, cada um com fonte (ex.: vendaval de 29/07/2026, apagão de Copacabana em jan/2026). Nada sem fonte.
-3. **Capturas** do mapa, do relatório, do painel da concessionária e da página "Estou sem luz".
+3. **Capturas** do mapa, do relatório (com a escada de reclamação), do Dossiê, da Ação conjunta e da página "Estou sem luz".
 4. **Diagrama** da arquitetura (seção 4).
 5. **Teste em 3 passos para o jurado** no deploy (o que clicar, o que digitar, onde ver o resultado) e, abaixo, como rodar local.
-6. **Seção "Real vs. simulado"**: o que é dado público real, o que é simulado (sensores, quedas, API da concessionária, Comlurb) e o que é visão (prevenção, sensor físico, 4G ou LoRa).
+6. **Seção "Real vs. simulado"**: o que é dado público real (Alerta Rio, 1746, ANEEL, Light, casos semelhantes coletados à mão), o que é simulado (sensores, quedas, API da concessionária, Comlurb, nomes dos prédios, adesões dos síndicos) e o que é visão (prevenção, sensor físico, 4G ou LoRa, rede de advogados parceiros).
 7. **Time**: os quatro, com o papel de cada um.
 
 Também entram a metodologia do motor de causa (com as fórmulas), a visão da prevenção e o resultado do backtest, se houver.
@@ -354,7 +373,7 @@ Também entram a metodologia do motor de causa (com as fórmulas), a visão da p
 
 - Ler esta seção de contratos antes de mexer em qualquer rota, evento ou mensagem. Não mudar contrato sem o time pedir.
 - Não adicionar funcionalidade fora do escopo da seção 2. Se algo parecer faltar, perguntar.
-- Preferir a solução mais simples que funcione até 16h. Sem infraestrutura nova.
+- Preferir a solução mais simples que funcione até o code freeze das 16h30. Sem infraestrutura nova.
 - Rotular tudo que é mock ou simulação, na tela e no texto.
 - Nunca escrever segredo em arquivo versionado.
 - Nunca usar IP para localização.
@@ -364,7 +383,9 @@ Também entram a metodologia do motor de causa (com as fórmulas), a visão da p
 ## 11. Decisões em aberto (preencher no evento)
 - Nome do produto: o time decide no evento. Até lá, `[Nome]` numa constante única. "Rede de Pontos de Chakra" está aposentado.
 - Provedor e modelo do LLM: fechado, Claude Sonnet 5.5 (`claude-sonnet-5-5`).
-- Lacunas de contrato (seção 5.6) e validação da v1.1 (seção 5.5): proposta pronta, `[Samuel valida às 11h]`
+- Lacunas de contrato (seção 5.6), v1.1 (5.5), v1.2 e v1.3 (5.7): proposta pronta, `[Samuel valida]`
+- Casos semelhantes: **prontos** (28/11, 12h), 13 decisões públicas reais em `dataset/jurisprudencia.csv`, com os limites em `dataset/jurisprudencia.md` (números mascarados, ré nem sempre nomeada); recorte para `/data` no dia
+- Prazos da escada administrativa (REN ANEEL 1.000/2021): resumo do IDEC e da AGR-GO em `dataset/jurisprudencia.md`; o texto oficial não foi conferido, então a tela cita a fonte do resumo
 - Relatos convergentes: 3 em até 500 m e 10 min, ou 1 que bata com sensor ou clima (decidido em 28/11)
 - Sensor em comodato, incluído na assinatura (decidido em 28/11)
 - Abaixo de 50%: `confianca: null`, 2 causas mais prováveis em `hipoteses_alternativas`, painel mostra "—" (decidido em 28/11)
@@ -373,4 +394,4 @@ Também entram a metodologia do motor de causa (com as fórmulas), a visão da p
 - Escalonamento em dois degraus: reiterar a cobrança à concessionária em 30 min; ANEEL e Procon em 2 h. Em crise (mais de 20% dos trechos sem energia ao mesmo tempo, ou alerta de temporal do Alerta Rio), até 2 h a mais. Todos ajustáveis (decidido em 28/11)
 - Ticket: proporcional ao R$/m² do bairro, R$100/mês em Laranjeiras (~R$13 mil/m²), piso R$60 e teto R$180, parâmetros ajustáveis (decidido em 28/11)
 - Linha "teto sem confirmação" abaixo do anel (decidido em 28/11)
-- Tempo de pitch e critérios da banca: `[perguntar na abertura]`
+- Tempo de pitch e critérios da banca: fechados pelo README oficial (6 min; pesos em `docs/readmefirst.md` §2)

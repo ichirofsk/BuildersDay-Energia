@@ -2,29 +2,30 @@
 
 **Para quem é:** os quatro do time e o Claude Code de cada um. Este arquivo explica o projeto, as regras do evento, o que entregamos, quem faz o quê, a ordem de leitura dos outros `.md` e o que já está decidido. Revisão final feita na madrugada de 28/11/2026, a partir de todos os docs do projeto.
 
-**Claude, antes de escrever qualquer linha:** leia este arquivo inteiro, depois o `CLAUDE.md`, depois só os `.md` da sua parte (seção 5). Não reabra as decisões da seção 7. Não sugira funcionalidade nova.
+**Claude, antes de escrever qualquer linha:** leia este arquivo inteiro, depois o `CLAUDE.md`, depois o `13-pivo-prova-e-acao-conjunta.md`, depois só os `.md` da sua parte (seção 5). Não reabra as decisões da seção 7. Não sugira funcionalidade nova.
 
-> **PIVÔ (28/11, 11h50):** o cliente passou a ser o condomínio e a administradora. A detecção, a causa e o relatório viram a **camada de prova**, e o agente termina em **dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação** (administrativo primeiro, depois advogado ou associação parceira). O centro de operações da concessionária saiu do build. **Leia `13-pivo-prova-e-acao-conjunta.md` logo depois deste arquivo**; ele prevalece sobre os outros `.md` onde houver conflito.
+> **PIVÔ (28/11, 11h50), já incorporado neste arquivo e em todos os `.md`:** o cliente é o condomínio e a administradora. A detecção, a causa e o relatório são a **camada de prova**, e o agente termina em **dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação** (administrativo primeiro, depois advogado ou associação parceira). O centro de operações da concessionária saiu do build; a concessionária é **destinatária** da reclamação. O resumo do pivô está em `13-pivo-prova-e-acao-conjunta.md`, que prevalece onde ainda houver conflito.
 
 ## 0. Para o agente que abre este repositório
 
 Esta pasta é copiada para `docs/` no repositório para que o Claude Code de cada pessoa do time a leia. Se você é um desses agentes:
 
-1. **Ordem de leitura:** `docs/readmefirst.md` (este) → `CLAUDE.md` na raiz (o Claude Code carrega sozinho) → `docs/boaspraticas.md` → `docs/00-escopo-completo.md` → só os `.md` da sua parte, pela tabela da seção 5. Não leia tudo de uma vez: os arquivos longos (`05b`, `06`, `07`) são consulta.
+1. **Ordem de leitura:** `docs/readmefirst.md` (este) → `CLAUDE.md` na raiz (o Claude Code carrega sozinho) → `docs/13-pivo-prova-e-acao-conjunta.md` → `docs/passo-a-passo.md` → `docs/boaspraticas.md` → `docs/00-escopo-completo.md` → só os `.md` da sua parte, pela tabela da seção 5. Não leia tudo de uma vez: os arquivos longos (`05b`, `06`, `07`) são consulta.
 2. **O que é especificação e o que é código:** tudo em `docs/` é **especificação escrita antes do evento**. Nada aqui é código para copiar. O código do projeto é só o que está em `/backend`, `/front`, `/sensor`, `/contracts` e `/data`, escrito a partir das 10h de 28/11/2026. Os blocos JSON destes `.md` são **exemplos de contrato**; depois do commit 1, a fonte da verdade é `/contracts`, e ela ganha de qualquer `.md`.
 3. **Não cole código do protótipo.** O protótipo visual (HTML) existe fora do repositório e não entra nele. Reproduza as telas a partir de `docs/07-front-prototipo.md`, escrevendo o código no evento.
-4. **Precedência:** a seção 7 deste arquivo (decisões fechadas) → `CLAUDE.md` → o `.md` da parte → `/contracts` para nomes de campo. Os docs originais (PRD, Documentação, Roteiro) não estão no repositório e têm trechos desatualizados.
+4. **Precedência:** a seção 2 (regras do evento) → `13` (pivô) → a seção 7 deste arquivo (decisões fechadas) → `CLAUDE.md` → o `.md` da parte → `/contracts` para nomes de campo. Os docs originais (PRD, Documentação, Roteiro) não estão no repositório e têm trechos desatualizados.
 5. **Pendências:** o que ainda está em aberto está na seção 9, com o valor padrão em vigor. Use o padrão e não invente outro.
 6. **Mude a especificação, não só o código.** Se uma decisão mudar no evento, atualize o `.md` correspondente em `docs/` no mesmo PR (ver `boaspraticas.md`).
 7. Sempre: rotular o que é simulado, nunca usar IP para localização, nunca citar o INMET, nunca commitar `.env` ou chave, responder em português.
 
 ## 1. O projeto em 30 segundos
 
-- **Problema:** a falta de luz é crônica na Zona Sul do Rio, e quem mora lá não sabe o que aconteceu, quanto vai durar nem como provar o prejuízo.
-- **Produto:** [Nome] (o nome é decidido pelo time no evento), um **registro independente da qualidade da energia**, agnóstico de concessionária.
-- **Como:** um **sensor âncora por trecho de rede** e um **botão "Estou sem luz"** para cada morador alimentam um **agente de IA** que diagnostica a causa da queda, guarda a prova e, desde o pivô, monta o dossiê do prejuízo e propõe a ação conjunta dos prédios atingidos (ver `13`).
+- **Problema:** a falta de luz é crônica na Zona Sul do Rio. O prejuízo (bomba, elevador, portão, eletrodoméstico queimado, comida perdida, gerador alugado) cai no condomínio e no morador, e quase nunca é ressarcido, porque falta prova e falta fôlego para reclamar sozinho.
+- **Produto:** [Nome] (o nome é decidido pelo time no evento): **a prova da falta de luz, para o condomínio**. Um registro independente, medido por sensores do bairro, que vira dossiê do prejuízo e ação conjunta entre os prédios atingidos.
+- **Como:** um **sensor âncora por trecho de rede**, a confirmação do síndico e o botão **"Estou sem luz"** alimentam um **agente de IA** que detecta a queda, estima a causa com o motor estatístico, avisa a concessionária (o protocolo vira prova), monta o **dossiê do prejuízo** de cada prédio, aponta **casos semelhantes** reais, propõe a **ação conjunta** aos prédios do mesmo trecho e prepara cada degrau da **escada de reclamação**. Quem decide agir é o síndico.
 - **Recorte:** Laranjeiras, rede aérea. Usuário real: o tio do Ichiro, síndico de um prédio lá.
-- **Fecho:** "Um sensor de R$100 por trecho e um botão pra cada morador transformam o bairro num mapa de energia em tempo real. Começamos por Laranjeiras."
+- **Quem paga:** o condomínio, via administradora (assinatura proporcional ao R$/m² do bairro). A concessionária não é cliente.
+- **Fecho:** "Um prédio sozinho não consegue provar nada. Nove prédios com a mesma prova medida conseguem."
 
 ## 2. Regras oficiais do evento (prevalecem sobre qualquer outro .md)
 
@@ -49,8 +50,9 @@ Fonte: README oficial do Builders Day (github.com/jucmaluco/builders-day-rio), l
 
 ## 3. Escopo da entrega
 
-- **Nunca cortar:** queda simulada → agente → relatório → painel da concessionária (simulação), a página "Estou sem luz", o README e o vídeo.
-- **Dentro (P0):** simulador, notebook-sensor, agrupador, agente com motor de causa, relatório, acionamento (mocks), mapa ao vivo, painel da concessionária, "Estou sem luz", **deploy público** com o agente rodando de verdade.
+- **Nunca cortar:** queda simulada → agente → relatório → **dossiê do prejuízo** → **ação conjunta**, a página "Estou sem luz", o deploy público e o README.
+- **Dentro (P0):** simulador, notebook-sensor, agrupador, agente com motor de causa, relatório, aviso à concessionária (`POST /ocorrencias`, mock rotulado; o protocolo entra na prova), mapa ao vivo, **tela Dossiê**, **tela Ação conjunta**, **escada de reclamação** no relatório, **casos semelhantes** (amostra real coletada à mão ou placeholder "exemplo"), "Estou sem luz", **deploy público** com o agente rodando de verdade.
+- **Fora do build desde o pivô:** o centro de operações da concessionária (fila, SLA visual, despacho, KPIs, mapa de calor). Se já houver, fica no máximo uma lista simples de ocorrências recebidas, rotulada "simulação".
 - **Prevenção fica fora do build** (mapa de risco, poda, desgaste, modelador de bateria): só no README e nos slides.
 - **O produto completo aparece inteiro.** O build é o núcleo; o resto é **mostrado** (protótipo, README, vídeo, slide) ou **documentado** (roadmap). O mapa linha a linha está em `00-escopo-completo.md`. Frase do pitch: "O que vocês viram funcionando é o núcleo. Aqui está o produto completo."
 - Marcos: commit 1 às 10h (contratos), contratos congelados às 11h, checkpoints às **12h30** e **14h** (corte de escopo), **code freeze às 16h30**, entrega pelo formulário **até 17h30** (primeira entrega depois das 14h), pitch dos finalistas às 18h30.
@@ -61,9 +63,9 @@ Fonte: README oficial do Builders Day (github.com/jucmaluco/builders-day-rio), l
 | Pessoa | Papel | É dono de |
 |---|---|---|
 | **Ichiro** (Evandro) | PO/PM, agente e integração | Prompt e orquestração do agente, `/contracts` (commit 1), merges dos checkpoints, README, vídeo, decisões de corte |
-| **Plácido** | Dados, backtest e números | `/data`, snapshot do vendaval, backtest (com o Samuel), números com fonte do README, slide de negócio |
-| **Samuel** | Back e motor | FastAPI, simulador, ingestão, agrupador, **motor de causa**, ferramentas do agente, mocks da concessionária e da Comlurb, **deploy** (Render ou Railway) |
-| **Luiz** | Front | As 4 telas (mapa, relatório, concessionária, "Estou sem luz") e a página do notebook-sensor |
+| **Plácido** | Dados, backtest e números | `/data`, snapshot do vendaval, **amostra de casos semelhantes** (decisões públicas reais, coletadas à mão), backtest (com o Samuel), números com fonte do README, slide de negócio |
+| **Samuel** | Back e motor | FastAPI, simulador, ingestão, agrupador, **motor de causa**, ferramentas do agente, mock da concessionária como destinatária e da Comlurb, rotas do pivô (dossiê, ação conjunta, casos semelhantes), **deploy** (Render ou Railway) |
+| **Luiz** | Front | Mapa, relatório (com a escada de reclamação), **Dossiê**, **Ação conjunta**, "Estou sem luz", o celular simulado do síndico e a página do notebook-sensor |
 
 Se alguém travar mais de 20 minutos, avisa o Ichiro, que decide entre ajudar, simplificar ou cortar.
 
@@ -84,28 +86,29 @@ Se alguém travar mais de 20 minutos, avisa o Ichiro, que decide entre ajudar, s
 | 5 | `05-motor-de-causa.md` | Resumo implementável do motor, com caso de teste | Samuel, Ichiro | Implementar e testar o motor |
 | 5b | `05b-metodologia-motor-de-causa.md` | Metodologia completa, fórmulas, calibração | Samuel, Plácido | Referência; é o "Ver metodologia" do front e do README |
 | 6 | `06-prompt-do-agente.md` | Ideias para o system prompt, 17 ferramentas, saída, exemplos (revisado) | Ichiro, Samuel | **Só referência de ideias.** O system prompt é reescrito no repositório durante o dia, com commits; não colar este texto |
-| 7 | `07-front-prototipo.md` | Spec do front: telas, textos literais, tokens, estados, coordenadas | Luiz | Reproduzir exatamente; nunca colar o HTML do protótipo visual |
+| 7 | `07-front-prototipo.md` | Spec do front: mapa, relatório, Dossiê, Ação conjunta, "Estou sem luz", textos literais, tokens, estados, coordenadas | Luiz | Reproduzir exatamente; nunca colar o HTML do protótipo visual |
 | 8 | `../dataset/dataset.md` | O que é cada base real (ANEEL, Alerta Rio, Light, 1746, data.rio), colunas, uso por peça, o que falta, achado de 29/07, como organizar `Legacy/dataset/` | Plácido, Samuel; todos para números | Antes de montar `/data`, o backtest ou citar um número |
 | 8 | `08-dados-e-dataset.md` | Inventário dos dados, achados, snapshot, backtest | Plácido, Samuel | Montar `/data` e as ferramentas de contexto |
 | 9 | `09-implementacao-e-plano-do-dia.md` | Hora a hora, marcos, cortes, roteiro do cenário | Todos | Ritmo do dia |
 | 10 | `10-mercado-e-estrategia.md` | TAM/SAM/SOM em 2 cenários, premissas, canais | Plácido, Ichiro | Slide de negócio, README, banca |
-| 11 | `11-pitch-e-banca.md` | Roteiro de 3 e 5 min, correções do deck, perguntas da banca | Todos (depois das 16h) | Só depois do code freeze |
+| 11 | `11-pitch-e-banca.md` | Roteiro do pitch de 6 min, correções do deck, perguntas da banca | Todos (depois das 16h) | Só depois do code freeze |
 | 12 | `12-readme-do-repo-e-video.md` | Estrutura do README, roteiro do vídeo, checklist | Ichiro, Luiz, Plácido | Das 14h às 17h |
 
 Regra de precedência quando dois arquivos divergirem: **seção 7 deste arquivo** → `CLAUDE.md` → o `.md` específico da parte → docs originais (PRD, Documentação, Roteiro). O `07-front-prototipo.md` ganha do protótipo visual.
 
-**Como levar para o repositório:** copiar esta pasta inteira para `/docs`, menos o `CLAUDE.md`, que vai na raiz. Os tiles do mapa estão fora desta pasta, em `front/tiles-laranjeiras/` (pasta do projeto), e vão para `/front/public/tiles/`. Os links do claude.ai citados aqui são privados do time: não usar no README nem na tela.
+**No repositório:** esta pasta está em `/docs`, e o `CLAUDE.md` na raiz. Os tiles recoloridos do protótipo **não entram** (regra do evento): o mapa usa os tiles do OpenStreetMap direto, com atribuição. Os links do claude.ai citados aqui são privados do time: não usar no README nem na tela.
 
 ## 6. O que é real e o que é simulado
 
 | Real (dado público) | Simulado no evento | Visão (não construído) |
 |---|---|---|
 | Alerta Rio de 29/07/2026: **0,0 mm de chuva** e **vento de 60,4 km/h no Vidigal** | Os 63 pontos, os 7 trechos e a queda de trafo-lrj-07 + trafo-lrj-08 (18 pontos, 9 prédios) | Prevenção: mapa de risco, poda priorizada, alerta de desgaste, modelador de bateria |
-| ANEEL (interrupções, DEC/FEC, compensações), 1746 (13.358 chamados de árvore), agenda da Light, OpenStreetMap | O chamado 1746 a 300 m (a conferir no arquivo real), o histórico de 3 confirmações, o protocolo | Sensor físico (ESP32), LoRa/4G, MQTT |
-| Notícias: vendaval de 29/07 (1,1 mi de clientes, 346 árvores), Copacabana jan/2026 (45 h+) | API da concessionária e da Comlurb (mocks rotulados "simulação") | Integração real com distribuidora, seguradora, Prefeitura |
+| ANEEL (atributos dos conjuntos da Light, indicadores; interrupções e limites ainda não baixados), 1746 (13.358 chamados de poda e árvore), agenda da Light, OpenStreetMap | O chamado 1746 a 300 m (a conferir no arquivo real), o histórico de 3 confirmações, o protocolo da concessionária, os nomes dos 9 prédios e os danos de exemplo no dossiê | Sensor físico (ESP32), LoRa/4G, MQTT |
+| Casos semelhantes: só decisões públicas reais, coletadas à mão com número e link (se não houver, a tela diz "exemplo") | A mensagem ao síndico e a adesão dos outros 8 síndicos à ação conjunta | Envio real dos pedidos administrativos; rede de advogados e associações parceiras |
+| Notícias: vendaval de 29/07 (1,1 mi de clientes, 346 árvores), Copacabana jan/2026 (45 h+) | API da concessionária (só como destinatária) e da Comlurb (mocks rotulados "simulação") | Integração real com distribuidora, seguradora, Prefeitura; venda a outras concessionárias (roadmap) |
 | Notebook do palco medindo o carregador de verdade | Nada do agente é gravado: ele roda ao vivo no deploy | Compensação automática na fatura |
 
-**Dados (28/11, 11h30):** **Conferido nos arquivos brutos em 28/11, 11h30:** em 29/07/2026 o vento máximo no Vidigal foi **60,4 km/h às 16h45** (direção 218°; o segundo pico foi 57,5 km/h às 23h15), e a chuva somou **0,0 mm** no Vidigal, no Jardim Botânico e na estação Laranjeiras (287 leituras de 5 min, 5 sem dado). O anemômetro do Jardim Botânico ficou **sem dado (ND) o dia inteiro**. Os números da especificação estão certos. Ainda faltam os arquivos da ANEEL (interrupções e limites de DEC/FEC); o que depende deles segue "a conferir". Status em `Legacy/dataset/README.md` (no repositório, `dataset/README.md`).
+**Conferido nos arquivos brutos em 28/11, 11h30:** em 29/07/2026 o vento máximo no Vidigal foi **60,4 km/h às 16h45** (direção 218°; o segundo pico foi 57,5 km/h às 23h15), e a chuva somou **0,0 mm** no Vidigal, no Jardim Botânico e na estação Laranjeiras (287 leituras de 5 min, 5 sem dado). O anemômetro do Jardim Botânico ficou **sem dado (ND) o dia inteiro**. Os números da especificação estão certos. Ainda faltam os arquivos da ANEEL (interrupções e limites de DEC/FEC); o que depende deles segue "a conferir". Status em `Legacy/dataset/README.md` (no repositório, `dataset/README.md`).
 
 O INMET **ficou fora do ar** e não é citado em lugar nenhum. Números de cenário são ditos como simulados; estimativas, como estimativas.
 
@@ -117,10 +120,11 @@ O INMET **ficou fora do ar** e não é citado em lugar nenhum. Números de cená
 4. Notebook como sensor via `getBattery()`, com plano B pelo botão "Derrubar trafo-lrj-07". **Não haverá sensor real no evento.**
 5. Motor de causa em 3 camadas: regras duras R1–R5, Naive Bayes com priors por trecho e Laplace, contagens Dirichlet. **O LLM orquestra; não calcula probabilidade.**
 6. No front, 3 motivos e barras, sem fórmulas.
-7. Confirmação da causa em 3 níveis: provável, confirmada no local, confirmada pela concessionária.
+7. Confirmação da causa em 3 níveis: provável, confirmada no local, confirmada pela concessionária. A confirmação também fortalece o dossiê.
 8. Árvore: desobstrução e poda primeiro; remoção só com avaliação técnica. Nenhuma tela diz "remoção de árvore" como ação.
-9. Posicionamento: "registro independente", agnóstico de concessionária.
-10. Quem paga: o condomínio, via administradoras (a Masset é uma apresentação possível, não uma parceria). Também comodato, piloto grátis e seguradoras como canal. A concessionária vem depois, pelos dados. Sem "fase 1/fase 2" no pitch.
+9. Posicionamento: "registro independente da qualidade da energia", agnóstico de concessionária, a serviço do condomínio. O produto organiza a prova e prepara pedidos administrativos que o síndico envia; **nunca dá parecer jurídico nem capta cliente** (regras da OAB). O judicial é do advogado ou associação parceira.
+10. Quem paga: o condomínio, via administradoras (a Masset é uma apresentação possível, não uma parceria). Também comodato, piloto grátis, seguradoras como canal e parcerias com advogados e associações (modelo depois do evento, dentro das regras da OAB). **Vender para a Light está fora**; outras concessionárias são roadmap, não moat. Sem "fase 1/fase 2" no pitch.
+10b. **Pivô (28/11, 11h50):** saída do agente em dossiê, casos semelhantes, ação conjunta e escada de reclamação; centro de operações fora do build (`13`).
 11. O pitch (6 min cravados) só acontece entre os 5 finalistas, às 18h30, e é preparado depois do code freeze. Deploy e README são críticos; o vídeo é opcional (até 60 s).
 12. Dataset real: em 29/07/2026 não choveu e o vento chegou a 60,4 km/h no Vidigal (Alerta Rio). Não citar o INMET.
 13. **Stack:** Python + FastAPI, React + Leaflet, SQLite, WebSocket, deploy público (Render ou Railway), e LLM **Claude Sonnet 5.5 (`claude-sonnet-5-5`)** com tool use.
@@ -150,7 +154,11 @@ O sensor do modelo de negócio (ESP32 com ZMPT101B ou PZEM-004T, R$100 a R$150 p
 | — | Conjunto ANEEL de Laranjeiras | 15078 Samaritano ou 15022 Humaitá | Plácido confere no evento |
 | — | Chamado 1746 real perto do trecho em 29/07 | Rotulado "simulado" até conferir | Plácido confere no evento |
 | — | Limiares, θ, k, γ, β, τ | Estimativa inicial (`05b`) | Calibrar no backtest |
-| — | Critérios e tempo da banca | — | Perguntar na abertura |
+| — | Casos semelhantes | 13 decisões públicas reais, lidas na fonte, em `dataset/jurisprudencia.csv` (limites em `jurisprudencia.md`); recorte para `/data` no dia | **Pronto (28/11, 12h)**; no repo pelo PR #1 |
+| — | Contrato v1.3 (dossiê, ação conjunta, casos) e v1.2 (`canal: sindico`) | Proposta em `13` §5 e `04` §6 | Samuel valida |
+| — | Prazos da escada administrativa (REN ANEEL 1.000/2021) | Resumo do IDEC e da AGR-GO em `dataset/jurisprudencia.md`; texto oficial não conferido. Na tela, citar a fonte do resumo | Conferir o artigo se der tempo |
+| — | 30 ou 40 unidades por prédio (KPI de DEC) | — | Plácido decide |
+| — | Critérios e tempo da banca | Fechado pelo README oficial: pesos na seção 2, pitch de 6 min | **Fechado** |
 
 ## 10. Docs de origem (privados do time; a pasta Legacy já consolida tudo)
 

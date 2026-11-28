@@ -114,6 +114,8 @@ Legacy/
 - **Prevenção (mostrado):** o mapa de risco e a poda priorizada nascem desta base cruzada com as interrupções.
 - **Acionamento da Comlurb:** a coluna `nome_unidade_organizacional` mostra que a Comlurb já é quem atende esses chamados, o que sustenta o pedido de desobstrução e poda.
 
+- **"Por que isso fortalece seu caso" (pivô):** pedidos de poda abertos perto do trecho **antes** da queda (`data_inicio` anterior, `status` ainda aberto ou fechado depois) mostram que o risco era conhecido; entram no dossiê como evidência contra a defesa de força maior, com data e distância.
+
 **Tarefa do snapshot:** conferir se existe chamado real perto do trafo-lrj-07 em 29/07/2026. Se existir, a demo usa o real; se não, o chamado a 300 m segue rotulado "simulado".
 
 ### 3.5 data.rio: limite de bairros
@@ -141,6 +143,16 @@ Legacy/
 | Sinais dos sensores no histórico (pico de tensão, instabilidade prévia, tensão baixa) | Não existem antes do produto | Ficam `sem_dado` no backtest; simultaneidade é aproximada por interrupções do mesmo conjunto em 2 min. |
 | Dados da demo (63 pontos, 7 trechos, a queda, protocolo, histórico de confirmações) | Simulados por definição | Rotulados "simulado" na tela, no vídeo e no README. |
 
+### 3.6 Jurisprudência: casos semelhantes (pivô)
+
+**O que é:** `jurisprudencia.csv`, 13 decisões públicas sobre dano por falta de energia ou surto elétrico (12 contra concessionárias, quase todas do TJRJ, e uma ação civil pública da Defensoria contra a Light), cada uma lida na fonte linkada em 28/11. `jurisprudencia.md` traz o resumo, os limites e os prazos da REN ANEEL 1.000/2021 por resumos do IDEC e da AGR-GO.
+
+**Colunas-chave:** `id`, `tribunal`, `processo` (quase sempre parcial), `data_julgamento`, `reu_concessionaria`, `condominio`, `categoria` (`surto_eletrico_elevador`, `interrupcao_prolongada_rede_aerea`, `arvore_vegetacao_rede`, `interrupcao_prolongada_lucro`, `acao_coletiva`), `tese`, `resultado`, `favoravel_consumidor`, `valor_detalhe`, `fonte_url`.
+
+**Como o produto usa:** `buscar_casos_semelhantes` lê o recorte em `/data` por categoria; o dossiê mostra 2 ou 3 casos com tese, valor e link. J08 (vegetação na rede é fortuito interno) sustenta "por que isso fortalece seu caso"; J12 (desfavorável: laudo unilateral) mostra por que o registro independente importa.
+
+**Limites (dizer sempre):** números do LegJur mascarados; só J01 e J13 nomeiam a Light; muitos autores são seguradoras; nenhum STJ verificado; prazos da ANEEL de fontes secundárias, só para o grupo B.
+
 ## 6. Mapa rápido: peça do produto → dado
 
 | Peça | Dado |
@@ -149,7 +161,8 @@ Legacy/
 | Motor, sinais do incidente | Alerta Rio (chuva, vento, temperatura), 1746, sensores (simulados) |
 | Motor, regra R2 | Manutenção programada da Light |
 | Agente, contexto do relatório | DEC/FEC e limites ANEEL, compensações |
-| Mapa | data.rio (bairros), OpenStreetMap (tiles locais), pontos simulados |
+| Mapa | data.rio (bairros), OpenStreetMap (tiles online, com atribuição), pontos simulados |
 | Backtest | Interrupções ANEEL (gabarito) + Alerta Rio + 1746 nas datas |
-| Pitch e README | ANEEL (DEC/FEC, compensações), 1746 (volume de chamados), achado de 29/07 |
+| Dossiê e casos semelhantes | Jurisprudência (casos), 1746 (poda pedida antes da queda), Alerta Rio (vento medido), sensores (duração e quedas repetidas) |
+| Pitch e README | ANEEL (DEC/FEC, compensações), 1746 (volume de chamados), achado de 29/07, jurisprudência |
 | Prevenção (mostrado) | 1746 + interrupções ANEEL + tipo de rede |

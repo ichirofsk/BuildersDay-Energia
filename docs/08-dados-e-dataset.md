@@ -1,5 +1,7 @@
 # 08 · Dados e dataset
 
+> **PIVÔ (28/11, 11h50), já incorporado:** entram a jurisprudência real (`dataset/jurisprudencia.csv`, para casos semelhantes) e um uso novo do 1746 (poda pedida antes da queda, como evidência no dossiê). No repositório, os brutos estão em `/dataset`; os recortes do dia, em `/data`.
+
 **Para quem é este arquivo:** o Claude do Plácido (dados, backtest e números) e o do Samuel (ferramentas de contexto e snapshot). Fonte: `Legacy/dataset/README.md`, revisado. A explicação detalhada de cada base (o que é, colunas, uso por peça, lacunas) está em `Legacy/dataset/dataset.md`.
 
 ## Onde estão os arquivos
@@ -12,19 +14,20 @@ Não existe código de limpeza: os dados estão brutos. Qualquer leitura, filtro
 
 | Arquivo | Fonte | Período | Uso |
 |---|---|---|---|
-| `dados-hackathon_aneel_limites-DEC-FEC_LIGHT.csv` (11.324 linhas) | ANEEL | 1990+ | Contexto (`consultar_dec_fec`) |
+| `dados-hackathon_aneel_limites-DEC-FEC_LIGHT.csv` (**não baixado**) | ANEEL | 1990+ | Contexto (`consultar_dec_fec`) |
 | `dados-hackathon_aneel_atributos-conjuntos_LIGHT.csv` (24.735 linhas) | ANEEL | 2008+ | Contexto |
-| `..._indicadores-continuidade-coletivos-2020-2029.zip` (146 MB) | ANEEL | 2020–2026, Brasil | DEC/FEC apurados; filtrar `SigAgente == 'LIGHT SESA'` |
-| `..._compensacao-2020-2029.zip` (316 MB) | ANEEL | 2020–2026 | Compensações por conjunto e mês |
-| `..._interrupcoes-energia-eletrica-2024/2025/2026.zip` (256 + 411 + 265 MB) | ANEEL | 2024–2026 | **Melhor base para o prior e o backtest**: uma linha por interrupção, com causa |
-| `..._ocorrencias-emergenciais-...-2024/2025/2026.zip` (~352 MB cada) | ANEEL | 2024–2026 | Contexto; o dicionário muda em jan/2026 |
+| `..._indicadores-continuidade-coletivos-2020-2029.zip` (146 MB, **não baixado**) | ANEEL | 2020–2026, Brasil | DEC/FEC apurados; filtrar `SigAgente == 'LIGHT SESA'` |
+| `..._compensacao-2020-2029.zip` (316 MB, **não baixado**) | ANEEL | 2020–2026 | Compensações por conjunto e mês |
+| `..._interrupcoes-energia-eletrica-2024/2025/2026.zip` (256 + 411 + 265 MB, **não baixado**) | ANEEL | 2024–2026 | **Melhor base para o prior e o backtest**: uma linha por interrupção, com causa |
+| `..._ocorrencias-emergenciais-...-2024/2025/2026.zip` (~352 MB cada, **não baixado**) | ANEEL | 2024–2026 | Contexto; o dicionário muda em jan/2026 |
 | `datasetBuildersDay_aneel_*.pdf` | ANEEL | — | Dicionários (mapear o código de causa para as 7 categorias) |
 | `datasetBuildersDay_datario_limite-bairros.geojson` | data.rio | — | Polígonos de bairro |
 | `dados-hackathon_alertario_estacoes.geojson` | Alerta Rio | — | 33 estações; **Laranjeiras = código 31** (R. Cardoso Júnior, 479) |
-| `dados-hackathon_alertario_pluviometricos_2025/2026_33estacoes.zip` | Alerta Rio | 2025 e jan–nov/2026 | Chuva a cada 15 min (`buscar_chuva`) |
-| `dados-hackathon_alertario_meteorologicos_2025/2026_8estacoes.zip` | Alerta Rio | 2025 e jan–nov/2026 | Vento (`VelVento`, km/h) e temperatura (`buscar_vento`) |
+| `dados-hackathon_alertario_pluviometricos_2026_laranjeiras.zip` (só a estação 31) | Alerta Rio | jan–nov/2026 | Chuva a cada 5 min (`buscar_chuva`) |
+| `dados-hackathon_alertario_meteorologicos_2026_vidigal-jardimbotanico.zip` (só Vidigal e Jardim Botânico) | Alerta Rio | jan–nov/2026 | Vento (`VelVento`, km/h) e temperatura (`buscar_vento`) |
 | `dados-hackathon_light_manutencao-programada.csv` (3.500 registros; 3 em Laranjeiras) | Light | jan–nov/2026 | `consultar_manutencao_programada`; há uma data com ano 2240 (erro de digitação) |
-| `bquxjob_*.csv` → renomear para `datasetBuildersDay_1746_poda-arvore_zonasul_2024-2026.csv` (13.358 linhas) | 1746 via BigQuery (data.rio) | 2024–2026, 18 bairros | `buscar_chamados_1746` e ajuste rₜ do prior |
+| `datasetBuildersDay_1746_poda-arvore_zonasul_2024-2026.csv` (13.358 linhas) | 1746 via BigQuery (data.rio) | 2024–2026, 18 bairros | `buscar_chamados_1746`, ajuste rₜ do prior e poda pedida antes da queda (dossiê) |
+| `jurisprudencia.csv` + `jurisprudencia.md` (13 decisões) | TJRJ, TJGO (LegJur e páginas públicas, lidas uma a uma, sem scraping) | 2017–2026 | `buscar_casos_semelhantes` (recorte em `/data`); limites em `jurisprudencia.md`; no repo pelo PR #1 |
 
 Formatos: ANEEL com `;`, vírgula decimal e BOM UTF-8. Alerta Rio em `.txt` latin-1, colunas separadas por espaços, 5 linhas de cabeçalho, "ND" = sem dado. Manutenção: `data` em UTC e `timerange` em texto ("Das 10:00 às 17:00"). 1746: colunas `id_chamado`, `data_inicio`, `data_fim`, `categoria`, `tipo`, `subtipo`, `status`, `bairro`, `latitude`, `longitude`, `nome_unidade_organizacional`, `reclamacoes`. A consulta de procedência do 1746 (filtro por subtipo "poda" ou "árvore" nos 18 bairros, 2024–2026) está registrada no README original do dataset.
 

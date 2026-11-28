@@ -24,6 +24,20 @@ sensor + síndico + relatos  →  detecção e causa (igual)  →  relatório (i
 
 O agente decide os passos: quais prédios entram na ação conjunta, quais casos são parecidos, em que degrau da escada o caso está e o que falta de prova. **Quem decide agir é o síndico.** O produto nunca dá conselho jurídico nem capta cliente para si (regras da OAB); ele organiza a prova, e o advogado decide o formato.
 
+### (0) Por que a causa importa: "por que isso fortalece seu caso"
+
+Para o síndico, saber por que a luz caiu só vale se ajudar o caso. E ajuda, em duas direções. A tela principal do síndico é **"seu caso"**, e a causa aparece ali com o título "Por que isso fortalece seu caso".
+
+1. **Derruba a defesa de força maior.** A distribuidora costuma alegar caso fortuito ou força maior (temporal, árvore). O motor transforma a causa em evidência contra essa defesa:
+   - **Vegetação na rede é fortuito interno**, risco da atividade da distribuidora, segundo o TJRJ (J08 em `dataset/jurisprudencia.csv`, 05/12/2024, contra a Ampla). Causa `arvore` vira argumento a favor do condomínio, não contra.
+   - **Pedidos de poda no 1746 perto do trecho, abertos antes da queda**, mostram que o risco era conhecido (contar só o que o recorte do 1746 trouxer, com data e distância).
+   - **Vento medido** pelo Alerta Rio na hora da queda, para comparar com o "temporal" alegado. O produto mostra a medida e a fonte; não diz "não foi temporal" sem uma régua com fonte.
+   - **Quedas repetidas no mesmo trecho**, medidas pelo sensor, que apontam falha de manutenção (o histórico de instabilidades foi usado como prova em J03).
+   - **Laudo independente:** J12 é desfavorável porque um laudo unilateral não provou o nexo. O registro medido por sensores do bairro, com hash e horário, é o que falta nesse caso.
+2. **Filtra o que não tem pedido.** Falha local (um prédio só, regra R3) é problema interno do prédio: o agente avisa o zelador e **não** abre dossiê contra a distribuidora. Manutenção programada (R2) dentro da janela anunciada também não abre. Assim o agente não gasta o síndico com caso fraco.
+
+O agente nunca escreve que o condomínio "vai ganhar" nem dá parecer: ele lista as evidências, cada uma com fonte, e os casos públicos onde um argumento parecido apareceu.
+
 ### (1) Dossiê do prejuízo
 
 Um documento por prédio e por queda, gerado pelo agente a partir do relatório:
@@ -36,7 +50,8 @@ Um documento por prédio e por queda, gerado pelo agente a partir do relatório:
 - Base **pequena, coletada à mão**, de decisões **públicas e reais** sobre dano por falta de energia no Rio (por exemplo, consultadas no site do tribunal e copiadas uma a uma, com o número do processo e o link). **Nada de scraping** (regra do evento). **Nunca inventar decisão.**
 - Cada caso tem: número do processo, tribunal, data, resumo de uma linha, tipo de dano, resultado e link.
 - Na tela, o rótulo é "Amostra de casos públicos, coletada à mão; não é aconselhamento jurídico".
-- **Se não houver casos coletados até a hora do deploy, a área aparece como placeholder rotulado "exemplo"**, sem número de processo nem resultado.
+- **Amostra pronta (28/11, 12h):** 13 decisões públicas lidas na fonte, em `dataset/jurisprudencia.csv`, com os limites em `dataset/jurisprudencia.md` (números do LegJur mascarados, só J01 e J13 nomeiam a Light, muitos casos são de seguradora, sem STJ verificado). No dia, o recorte vai para `/data`, e é ele que `buscar_casos_semelhantes` lê.
+- Se a amostra sumir, a área aparece como placeholder rotulado "exemplo", sem número de processo nem resultado.
 - O agente só aponta semelhança (mesmo tipo de causa, mesmo tipo de dano, duração parecida); não prevê resultado.
 
 ### (3) Ação conjunta
@@ -47,7 +62,7 @@ Um documento por prédio e por queda, gerado pelo agente a partir do relatório:
 
 ### (4) Escada de reclamação
 
-1. **Administrativo, primeiro:** pedido de ressarcimento de danos elétricos à distribuidora; depois a ouvidoria da distribuidora; depois ANEEL e Procon. O agente prepara cada pedido com o dossiê, e o síndico envia. Os prazos vêm da norma da ANEEL e precisam ser conferidos antes de qualquer número ir para a tela.
+1. **Administrativo, primeiro:** pedido de ressarcimento de danos elétricos à distribuidora; depois a ouvidoria da distribuidora; depois ANEEL e Procon. O agente prepara cada pedido com o dossiê, e o síndico envia. Os prazos vêm da REN ANEEL 1.000/2021. Um resumo, lido no IDEC e na AGR-GO, está em `dataset/jurisprudencia.md` (pedido em até 5 anos, rito simplificado em até 90 dias; vistoria em 10 dias, 1 dia útil para perecível; resposta em 15 dias; pagamento em 20 dias; só grupo B). **O texto oficial não foi conferido:** na tela, citar "segundo resumo do IDEC" ou conferir o artigo antes. Consertar o equipamento antes da vistoria pode derrubar o pedido.
 2. **Judicial, por fora do produto:** se o administrativo não resolver, o caso é **encaminhado a um advogado ou associação parceira**, com o dossiê conjunto. O produto não escolhe o tipo de ação nem orienta juridicamente.
 
 Os prazos de 30 min e 2 h do escalonamento operacional (cobrança à concessionária) continuam valendo para o **aviso** da queda, como parte da trilha de prova.

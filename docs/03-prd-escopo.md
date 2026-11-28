@@ -1,6 +1,6 @@
 # 03 · PRD e escopo da entrega
 
-> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+> **PIVÔ (28/11, 11h50), já incorporado nas tabelas abaixo:** o cliente é o condomínio; o build termina em dossiê, casos semelhantes, ação conjunta e escada de reclamação; o centro de operações da concessionária saiu. Resumo em `13-pivo-prova-e-acao-conjunta.md`.
 
 **Para quem é este arquivo:** todo Claude, antes de propor ou construir qualquer coisa. O escopo está **congelado desde 27/11/2026 às 23h45**. Nada entra sem o time concordar no evento, e Claude não sugere funcionalidade nova.
 
@@ -10,7 +10,7 @@ Fonte: PRD (https://claude.ai/artifact/5oJHitvGzSZpZDPG6Z9DVM), seção "Versão
 
 ## Nunca cortar (o núcleo da demo)
 
-Queda simulada → agente → relatório → painel da concessionária, mais a página "Estou sem luz", o README e o vídeo.
+Queda simulada → agente → relatório → **dossiê do prejuízo** → **ação conjunta**, mais a página "Estou sem luz", o deploy público e o README.
 
 ## Dentro (P0)
 
@@ -21,9 +21,10 @@ Queda simulada → agente → relatório → painel da concessionária, mais a p
 | 3 | Agrupador: raio de 500 m e janela de 2 min (a ajustar); rede vs. local | Samuel | `04` |
 | 4 | Agente: ferramentas, motor de causa, relatório | Ichiro (prompt, orquestração) + Samuel (motor e ferramentas) | `05`, `06` |
 | 5 | Relatório de ocorrência: local, início, abrangência, causa e evidências, gravidade, autonomia restante, ação recomendada | Agente + Luiz (tela) | `06`, `07` §4 |
-| 6 | Acionamento: `POST /ocorrencias` para a API mockada da concessionária e pedido mock à Comlurb quando `arvore` | Samuel | `04` |
+| 6 | Aviso como trilha de prova: `POST /ocorrencias` para a API mockada da concessionária (devolve o protocolo) e pedido mock à Comlurb quando `arvore` | Samuel | `04`, `13` §4 |
 | 7 | Mapa ao vivo: pontos por status, polígono, relatos como pontos humanos, chamado 1746 (simulado) | Luiz | `07` §3 |
-| 8 | Painel da concessionária, rotulado "simulação", lendo `GET /ocorrencias` | Luiz (tela) + Samuel (rota) | `07` §5 |
+| 8 | **Tela Dossiê** (medido, danos do síndico, selo, casos semelhantes) e **tela Ação conjunta** (prédios do incidente, adesão com um toque, dossiê conjunto); **escada de reclamação** no relatório; rotas v1.3 | Luiz (telas) + Samuel (rotas) + Ichiro (ferramentas `montar_dossie`, `propor_acao_conjunta`, `preparar_pedido_ressarcimento`) | `07` §5, `13` |
+| 8b | **Casos semelhantes:** 3 a 5 decisões públicas reais coletadas à mão em `/data`, ou placeholder "exemplo"; ferramenta `buscar_casos_semelhantes` | Plácido (amostra) + Ichiro (ferramenta) + Samuel (rota) | `13` §3 |
 | 9 | Página "Estou sem luz": um toque, GPS, endereço se negar, nunca IP, um relato por aparelho por ocorrência, LGPD | Luiz (tela) + Samuel (rota) | `07` §6 |
 | 10 | Deploy público (Render ou Railway) com o agente ao vivo; snapshot das fontes em `/data` | Samuel + Ichiro | `04` §7, `readmefirst` §2 |
 
@@ -35,14 +36,17 @@ Queda simulada → agente → relatório → painel da concessionária, mais a p
 
 ## Fora do build (só README e slide, como visão)
 
-Toda a **prevenção**: mapa e camada de risco, pedido de poda priorizado, alerta de desgaste, modelador de bateria. Também: integração real com concessionária ou Comlurb, hardware real (ESP32), 4G ou LoRa de verdade, login, cobrança, multi-tenant, app mobile, previsão com modelo treinado, pedido formal à ANEEL, detecção de "energia limpa", compensação automática na fatura (resposta de reserva para a banca).
+Toda a **prevenção**: mapa e camada de risco, pedido de poda priorizado, alerta de desgaste, modelador de bateria. O **centro de operações da concessionária** (fila priorizada, SLA visual, "Despachar equipe", KPIs, mapa de calor, trechos recorrentes, saúde dos sensores), que saiu no pivô; se já houver uma lista simples de ocorrências recebidas, ela fica, sem mais tempo gasto. Parecer jurídico, petição e envio real dos pedidos administrativos. Também: integração real com concessionária ou Comlurb, hardware real (ESP32), 4G ou LoRa de verdade, login, cobrança, multi-tenant, app mobile, previsão com modelo treinado, pedido formal à ANEEL, detecção de "energia limpa", compensação automática na fatura (resposta de reserva para a banca).
 
 ## Ordem de corte se atrasar (o primeiro sai primeiro)
 
 1. Notebook-sensor (fica o botão "Derrubar trafo-lrj-07", que manda o mesmo evento).
 2. Backtest ao vivo (vira resultado no README).
 3. Painel "Aprendizado do agente", depois a pergunta de causa no celular e o mini mapa, depois as animações de entrada (cortes do front).
-4. Pedido à Comlurb (fica só a concessionária; o chamado 1746 continua como evidência).
+4. Casos semelhantes viram o placeholder "exemplo".
+5. Pedido à Comlurb (fica só a concessionária; o chamado 1746 continua como evidência).
+
+**Dossiê e ação conjunta não saem.**
 
 ## Requisitos não funcionais
 
@@ -59,7 +63,8 @@ Toda a **prevenção**: mapa e camada de risco, pedido de poda priorizado, alert
 | Tempo da queda ao relatório | Menos de 60 s na demo |
 | Acerto da causa (top-1) | Medido no backtest e, depois, contra a causa confirmada |
 | Prédios pagantes | 5 a 10 num piloto em Laranjeiras (estimativa) |
-| Relatórios usados em ressarcimento | Pelo menos 1 no piloto |
+| Pedidos de ressarcimento enviados com o dossiê | Pelo menos 1 no piloto |
+| Ações conjuntas formadas (2 ou mais prédios) | Pelo menos 1 no piloto |
 
 ## Onde o PRD antigo diverge (não seguir o corpo do PRD nestes pontos)
 
@@ -72,3 +77,4 @@ Toda a **prevenção**: mapa e camada de risco, pedido de poda priorizado, alert
 | "Fase 1 / fase 2" nas personas e no modelo | Pode existir nos docs internos, nunca no pitch |
 | Assinatura de R$50 a R$200/mês e sensor de R$100 a R$500 por prédio | Ticket de referência R$100/mês, sensor em comodato incluído na assinatura (decidido em 28/11); ticket proporcional ao R$/m² do bairro, R$100 em Laranjeiras, piso R$60 e teto R$180 (decidido em 28/11; ver `10`) |
 | Agente cruzando "Alerta Rio, INMET e 1746" e "estimando a causa" | O motor calcula; o LLM orquestra e explica |
+| Painel da concessionária no núcleo da demo; concessionária como cliente futuro | Pivô de 28/11: o centro de operações saiu; a concessionária é destinatária; o núcleo termina no dossiê e na ação conjunta (`13`) |

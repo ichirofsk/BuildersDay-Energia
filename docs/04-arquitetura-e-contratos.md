@@ -1,6 +1,6 @@
 # 04 · Arquitetura, stack e contratos (v1 + v1.1)
 
-> **PIVÔ (28/11, 11h50) — prevalece sobre este arquivo onde houver conflito:** o cliente é o condomínio e a administradora; o sensor, a causa e o relatório viram a camada de prova, e o fluxo agêntico termina em dossiê do prejuízo, casos semelhantes, ação conjunta entre prédios e escada de reclamação. O centro de operações da concessionária saiu do build. Leia `13-pivo-prova-e-acao-conjunta.md`.
+> **PIVÔ (28/11, 11h50), já incorporado:** a concessionária é destinatária (o `POST /ocorrencias` fica como trilha de prova); o fluxo termina em dossiê, casos semelhantes, ação conjunta e escada de reclamação, com as rotas da v1.3 (§6g). Resumo em `13-pivo-prova-e-acao-conjunta.md`.
 
 **Para quem é este arquivo:** Samuel (back e motor), Luiz (front) e Ichiro (integração). É a referência para qualquer rota, evento ou mensagem. Os blocos JSON são **exemplos de contrato, não código**. O primeiro commit do repositório (10h) transforma esta seção no schema compartilhado em `/contracts`.
 
@@ -11,7 +11,7 @@
 | Backend, simulador, motor de causa | Python + FastAPI |
 | Agente | Claude Sonnet 5.5 (`claude-sonnet-5-5`) com tool use, chamado pelo backend. Chave e modelo em variáveis de ambiente |
 | Tempo real | WebSocket do back para o front; SSE se o WebSocket der problema; `GET /estado` como plano B |
-| Front | React + Leaflet 1.9.4, tiles OSM recoloridos servidos localmente (`/front/public/tiles/`) |
+| Front | React + Leaflet 1.9.4, tiles do OpenStreetMap direto, com atribuição (regra do evento: os tiles recoloridos do protótipo não entram) |
 | Armazenamento | SQLite |
 | Notebook-sensor | Página no Chrome com `navigator.getBattery()` |
 | Repositório | GitHub, monorepo |
@@ -19,12 +19,13 @@
 Estrutura do monorepo:
 
 ```
-/backend    ingestão, agrupador, motor de causa, agente, acionador, mocks da concessionária e da Comlurb
-/front      mapa, relatório, painel da concessionária, página "Estou sem luz"
+/backend    ingestão, agrupador, motor de causa, agente, acionador, dossiê, ação conjunta, casos semelhantes, mocks da concessionária (destinatária) e da Comlurb
+/front      mapa, relatório com escada de reclamação, Dossiê, Ação conjunta, página "Estou sem luz"
 /sensor     simulador e página do notebook-sensor
 /contracts  schema compartilhado e um exemplo de cada mensagem (commit 1, às 10h)
-/data       recortes das fontes públicas feitos no dia, lista de ruas
-/docs       a pasta Legacy/docs (menos o CLAUDE.md, que vai na raiz)
+/data       recortes das fontes públicas feitos no dia, lista de ruas, amostra de casos semelhantes (coletada à mão)
+/docs       a especificação (o CLAUDE.md fica na raiz)
+/dataset    dados brutos de até 100 MB
 ```
 
 ## 2. Fluxo
@@ -41,9 +42,15 @@ página "Estou sem luz" ────────────────POST /re
                  agente (LLM) ⇄ ferramentas (trecho, relatos, prédio, agenda, clima, 1746, DEC/FEC)
                                                          ⇄ motor de causa (calcular_probabilidades)
                                                          ▼
-                 acionador → POST /ocorrencias (API mock da concessionária) + pedido mock à Comlurb
+                 acionador → POST /ocorrencias (mock da concessionária, devolve o protocolo) + pedido mock à Comlurb
                                                          ▼
-                                    painel da concessionária (GET /ocorrencias, PATCH)
+                 montar_dossie → GET/PATCH /dossies (medido + danos do síndico + selo)
+                                                         ▼
+                 buscar_casos_semelhantes → GET /casos-semelhantes (amostra em /data, ou "exemplo")
+                                                         ▼
+                 propor_acao_conjunta → GET /acao-conjunta, POST .../adesao → dossiê conjunto
+                                                         ▼
+                 preparar_pedido_ressarcimento → degrau da escada (o síndico envia)
                                                          ▼
                          PATCH com a causa confirmada → contagens Dirichlet do trecho
 ```
@@ -60,10 +67,11 @@ Tudo à direita do agente, exceto o mapa, é mock no hackathon e aparece rotulad
 | Agrupador | Junta quedas próximas, classifica rede vs. local | Quedas → incidente | Samuel |
 | Motor de causa | Regras R1–R5, Naive Bayes, contagens Dirichlet | Sinais → probabilidades | Samuel |
 | Agente | Orquestra ferramentas e escreve o relatório | Incidente → JSON de saída | Ichiro (prompt e orquestração) + Samuel (ferramentas) |
-| Acionador | `POST /ocorrencias`, pedido à Comlurb; plano B: texto para os canais atuais | Relatório → ocorrência | Samuel |
-| API mock da concessionária | Recebe, lista e atualiza ocorrências | POST/GET/PATCH | Samuel (rota) + Luiz (painel) |
-| Front (4 telas) | Mapa, relatório, concessionária, "Estou sem luz" | Tempo real → tela | Luiz |
-| Dados | Snapshots em `/data` | Arquivos brutos → `/data` | Plácido |
+| Acionador | `POST /ocorrencias`, pedido à Comlurb; plano B: texto para os canais atuais | Relatório → ocorrência e protocolo | Samuel |
+| API mock da concessionária | Destinatária: recebe e devolve o protocolo; `GET` e `PATCH` ficam para o fim da queda e a confirmação | POST/GET/PATCH | Samuel |
+| Dossiê, ação conjunta, casos | Rotas v1.3 (§6g); dossiê conjunto | Relatório → dossiês | Samuel (rotas) + Ichiro (ferramentas) |
+| Front | Mapa, relatório com escada, Dossiê, Ação conjunta, "Estou sem luz", celular simulado do síndico | Tempo real e rotas → tela | Luiz |
+| Dados | Recortes em `/data`, amostra de casos semelhantes | Arquivos brutos e consulta manual → `/data` | Plácido |
 | Integração, contratos, README | Schema, merges dos checkpoints | Peças → demo | Ichiro |
 
 ## 4. Contratos v1 (congelam às 11h)
@@ -88,12 +96,12 @@ Tudo à direita do agente, exceto o mapa, é mock no hackathon e aparece rotulad
 - `tipo`: `heartbeat` | `last_gasp` | `energia_voltou`. `trecho_id` obrigatório. `tensao_v` em todo heartbeat. Horário ISO 8601 com `-03:00`.
 - `canal`: `simulador` | `notebook` | `lora` | `4g` (decidido em 28/11).
 
-### 4.2 `POST /ocorrencias` (agente → API proposta da concessionária, mockada)
+### 4.2 `POST /ocorrencias` (agente → concessionária como destinatária, mockada; trilha de prova)
 
 Campos v1: `ocorrencia_id`, `status`, `tipo_falha`, `inicio`, `abrangencia {bairro, pontos_afetados, predios_afetados, poligono}`, `causa_provavel {categoria, confianca, evidencias[]}`, `gravidade {nivel, moradores_com_equipamento_medico, cargas_essenciais_em_bateria[]}`, `autonomia_restante_min`, `acao_recomendada`, `acionamentos[]`, `relatorio_url`. Exemplo completo (v1 + v1.1) no Exemplo 1 de `06-prompt-do-agente.md`; **os números são do cenário simulado**.
 
 - Resposta: `201 Created` com `{"protocolo": "LIGHT-...", "recebido_em": "..."}`.
-- Rotas do mock: `GET /ocorrencias` (lista) e `PATCH /ocorrencias/{id}` (status, confirmação e fim).
+- Rotas do mock: `GET /ocorrencias` (lista; no máximo uma lista simples na tela, se já existir) e `PATCH /ocorrencias/{id}` (status, confirmação e fim). O protocolo devolvido entra no dossiê.
 - `causa_provavel.categoria`: uma das 8 categorias. `acao_recomendada` segue a regra de árvores (nunca "remoção de árvore").
 - Nenhum dado pessoal; equipamento médico é só uma contagem.
 
@@ -132,7 +140,7 @@ Detalhe completo na seção 9 de `05b-metodologia-motor-de-causa.md`.
 - `motor` `{regra_aplicada, probabilidades, priors_usados, parametros}`: cópia da resposta do motor.
 - Confirmação: `causa_confirmada`, `confirmado_por` (`sindico` | `foto_sindico` | `foto_morador` | `concessionaria`), `evidencia_url`, `confirmado_em`. Chega por `PATCH /ocorrencias/{id}`, que soma w nas contagens do trecho (w = 1 com foto do síndico ou concessionária, 0,5 síndico sem foto; foto do morador 0,5 por foto aprovada na auditoria de 300 m e 1 h; "confirmada no local" com 2 fotos convergentes ou 1 que bate com os sensores, conforme `05b` §9).
 
-## 6. Lacunas: proposta da revisão final (Samuel valida às 11h)
+## 6. Lacunas e propostas v1.2 e v1.3 (Samuel valida)
 
 **a) Fim da queda.** A ocorrência ganha `fim` (ISO) e `duracao_min`, preenchidos via `PATCH` quando chega `energia_voltou` do sensor âncora do trecho.
 
@@ -147,6 +155,7 @@ Detalhe completo na seção 9 de `05b-metodologia-motor-de-causa.md`.
 | `relato_recebido` | `relato_id`, `lat`, `lon`, `origem_local` (nunca `dispositivo_id`) |
 | `causa_confirmada` | `ocorrencia_id`, `causa_confirmada`, `confirmado_por`, `confirmado_em` |
 | `energia_voltou` | `trecho_id`, `ponto_id`, `fim`, `duracao_min` |
+| `acao_conjunta_atualizada` (v1.3) | `incidente_id`, `predios[]` `{predio_id, nome_simulado, aderiu}`, `aderiram`, `dossie_conjunto_url` |
 
 **c) `GET /estado`.** Pontos com status, incidentes abertos, ocorrências e relatos. Carrega o mapa ao abrir e é o plano B do WebSocket.
 
@@ -155,6 +164,18 @@ Detalhe completo na seção 9 de `05b-metodologia-motor-de-causa.md`.
 **e) Endereço → coordenada.** O back converte por uma lista fixa de ruas de Laranjeiras em `/data`, sem serviço externo.
 
 **f) Confirmação da queda pelo síndico (decidido em 28/11; aditivo, entra como v1.2 conforme `boaspraticas.md` §4.1).** A confirmação chega pelo mesmo `POST /relatos`, com `canal: "sindico"` (novo valor) e `predio_id` (campo novo, opcional). O agrupador trata esse relato com peso alto, igual ao de um sensor do prédio, e ele conta sozinho para o incidente. A mensagem ao síndico sai pela ferramenta `notificar_condominio` (uma por prédio afetado, com o link "Estou sem luz"); no MVP ela é simulada e rotulada, sem integração com o WhatsApp. Sem resposta em alguns minutos (padrão 5 min, ajustável), nada espera: o fluxo segue com sensores e relatos.
+
+**g) Pivô: dossiê, ação conjunta e casos semelhantes (v1.3, aditiva; registrar no changelog de `boaspraticas.md` §4.1 quando o Samuel validar).**
+
+| Rota | Corpo ou resposta |
+|---|---|
+| `GET /dossies/{ocorrencia_id}?predio_id=...` | Dossiê medido de um prédio: `inicio`, `fim`, `duracao_min`, `trecho_ids`, `predios_afetados`, `causa_provavel` (com fontes e confiança), `protocolo`, `linha_do_tempo[]` `{evento, horario, hash}`, `danos[]`, `selo` |
+| `PATCH /dossies/{ocorrencia_id}` | O síndico preenche `danos[]` `{tipo, descricao, valor_estimado_pelo_sindico, comprovante_url}`. O agente nunca preenche nem estima valor |
+| `GET /acao-conjunta/{incidente_id}` | `predios[]` `{predio_id, nome_simulado, aderiu}`, `dossie_conjunto_url` |
+| `POST /acao-conjunta/{incidente_id}/adesao` | `{predio_id}`; publica `acao_conjunta_atualizada` |
+| `GET /casos-semelhantes?categoria=...&dano=...` | `casos[]` `{processo, tribunal, data, resumo, tipo_dano, resultado, link, exemplo}`; lê só a amostra coletada à mão em `/data`; sem amostra, devolve um item com `exemplo: true`, sem processo nem resultado |
+
+No cenário da demo, a ação conjunta junta os 9 prédios de trafo-lrj-07 e trafo-lrj-08, com nomes simulados. A escada de reclamação (degrau atual, pedido pronto, "encaminhar a advogado parceiro") é montada pelo agente e não tem rota própria: vem no relatório e no dossiê.
 
 ## 7. Variáveis de ambiente e deploy
 
