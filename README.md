@@ -170,10 +170,12 @@ Assinatura mensal do condomínio, com o **sensor em comodato** incluído (decidi
 | Internet de reserva | **+R$20/mês** se a internet do prédio cai junto com a luz (sensor com 4G e chip M2M) |
 | Sensores extras | **+R$30/mês por sensor**, em condomínio com mais de uma entrada de energia |
 | Piso e teto | **R$100** a **R$300/mês**; acima disso, proposta sob consulta |
+| Relatório avulso | **R$27,90** por relatório da queda (pagamento único) |
+| Taxa de sucesso | **Não cobramos.** Nenhuma parte do ressarcimento fica com o BREU |
 
 A conta de luz do condomínio cobre só a área comum (elevador, bomba, portão, iluminação, portaria), por isso o kWh mede o que está em risco numa queda. No prédio entrevistado, a assinatura seria de R$100, cerca de 2% da conta de luz declarada pelo síndico.
 
-**Custo de atender um prédio (estimativa do time, a conferir com cotação):** o sensor custa cerca de **R$250** instalado (peças e plano 4G entre R$100 e R$150, mais bateria e caixa). Por mês, de R$15 a R$25, contando o sensor amortizado em 24 meses, o chip quando precisa e o agente rodando nas quedas. Instalação e suporte ainda não estão nessa conta.
+**Custo de atender um prédio (estimativa do time, a conferir com cotação):** o sensor custa cerca de **R$250** de custo inicial (peças e plano 4G entre R$100 e R$150, mais bateria e caixa). Por mês, de R$15 a R$25, contando o sensor amortizado em 24 meses, o chip quando precisa e o agente rodando nas quedas. Instalação e suporte ainda não estão nessa conta.
 
 **Canais:**
 - **Administradoras de condomínio** (canal principal): um acordo abre a carteira inteira. Ainda não há conversa nem parceria.
