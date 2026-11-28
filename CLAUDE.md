@@ -206,6 +206,7 @@ Mesmo `ocorrencia_id`, endereço, coordenada, evidências e prioridade.
 - Um relato por `dispositivo_id` por ocorrência.
 - Não existe evento de "voltou" vindo do morador. A volta vem do sensor âncora, do fim dos relatos ou da concessionária.
 - O relato entra no agrupador com peso menor que um sensor. Exceção: a confirmação do síndico (`canal: "sindico"`, com `predio_id`, proposta v1.2 em `docs/04-arquitetura-e-contratos.md` §6f) tem peso de sensor e conta sozinha.
+- Agente do WhatsApp (ideias em `docs/prompt-do-agente-wpp.md`): conduz essa conversa, com segurança primeiro (pessoa presa no elevador → 193), separa rua de prédio e coleta os danos depois da volta. Simulado no MVP.
 - Confirmação pelo síndico (decidido em 28/11): na queda, **uma mensagem por prédio** ao síndico ou à portaria, com resposta de um toque e o link "Estou sem luz" para o grupo dos moradores. Nunca mensagem para cada morador (custo por conversa). Sem resposta em alguns minutos, o fluxo segue com sensor e site; nunca bloqueia. No MVP a mensagem é simulação rotulada.
 
 ### 5.5 Proposta v1.1: motor de causa e confirmação (Samuel valida às 11h)

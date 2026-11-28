@@ -4,6 +4,8 @@
 
 > **Reescrito em 28/11, 12h15, em torno da missão do caso (pivô de 11h50).** O agente não é mais um agente de diagnóstico para a concessionária. Ele trabalha para o síndico: confirma que existe um caso, constrói a prova da causa ("por que isso fortalece seu caso"), escolhe os casos reais mais próximos, monta o dossiê e o pedido de ressarcimento, propõe a ação conjunta e conduz a escada até o advogado parceiro. Nunca dá parecer jurídico. Resumo do pivô em `13-pivo-prova-e-acao-conjunta.md`; o motor de causa não muda (`05`, `05b`).
 
+A conversa com o síndico ou a portaria pelo WhatsApp (confirmação da queda, rua ou prédio, segurança, link e danos) é de um agente separado, especificado em `prompt-do-agente-wpp.md`; ele entrega os fatos a este agente pelo `POST /relatos` com `canal: "sindico"` e pelo `PATCH /dossies`.
+
 2026-11-28 · Ichiro · versão da pasta Legacy. Prevalece sobre `agente/prompt do agente.md` e sobre o doc antigo do prompt.
 
 O agente é híbrido: um motor estatístico (regras duras R1–R5 e Naive Bayes com prior por trecho) calcula a probabilidade de cada causa, e o LLM escolhe as fontes, chama o motor, transforma a causa em argumento para o caso, monta o dossiê e prepara cada pedido. O LLM não raciocina sobre números, e cada porcentagem fica auditável. As fórmulas estão em `05b-metodologia-motor-de-causa.md`.
