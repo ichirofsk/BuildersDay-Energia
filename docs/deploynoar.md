@@ -1,6 +1,6 @@
 # deploynoar.md · Colocar o esqueleto no ar agora (28/11, a partir de 12h35)
 
-**Para quem é:** o Claude Code que vai implementar o deploy (o "Claude secundário" do Ichiro) e os quatro do time. O checkpoint das 12h30 já passou: a meta é **link público no ar até 13h15**, mesmo feio. Depois disso, o resto do dia segue a seção 4, até o checkpoint das 14h.
+**Para quem é:** o Claude Code secundário do Ichiro, que **executa** o deploy inteiro (código, Dockerfile e configuração), e os quatro do time. **Dono do deploy: Ichiro.** O Samuel segue no back-end; o trabalho dele entra no deploy sozinho, pelos pushes na `main`. O checkpoint das 12h30 já passou: a meta é **link público no ar até 13h15**, mesmo feio. Depois disso, o resto do dia segue a seção 4, até o checkpoint das 14h.
 
 **Regras que valem aqui (`readmefirst.md` §2, `CLAUDE.md`):** o código é escrito agora, no repositório; a chave do LLM fica **só no servidor**; `.env` nunca vai para o git; só localhost desclassifica; nada de resultado fixo mostrado como ao vivo; tiles do OpenStreetMap direto, com atribuição. Este arquivo é instrução, não código pronto.
 
@@ -13,7 +13,7 @@
 
 ## 2. Passo a passo para o Claude que implementa
 
-Trabalhe na branch `feat/deploy`, com commits pequenos em português, e faça merge na `main` assim que o passo 2.6 passar.
+Trabalhe na branch `feat/deploy`, com commits pequenos em português, e faça merge na `main` assim que o passo 2.6 passar. **Não reescreva o que o Samuel já tiver em `/backend`:** antes de começar, faça `git fetch` e leia as branches dele; se já houver um `main.py` do FastAPI, só acrescente `GET /saude`, a porta por `PORT` e os estáticos do front, sem mexer nas rotas dele. Se não houver, crie o mínimo abaixo num arquivo que ele possa absorver depois.
 
 **2.1 Backend mínimo (`/backend`)**
 - FastAPI com `GET /saude` → `{"status": "ok", "versao": "<git sha ou tag>", "agente": "configurado" | "sem_chave"}`. O campo `agente` só diz se a variável `ANTHROPIC_API_KEY` existe; **nunca** devolve o valor.
@@ -40,11 +40,13 @@ Trabalhe na branch `feat/deploy`, com commits pequenos em português, e faça me
 - `.env.example` com os nomes, sem valores: `ANTHROPIC_API_KEY`, `LLM_MODELO=claude-sonnet-5-5`, `SEED=20260729`, `PASTA_DADOS=data`, `FRONT_URL`, `LIMITE_DISPAROS_MIN`.
 - **CORS:** com um serviço só, não precisa. Deixe o `CORSMiddleware` com `allow_origins` vindo de `FRONT_URL` (lista vazia por padrão), para o caso de o front ir para outro domínio depois. Nunca `*` com credenciais.
 
-**2.5 Render (feito por quem tem a conta, o Samuel)**
+**2.5 Render (o Ichiro cria a conta e cola a chave; o Claude secundário guia e confere)**
 1. New → Web Service → conectar o repositório `ichirofsk/BuildersDay-Energia`, branch `main`, runtime **Docker**.
 2. Environment: `ANTHROPIC_API_KEY` (só aqui, nunca no repositório), `LLM_MODELO`, `SEED`, `PASTA_DADOS`.
 3. Health check path: `/saude`. Auto-Deploy: **On Commit** (cada push na `main` publica).
 4. Copiar a URL pública (`https://<nome>.onrender.com`) para o grupo e para o README.
+
+O Claude secundário não tem acesso ao painel do Render nem à chave: ele prepara o repositório, diz ao Ichiro o que clicar e confere o resultado pelo link público (2.6).
 
 **2.6 Conferir o link público (antes de dizer "no ar")**
 - `curl https://<url>/saude` devolve `status: ok` e `agente: configurado`.
@@ -65,8 +67,8 @@ Se a primeira carga demorar cerca de 1 min, o serviço estava dormindo (plano Fr
 
 | Pessoa | Agora → 13h15 (deploy) | 13h15 → 14h | Pronto quando |
 |---|---|---|---|
-| **Samuel** (back, dono do deploy) | Cria o serviço no Render (2.5), coloca a chave, confere os logs. Revisa o PR `feat/deploy` e faz o merge | `POST /eventos`, `POST /relatos`, simulador completo e `POST /ocorrencias` (mock que devolve protocolo); depois as rotas v1.3 (`/dossies`, `/acao-conjunta`, `/casos-semelhantes`) com dados do recorte em `/data` | `/saude` ok no link; uma queda vira ocorrência com protocolo |
-| **Ichiro** (integração e agente; o Claude secundário executa a seção 2) | Dispara o Claude secundário com este arquivo; confere o 2.6 do celular; tag `v0.1` | Agente ao vivo no back: system prompt escrito no repo (ideias do `06`), tool use com `calcular_probabilidades`, passos 1 e 2 da missão (caso existe? prova da causa) publicando `agente_passo` no WebSocket | Uma queda no link gera os passos do agente e o relatório, mesmo feio |
+| **Ichiro** (dono do deploy; integração e agente) | Dispara o Claude secundário com este arquivo; cria o serviço no Render e cola a chave (2.5); confere o 2.6 do celular; merge de `feat/deploy` e tag `v0.1` | Agente ao vivo no back: system prompt escrito no repo (ideias do `06`), tool use com `calcular_probabilidades`, passos 1 e 2 da missão (caso existe? prova da causa) publicando `agente_passo` no WebSocket | Link no ar; uma queda no link gera os passos do agente e o relatório, mesmo feio |
+| **Samuel** (back) | Segue no que está fazendo. Avisa o Ichiro em uma linha onde está o `main.py` e quais rotas já existem, para o deploy não pisar nelas | `POST /eventos`, `POST /relatos`, simulador completo e `POST /ocorrencias` (mock que devolve protocolo); depois as rotas v1.3 (`/dossies`, `/acao-conjunta`, `/casos-semelhantes`) lendo `/data`. Cada push na `main` publica sozinho no link | Uma queda no link vira ocorrência com protocolo |
 | **Luiz** (front) | Troca o front mínimo pelo esqueleto das 4 abas (`#mapa`, `#dos` Seu caso, `#rel` Provas, `#mob` Estou sem luz) lendo `/estado` e o WebSocket; push na `main` publica sozinho | Provas (causa, anel, "Por quê") e Seu caso (dossiê com danos em branco, "Por que isso fortalece seu caso", casos reais); página "Estou sem luz" com `POST /relatos` | Relato aparece no mapa e Seu caso abre depois da queda |
 | **Plácido** (README, dados, pitch, teste do jurado) | Recorte de `dataset/jurisprudencia.csv` e do Alerta Rio de 29/07 em `/data`, com commit; README com o link e o teste da seção 3 | Roda o teste da seção 3 sozinho, do celular, e anota o que travou; README com problema e números com fonte, "Real vs. simulado" e "O que veio pronto" | Teste feito por ele sem ajuda; README com o link |
 
