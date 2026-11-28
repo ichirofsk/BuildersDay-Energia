@@ -190,9 +190,10 @@ A conta usa R$1.200/ano por condomínio, que é o **ticket mínimo** (piso de R$
 - [x] Levantamento de danos por apartamento.
 - [x] Front: mapa, Provas, Seu caso, "Estou sem luz" e versão mobile em `/m`.
 - [x] Protótipo físico com Arduino.
+- [x] Backtest do vendaval de 29/07/2026, só com dados públicos reais: o motor aponta árvore com 44,1% (abaixo do limiar de 50%, decide investigar); com a simultaneidade entre trechos que o sensor mede (simulada, porque não havia sensor), vai a 65,3% e aciona. Em 331 dias de controle em 2026, nenhum acionamento só com dados públicos. Um caso só não é métrica de acerto; detalhes e limites em [`docs/14-backtest.md`](docs/14-backtest.md).
 
 **Próximos passos:**
-- Backtest do motor sobre o vendaval de 29/07/2026, comparando com a causa registrada. Ainda não há resultado, e este README não inventa acerto.
+- Backtest completo com as interrupções da ANEEL como gabarito (top-1, Brier, treino 2024–2025 e teste 2026), incluindo Copacabana em jan/2026 e Laranjeiras em out/2025, que não rodaram por falta de gabarito e de clima de 2025.
 - Calibrar os limiares e as verossimilhanças do motor (hoje são estimativa inicial, versão `v0`).
 - Conferir com cotação o custo do sensor de produção.
 - Testar as faixas de preço com a carteira de uma administradora.
