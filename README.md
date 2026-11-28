@@ -6,9 +6,9 @@ Um sensor por trecho de rede mede a hora exata da queda e da volta. Um agente tr
 
 Builders Day Rio · 1565 × Taicor · 28/11/2026 · **Trilha 2 (Aberta)**
 
-> **Deploy:** _link público a preencher pelo Ichiro (dono do deploy, ver [`docs/deploynoar.md`](docs/deploynoar.md))_ · health check em `/saude`
+> **Deploy:** **https://buildersday-energia.onrender.com/app** · mobile em [`/m`](https://buildersday-energia.onrender.com/m) · "Estou sem luz" em [`/semluz`](https://buildersday-energia.onrender.com/semluz) · health check em [`/saude`](https://buildersday-energia.onrender.com/saude)
 >
-> README em construção durante o evento; estrutura em [`docs/12-readme-do-repo-e-video.md`](docs/12-readme-do-repo-e-video.md).
+> O plano grátis do Render dorme sem uso: a primeira carga pode levar cerca de 1 minuto.
 
 ---
 
@@ -30,16 +30,18 @@ Builders Day Rio · 1565 × Taicor · 28/11/2026 · **Trilha 2 (Aberta)**
 
 ## Time
 
+**Time BREU** · Trilha 2 (Aberta)
+
 | Pessoa | Papel |
 |---|---|
-| Ichiro | PO/PM, agente e integração, README e deploy |
+| Evandro Ichiro | PO/PM, agente e integração, README |
 | Samuel | Back-end, simulador, motor de causa e protótipo físico (Arduino) |
-| Luiz | Front: mapa, Provas, Seu caso e "Estou sem luz" |
+| Luiz | Front: mapa, Provas, Seu caso e "Estou sem luz"; deploy no Render |
 | Plácido | Dados, backtest e números |
 
 ## Teste em 3 passos (jurado)
 
-1. **Abra o link do deploy.** Você vê o mapa de Laranjeiras com 63 sensores simulados em 7 trechos de rede.
+1. **Abra https://buildersday-energia.onrender.com/app.** Você vê o mapa de Laranjeiras com 63 sensores simulados em 7 trechos de rede.
 2. **Clique em "Derrubar trafo-lrj-07".** Em cerca de 3 s, 18 pontos de 9 prédios ficam âmbar e o incidente abre como **falha de rede**. Se quiser, abra `/semluz` no celular e toque em "Estou sem luz".
 3. **Veja o agente trabalhar ao vivo** (passo a passo, com a fonte de cada dado) e abra:
    - **Provas:** a causa provável, a "Força da prova" e o "Por quê";
@@ -74,7 +76,7 @@ A falta de luz é crônica na Zona Sul do Rio. O prejuízo (bomba, elevador, por
 | Multa de R$28,3 mi da ANEEL à Light por 39.930 interrupções acima de 24 h | Canal Solar |
 | DEC da Light em 12 meses: 6,53 h, contra limite de 6,80 h | Cenário Energia, mai/2026 |
 
-Detalhe e links em [`docs/01-problema.md`](docs/01-problema.md) e [`docs/10-mercado-e-estrategia.md`](docs/10-mercado-e-estrategia.md). _A reconferir pelo Plácido antes da entrega._
+Detalhe e links em [`docs/01-problema.md`](docs/01-problema.md) e [`docs/10-mercado-e-estrategia.md`](docs/10-mercado-e-estrategia.md).
 
 ## A solução
 
