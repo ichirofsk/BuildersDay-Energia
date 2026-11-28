@@ -62,7 +62,7 @@ Entrevistamos o síndico de um prédio residencial de Laranjeiras em 28/11. A tr
 
 **Quanto custa hoje:** ele não soube estimar o prejuízo, e o README não estima por ele. Depois da gravação, disse que o condomínio paga cerca de **R$5.000/mês de energia** e que R$100/mês pelo serviço não seria problema. Essa fala não foi gravada: o registro é do entrevistador e o valor é declarado, não conferido em fatura.
 
-**Quanto custa um dano, com fonte:** nas decisões públicas que levantamos, o conserto de elevador de condomínio queimado por falha na rede custou de **R$3.240 a R$38.196** por caso (J05, J03, J02, J04 e J10 em [`dataset/jurisprudencia.csv`](dataset/jurisprudencia.csv)), com mediana de cerca de **R$12 mil**. Uma queda dessas paga mais de 10 anos da assinatura de R$100/mês, e só foi ressarcida porque alguém provou na Justiça.
+**Quanto custa um dano, com fonte:** nas decisões públicas que levantamos, o conserto de elevador de condomínio queimado por falha na rede custou de **R$3.240 a R$38.196** por caso (J05, J03, J02, J04 e J10 em [`dataset/jurisprudencia.csv`](dataset/jurisprudencia.csv)), com mediana de cerca de **R$12 mil**. Um dano típico desses equivale a cerca de 10 anos da assinatura de R$100/mês, e só foi ressarcida porque alguém provou na Justiça.
 
 ## O problema, com números
 
