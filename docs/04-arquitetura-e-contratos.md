@@ -177,6 +177,24 @@ Detalhe completo na seção 9 de `05b-metodologia-motor-de-causa.md`.
 
 No cenário da demo, a ação conjunta junta os 9 prédios de trafo-lrj-07 e trafo-lrj-08, com nomes simulados. A escada de reclamação (degrau atual, pedido pronto, "encaminhar a advogado parceiro") é montada pelo agente e não tem rota própria: vem no relatório e no dossiê.
 
+**h) Levantamento de danos do síndico (v1.4, aditiva; 28/11, aprovado pelo Ichiro).** O síndico abre um link com prazo para o grupo do prédio; cada apartamento declara o que perdeu; o síndico revisa e consolida no caso. Código em `backend/app/levantamento.py` (tabelas `levantamentos` e `levantamento_respostas`, no mesmo SQLite). Regra: o condomínio pede só os bens dele (áreas comuns); os bens dos moradores são pedidos de cada morador e aparecem no dossiê agrupados por apartamento. O produto não estima dano nem dá parecer jurídico.
+
+| Rota | Corpo ou resposta |
+|---|---|
+| `POST /levantamentos` | `{predio_id, prazo_horas?=72 \| prazo? (ISO com fuso), sindico_apartamento?, ocorrencia_id?}` → visão do levantamento (abaixo). Sem `ocorrencia_id`, liga à ocorrência mais recente que atingiu o prédio (ou na consolidação) |
+| `GET /levantamentos?predio_id=` · `GET /levantamentos/{id}` | Visão: `levantamento_id`, `token`, `link_morador` (`/morador/{token}`), `predio_id`, `ocorrencia_id`, `prazo`, `aberto`, `consolidado_em`, `respostas[]` `{resposta_id, apartamento, origem (morador\|sindico), itens[] {descricao, valor_estimado}, total, tem_foto, consentimento_lgpd, status, exemplo, atualizado_em}`, `contagem {pendente, aprovado, duvidoso}`, `total_aprovado_condominio`, `total_aprovado_moradores`, `simulacao` |
+| `PATCH /levantamentos/{id}` | `{prazo?, sindico_apartamento?, ocorrencia_id?}` (estender ou encerrar: `prazo` = agora) |
+| `PUT /levantamentos/{id}/sindico` | `{apartamento: "condominio" \| "<apto do síndico>", itens[]}`; entra já `aprovado`; `itens` vazio apaga |
+| `PATCH /levantamentos/{id}/respostas/{resposta_id}` | `{status: aprovado \| duvidoso \| pendente}` |
+| `GET /levantamentos/{id}/respostas/{resposta_id}/foto` | `{foto}` (data URL; opcional e ilustrativa) |
+| `POST /levantamentos/{id}/consolidar` | `{ocorrencia_id?}`. Só `aprovado` entra. Itens de `condominio` vão para `danos[]` do dossiê do prédio (`tipo: "levantamento"`); os dos moradores vão para `danos_moradores`. Prazo vencido consolida sozinho na próxima leitura |
+| `POST /levantamentos/{id}/exemplo` | Demo: 4 apartamentos com `exemplo: true`, pendentes |
+| `GET /levantamentos/{id}/csv` | Exportação (extra), uma linha por item, com o status |
+| `GET /levantamentos-publico/{token}?edicao_token=` | Para o morador: `nome_simulado`, `prazo`, `aberto`, `minha_resposta` |
+| `PUT /levantamentos-publico/{token}` | `{apartamento, itens[], foto?, consentimento_lgpd: true, edicao_token?}` → `{resposta_id, edicao_token, ...}`. Um por apartamento, editável até o prazo só com o mesmo `edicao_token` (guardado no aparelho); outro aparelho no mesmo apto → 409; prazo vencido → 410; sem LGPD → 422 |
+
+`GET /dossies/{ocorrencia_id}` ganha `danos_moradores` (null até consolidar): `{levantamento_id, consolidado_em, por_apartamento[] {apartamento, itens, total, origem, exemplo}, total, apartamentos, aviso}`. Páginas: `/sindico/levantamento?predio=&oc=` (área do síndico) e `/morador/{token}` (formulário), em `backend/app/static/levantamento.html`. `POST /reiniciar` também zera os levantamentos.
+
 ## 7. Variáveis de ambiente e deploy
 
 - Nomes sugeridos: `ANTHROPIC_API_KEY`, `LLM_MODELO` (= `claude-sonnet-5-5`), `BACKEND_URL`, `FRONT_URL` (para o CORS), `SEED` (= 20260729), `PASTA_DADOS`.

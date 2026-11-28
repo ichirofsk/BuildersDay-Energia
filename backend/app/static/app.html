@@ -436,6 +436,7 @@ async function renderCaso(){
     <div id="prej-novo" style="display:grid;grid-template-columns:1fr 120px auto;gap:6px;margin:6px 0"><input id="prej-desc" placeholder="Outro prejuízo (ex.: geladeira do zelador)"><input id="prej-val" type="number" placeholder="R$"><button onclick="addPrej()">Adicionar</button></div>
     ${prejuizos.length?'':'<button onclick="prejuizos=PREJ_EXEMPLO.map(x=>[...x]);salvarPrej()">Preencher exemplo (demo)</button>'}
     <p class="s13 softd">Valores de exemplo. No produto, cada item leva foto e nota fiscal.</p>
+    ${blocoLevantamento(d,meu)}
     <div class="cyan s13" style="font-weight:600;text-transform:uppercase">Trilha de evidências</div>
     <div class="s13">${[
       [true,`Queda e volta medidas pelos âncoras (registro independente · hash ${d.hash_registro})`],
@@ -467,6 +468,11 @@ function argumentos(m){ const pv=provas(); return [
   [pv[3].ok,'Árvore na rede com pedido de poda ignorado',`${pv[3].det||'Chamado de árvore no 1746'}. O TJRJ já tratou vegetação na rede como fortuito interno (caso abaixo).`,'foi força maior'],
   [pv[2].ok,'Vento abaixo de temporal',`${pv[2].det||'Vento medido pelo Alerta Rio'}. A rede deveria aguentar esse vento.`,'foi um evento climático extremo'],
   [pv[1].ok,'Quedas repetidas no mesmo trecho',`${pv[1].det||'Histórico do trecho'}. Indica falta de manutenção.`,'foi um caso isolado']]; }
+// Levantamento de danos dos moradores (v1.4; tela própria em /sindico/levantamento)
+function blocoLevantamento(d,meu){ const lm=d.danos_moradores, url=`/sindico/levantamento?predio=${encodeURIComponent(meu)}&oc=${encodeURIComponent(S.oc.ocorrencia_id)}`;
+  if(!lm) return `<div class="item s13" style="margin:10px 0"><b>Prejuízo dos moradores</b><div class="soft">Gere um link com prazo para cada apartamento informar o que perdeu. Você revisa e consolida aqui.</div><a class="cyan" href="${url}">Abrir levantamento de danos ↗</a></div>`;
+  return `<div class="cyan s13" style="font-weight:600;text-transform:uppercase;margin-top:10px">Prejuízo dos moradores (pedido de cada morador)</div>${lm.por_apartamento.map(a=>`<div class="s13" style="display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0"><span>Apto ${esc(a.apartamento)} · ${a.itens.map(i=>esc(i.descricao)).join(', ')}${a.exemplo?' <span class="amber">(exemplo)</span>':''}</span><b>R$ ${a.total.toLocaleString('pt-BR')}</b></div>`).join('')}
+   <div class="s13" style="display:flex;justify-content:space-between;padding:4px 0"><span>${lm.apartamentos} apartamento(s)</span><b class="amber">R$ ${lm.total.toLocaleString('pt-BR')}</b></div><div class="s13 softd">${esc(lm.aviso)} <a class="cyan" href="${url}">ver levantamento</a></div>`; }
 function atualizarTotal(){ /* total recalcula no próximo render */ }
 async function salvarPrej(){ await j('/dossies/'+S.oc.ocorrencia_id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({predio_id:dossieCache.predio_id,danos:prejuizos.map(p=>({tipo:'outro',descricao:p[0],valor_estimado_pelo_sindico:p[1]}))})}); S.acao=null; renderCaso(); }
 function addPrej(){ const dsc=$('#prej-desc').value.trim(); if(!dsc) return; const v=$('#prej-val').value; prejuizos.push([dsc,v?Number(v):null]); salvarPrej(); }
