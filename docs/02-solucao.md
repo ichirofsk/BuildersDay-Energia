@@ -18,6 +18,15 @@ Frase de fechamento (literal): "Um sensor de R$100 por trecho e um botão pra ca
 
 O morador **nunca** informa que a luz voltou. A volta vem do sensor âncora do trecho, do fim dos relatos ou da concessionária.
 
+## Confirmação da queda pelo síndico (decidido em 28/11)
+
+Quando o sensor detecta a queda, sai **uma mensagem de WhatsApp por prédio**, para o síndico ou a portaria: "Identificamos queda de energia no seu trecho. Confirma?", com resposta de um toque. A confirmação do síndico tem **peso alto** na detecção (equivale a um sensor do prédio).
+
+- **A mesma mensagem traz o link "Estou sem luz"**, para o síndico repassar no grupo dos moradores, sem custo para nós. O site recebe o volume: quantos apartamentos estão sem luz, quem tem equipamento médico e fotos.
+- **Por que só o síndico:** a API oficial do WhatsApp cobra por conversa. Mandar só para o síndico mantém o custo dentro da assinatura; mandar para todos os moradores multiplicaria o custo por cerca de 30 a 40 por prédio. Não citar preço.
+- **Redundância:** se o síndico não responder em alguns minutos, o fluxo segue com o sensor e os relatos do site. A confirmação nunca bloqueia o agente.
+- **No MVP:** o link "Estou sem luz" é construído. A mensagem de WhatsApp aparece como **simulação rotulada**, porque a API oficial exige verificação da Meta. Fala do pitch: "Em produção, o síndico recebe isso no WhatsApp."
+
 ## Duas frentes, ligadas por aprendizado
 
 | Frente | O que faz | No build? |

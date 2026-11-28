@@ -60,6 +60,7 @@ O contrato v1.1 está aceito, mas pode ser corrigido no evento, desde que a muda
 |---|---|---|---|
 | v1.0 | antes do evento | `POST /eventos`, `POST /ocorrencias`, pedido à Comlurb, `POST /relatos` | Ichiro, Samuel |
 | v1.1 | antes do evento | `tipo_falha` + `indeterminada`; `status` + `escalada`; `motivos`, `hipoteses_alternativas`, `motor`; confirmação via `PATCH`; `confirmado_por` + `foto_morador` (pendente); lacunas de `04` §6 | Revisão final, aceita pelo Ichiro em 28/11 |
+| v1.2 (proposta) | 28/11 | `POST /relatos`: `canal` + `sindico`, campo opcional `predio_id` (confirmação da queda pelo síndico, `04` §6f) | Ichiro, 28/11 |
 
 ## 5. Mocks primeiro
 

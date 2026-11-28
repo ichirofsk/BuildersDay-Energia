@@ -29,7 +29,7 @@ Queda simulada → agente → relatório → painel da concessionária, mais a p
 
 - Backtest do vendaval de 29/07/2026 (Plácido + Samuel). Se não rodar no código, vira resultado escrito no README ou some.
 - Raciocínio do agente ao vivo (6 passos), caixa de confirmação do síndico, painel "Aprendizado do agente".
-- Alerta ao síndico por WhatsApp ou Telegram; relatório pronto para os canais atuais.
+- Confirmação da queda pelo síndico (`02`, "Confirmação da queda pelo síndico"): uma mensagem por prédio, **simulada e rotulada** na tela, com o botão "confirma" e o link "Estou sem luz" para o grupo dos moradores. Sem resposta em alguns minutos, o fluxo segue com sensor e site. A integração real com o WhatsApp fica fora (exige verificação da Meta). Relatório pronto para os canais atuais.
 
 ## Fora do build (só README e slide, como visão)
 

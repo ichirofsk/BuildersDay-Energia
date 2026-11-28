@@ -49,7 +49,7 @@ O escopo está fechado. Nada entra sem o time concordar no evento. Claude não d
 8. Painel da concessionária: tela separada, rotulada "simulação", lendo `GET /ocorrencias`.
 9. Página "Estou sem luz": um toque, GPS do navegador, endereço digitado se o GPS for negado, **nunca IP**, um relato por aparelho por ocorrência, aviso de LGPD.
 
-**Dentro (P1, só se o P0 estiver pronto às 14h):** backtest do vendaval de 29/07/2026 (Plácido + Samuel), alerta ao síndico por WhatsApp ou Telegram, relatório pronto para canais atuais.
+**Dentro (P1, só se o P0 estiver pronto às 14h):** backtest do vendaval de 29/07/2026 (Plácido + Samuel), confirmação da queda pelo síndico (uma mensagem por prédio, simulada e rotulada; detalhe em `docs/02-solucao.md`), relatório pronto para canais atuais.
 
 **A frente de prevenção não entra no build, nem a camada de risco no mapa.** Mapa e camada de risco, pedido de poda, alerta de desgaste e modelador de bateria aparecem só no README e no slide, como visão. Claude não deve implementá-los.
 
@@ -194,7 +194,8 @@ Mesmo `ocorrencia_id`, endereço, coordenada, evidências e prioridade.
 - `origem_local`: `gps` | `endereco`. Nunca IP.
 - Um relato por `dispositivo_id` por ocorrência.
 - Não existe evento de "voltou" vindo do morador. A volta vem do sensor âncora, do fim dos relatos ou da concessionária.
-- O relato entra no agrupador com peso menor que um sensor.
+- O relato entra no agrupador com peso menor que um sensor. Exceção: a confirmação do síndico (`canal: "sindico"`, com `predio_id`, proposta v1.2 em `docs/04-arquitetura-e-contratos.md` §6f) tem peso de sensor e conta sozinha.
+- Confirmação pelo síndico (decidido em 28/11): na queda, **uma mensagem por prédio** ao síndico ou à portaria, com resposta de um toque e o link "Estou sem luz" para o grupo dos moradores. Nunca mensagem para cada morador (custo por conversa). Sem resposta em alguns minutos, o fluxo segue com sensor e site; nunca bloqueia. No MVP a mensagem é simulação rotulada.
 
 ### 5.5 Proposta v1.1: motor de causa e confirmação (Samuel valida às 11h)
 

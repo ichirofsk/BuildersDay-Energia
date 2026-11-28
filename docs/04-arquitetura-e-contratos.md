@@ -152,6 +152,8 @@ Detalhe completo na seção 9 de `05b-metodologia-motor-de-causa.md`.
 
 **e) Endereço → coordenada.** O back converte por uma lista fixa de ruas de Laranjeiras em `/data`, sem serviço externo.
 
+**f) Confirmação da queda pelo síndico (decidido em 28/11; aditivo, entra como v1.2 conforme `boaspraticas.md` §4.1).** A confirmação chega pelo mesmo `POST /relatos`, com `canal: "sindico"` (novo valor) e `predio_id` (campo novo, opcional). O agrupador trata esse relato com peso alto, igual ao de um sensor do prédio, e ele conta sozinho para o incidente. A mensagem ao síndico sai pela ferramenta `notificar_condominio` (uma por prédio afetado, com o link "Estou sem luz"); no MVP ela é simulada e rotulada, sem integração com o WhatsApp. Sem resposta em alguns minutos (padrão 5 min, ajustável), nada espera: o fluxo segue com sensores e relatos.
+
 ## 7. Variáveis de ambiente e deploy
 
 - Nomes sugeridos: `ANTHROPIC_API_KEY`, `LLM_MODELO` (= `claude-sonnet-5-5`), `BACKEND_URL`, `FRONT_URL` (para o CORS), `SEED` (= 20260729), `PASTA_DADOS`.
