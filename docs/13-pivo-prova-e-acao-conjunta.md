@@ -101,6 +101,9 @@ Além das 17 ferramentas anteriores (o `06` reescrito, em 28/11 12h15, organiza 
 - **Parcerias:** advogados e associações de consumidores recebem casos com prova organizada; o modelo de remuneração com eles segue as regras da OAB e fica para depois do evento.
 - **Roadmap, não moat:** com a base de quedas medidas, chegar a outras concessionárias com menos controle regulatório. Fala do pitch: "isso é roadmap; hoje defendemos o que já fazemos: a prova e a ação conjunta".
 - Seguradoras continuam como canal possível (prova de hora e duração para sinistro).
+- **Tese de valor (Plácido, 28/11, 13h): hoje a distribuidora é juiz e parte.** Quando falta luz e algo queima, quem diz se houve perturbação na rede é o sistema da própria distribuidora, e o condomínio depende da parte contrária para provar o próprio prejuízo. O registro do sensor é a prova **do condomínio**, e é isso que ele sente desde a primeira mensagem: está amparado, com mais segurança de receber.
+- **Ação conjunta só entre assinantes (decidido em 28/11, 13h).** Cobrir os prédios vizinhos é questão de venda, não de fluxo: a administradora traz a carteira inteira, então os prédios da mesma região entram juntos. Na visão, todos os prédios da área afetada são clientes e participam da ação conjunta.
+- **Roadmap do sensor (só documentar):** o surto que queima elevador e bomba costuma vir no religamento. Em produção, o sensor aumenta a frequência de medição da tensão nos minutos depois da volta, que é o dado que sustenta um pedido por equipamento queimado. Não entra no build.
 
 ## 8. Pitch (6 min)
 
