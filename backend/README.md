@@ -34,6 +34,7 @@ CLI que manda por HTTP: `python ../sensor/simulador.py vendaval --url http://loc
 | `WS /ws` | `ponto_atualizado`, `incidente_aberto`, `agente_passo`, `ocorrencia_enviada`, `relato_recebido`, `causa_confirmada`, `energia_voltou`, `agente_erro` |
 | `POST /agente/{incidente_id}/rodar` | "tente de novo" se o agente falhou |
 | `GET /motor/prior/{trecho_id}` | prior do trecho (auditoria) |
+| `GET /app` · `GET /m` | front completo · front mobile (390 px; o `/app` manda celulares para o `/m`, `?completa=1` força o completo; `/m?morador` é só a página "Estou sem luz") |
 
 ## Variáveis
 `ANTHROPIC_API_KEY`, `LLM_MODELO` (claude-sonnet-5-5), `LLM_ESFORCO` (low), `SEED` (20260729), `FRONT_URL` (CORS), `BACKEND_URL`, `SNAPSHOT_INSTANTE` (2026-07-29T17:00:00-03:00), `SIMULADOR_AUTO` (1 = heartbeats), `HEARTBEAT_S` (10), `LIMITE_DISPAROS_MIN` (6), `DB_PATH`.
