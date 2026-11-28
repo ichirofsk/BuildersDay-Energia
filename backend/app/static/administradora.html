@@ -14,6 +14,8 @@ h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em;line-heigh
 header{position:sticky;top:0;z-index:10;background:rgba(11,15,23,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px}.logo i{width:14px;height:14px;border-radius:4px;background:var(--amber);box-shadow:0 0 14px var(--amber)}.logo b{font:700 19px "Space Grotesk"}
 header a{color:var(--cyan);font-size:14px;text-decoration:none}header .dir{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}
+.fluxo{display:flex;align-items:center;gap:2px;background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:4px}.fluxo>span{font-size:12px;color:var(--softd);padding:0 8px 0 6px}.fluxo a{color:var(--soft);text-decoration:none;font-weight:600;font-size:13px;padding:5px 10px;border-radius:9px;margin:0;white-space:nowrap}.fluxo a.on{background:var(--card);color:var(--paper);box-shadow:0 2px 8px rgba(0,0,0,.4)}.fluxo a small{font-size:10px;color:var(--amber);margin-left:4px;font-weight:700}@media(max-width:700px){.fluxo>span{display:none}}
+@media print{.fluxo{display:none}}
 main{max-width:1100px;margin:0 auto;padding:16px}
 .painel{background:linear-gradient(180deg,#1A2433,#161E2B);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
 .chip{display:inline-flex;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--softd)}
@@ -34,7 +36,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 </style></head>
 <body>
 <header><div class="logo"><i></i><b>BREU</b><span class="soft s13">Visão da administradora</span></div>
-<div class="dir"><a href="/app#dos">Seu caso</a><a href="/administradora">Administradora</a><a href="/seguradora">Seguradora</a></div></header>
+<div class="dir"><div class="fluxo" role="navigation" aria-label="Escolher o fluxo"><span>Ver como</span><a href="/app#dos">Síndico</a><a href="/administradora" class="on" aria-current="page">Administradora</a><a href="/seguradora">Seguradora<small>roadmap</small></a></div></div></header>
 <main id="m"><div class="vazio">Carregando…</div></main>
 <script>
 const $=s=>document.querySelector(s);
