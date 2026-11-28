@@ -14,9 +14,9 @@ Builders Day Rio · 1565 × Taicor · 28/11/2026 · **Trilha 2 (Aberta)**
 
 ## Demo
 
-<p align="center"><a href="hardware/arduino/video-prototipo.mp4"><img src="hardware/arduino/demo.gif" width="240" alt="Demonstração do protótipo: o botão derruba a luz, o LED da rede apaga e o sistema registra a queda"></a></p>
+<p align="center"><a href="https://youtube.com/shorts/vG0LzRotAQw"><img src="https://img.youtube.com/vi/vG0LzRotAQw/hqdefault.jpg" width="360" alt="Vídeo do protótipo no YouTube"></a></p>
 
-<p align="center"><sub>Protótipo de demonstração com Arduino (ilustração; o sensor do produto é diferente). Prévia em GIF, sem som. Vídeo completo com som (44 s): <a href="hardware/arduino/video-prototipo.mp4"><code>video-prototipo.mp4</code></a> · como funciona: <a href="hardware/arduino/README.md"><code>hardware/arduino</code></a></sub></p>
+<p align="center"><sub>Protótipo de demonstração com Arduino (ilustração; o sensor do produto é diferente). Vídeo de 44 s no YouTube: <a href="https://youtube.com/shorts/vG0LzRotAQw">https://youtube.com/shorts/vG0LzRotAQw</a> · como funciona: <a href="hardware/arduino/README.md"><code>hardware/arduino</code></a></sub></p>
 
 ---
 
