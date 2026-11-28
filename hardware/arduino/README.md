@@ -4,9 +4,9 @@
 
 ## Demo
 
-<p align="center"><a href="https://youtube.com/shorts/vG0LzRotAQw"><img src="https://img.youtube.com/vi/vG0LzRotAQw/hqdefault.jpg" width="360" alt="Vídeo do protótipo no YouTube"></a></p>
+<p align="center"><a href="https://youtube.com/shorts/vG0LzRotAQw" target="_blank"><img src="https://img.youtube.com/vi/vG0LzRotAQw/hqdefault.jpg" width="360" alt="Vídeo do protótipo no YouTube"></a></p>
 
-<p align="center"><sub>Vídeo do protótipo (44 s, YouTube Shorts): <a href="https://youtube.com/shorts/vG0LzRotAQw">https://youtube.com/shorts/vG0LzRotAQw</a></sub></p>
+<p align="center"><a href="https://youtube.com/shorts/vG0LzRotAQw" target="_blank"><b>▶ Assistir ao vídeo do protótipo no YouTube</b></a><br><sub>O link abre o vídeo no YouTube, em outra página do navegador (44 s). </sub></p>
 
 **É só uma representação:** o Arduino na protoboard ilustra como o Breu registra uma queda e ajuda no ressarcimento. Não é o sensor do produto, não está ligado à rede elétrica e não mede energia de verdade.
 
