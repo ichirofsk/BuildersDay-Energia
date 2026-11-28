@@ -17,3 +17,7 @@ dist/
 .DS_Store
 *.db
 *.db-*
+
+# Interrupções da ANEEL em parquet (centenas de MB; baixadas no dia, fora do git)
+dataset/aneel_brutos/
+.venv-treino/

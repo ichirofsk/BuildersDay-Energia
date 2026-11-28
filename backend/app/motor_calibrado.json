@@ -1,0 +1,177 @@
+{
+  "versao": "v1-calibrado-aneel-2026",
+  "gerado_em": "2026-11-28T13:36:53-03:00",
+  "fonte": "ANEEL, interrupções de energia elétrica 2024–2026 (Light, Zona Sul); Alerta Rio 2026; 1746",
+  "pi_base": {
+    "aerea": {
+      "arvore": 0.1607,
+      "raio": 0.0011,
+      "poste_caido": 0.0036,
+      "desgaste": 0.6791,
+      "sobrecarga": 0.0062,
+      "agua_camara": 0.0002,
+      "desconhecida": 0.1492
+    },
+    "subterranea": {
+      "arvore": 0.0481,
+      "raio": 0.0025,
+      "poste_caido": 0.0081,
+      "desgaste": 0.8038,
+      "sobrecarga": 0.005,
+      "agua_camara": 0.0025,
+      "desconhecida": 0.13
+    }
+  },
+  "theta": {
+    "vento_forte": [
+      0.2326,
+      0.037,
+      0.1111,
+      0.0244,
+      0.2857,
+      0.3333,
+      0.0398
+    ],
+    "chuva_forte": [
+      0.0476,
+      0.037,
+      0.1111,
+      0.0357,
+      0.1429,
+      0.3333,
+      0.1494
+    ],
+    "pico_tensao": [
+      0.1,
+      0.7,
+      0.1,
+      0.2,
+      0.05,
+      0.1,
+      0.05
+    ],
+    "simultaneidade": [
+      0.1813,
+      0.5185,
+      0.1111,
+      0.0587,
+      0.1429,
+      0.3333,
+      0.1733
+    ],
+    "calor_pico": [
+      0.0364,
+      0.037,
+      0.1111,
+      0.021,
+      0.1667,
+      0.3333,
+      0.0196
+    ],
+    "chamado_1746": [
+      0.2821,
+      0.1111,
+      0.1111,
+      0.0792,
+      0.2857,
+      0.3333,
+      0.0916
+    ],
+    "instabilidade_previa": [
+      0.05,
+      0.05,
+      0.05,
+      0.7,
+      0.4,
+      0.1,
+      0.1
+    ],
+    "tensao_baixa": [
+      0.05,
+      0.05,
+      0.05,
+      0.3,
+      0.7,
+      0.05,
+      0.05
+    ]
+  },
+  "theta_origem": {
+    "vento_forte": "calibrado em 2026 (jan–jun)",
+    "chuva_forte": "calibrado em 2026 (jan–jun)",
+    "pico_tensao": "estimativa inicial v0 (sem histórico de sensor)",
+    "simultaneidade": "calibrado em 2026 (jan–jun)",
+    "calor_pico": "calibrado em 2026 (jan–jun)",
+    "chamado_1746": "calibrado em 2026 (jan–jun)",
+    "instabilidade_previa": "estimativa inicial v0 (sem histórico de sensor)",
+    "tensao_baixa": "estimativa inicial v0 (sem histórico de sensor)"
+  },
+  "parametros": {
+    "k": 50.0,
+    "gamma": 0.0,
+    "beta": 0.5,
+    "tau": 0.83,
+    "limiar": 0.5
+  },
+  "limiares": {
+    "vento_kmh": 40.0,
+    "chuva_mm_h": 5.0,
+    "calor_c": 32.0,
+    "janela_1746_depois_h": 6.0,
+    "folga_clima_min": 30.0,
+    "subtipos_1746": [
+      "Retirada de árvore caída"
+    ]
+  },
+  "r_1746_conjunto": {
+    "BOTAFOGO": 1.007,
+    "COPACABANA": 2.432,
+    "LEME": 1.302,
+    "POSTO SEIS": 1.683,
+    "HUMAITA": 1.13,
+    "JARDIM BOTANICO": 0.647,
+    "LEBLON": 0.843,
+    "SAMARITANO": 1.277,
+    "SAO CONRADO": 0.213,
+    "FREI CANECA": 0.233,
+    "SANTO ANTONIO": 0.233
+  },
+  "conjunto_laranjeiras": "SAMARITANO AEREO URBANO (a confirmar)",
+  "metricas_teste": {
+    "motor_calibrado": {
+      "n": 3378,
+      "acerto_top1": 0.6803,
+      "log_loss": 0.8799,
+      "brier": 0.4629,
+      "ece": 0.0373
+    },
+    "linha_base_so_prior": {
+      "n": 3378,
+      "acerto_top1": 0.6797,
+      "log_loss": 0.9094,
+      "brier": 0.4828,
+      "ece": 0.0289
+    },
+    "linha_base_causa_mais_frequente": {
+      "n": 3378,
+      "acerto_top1": 0.6797,
+      "log_loss": 0.929,
+      "brier": 0.5017,
+      "ece": 0.1148
+    },
+    "motor_v0_estimativa_inicial": {
+      "n": 3378,
+      "acerto_top1": 0.6554,
+      "log_loss": 1.3051,
+      "brier": 0.6331,
+      "ece": 0.2483
+    },
+    "comparacao_corte_estrito_jan_jun_para_jul_set": {
+      "n": 1202,
+      "acerto_top1": 0.5574,
+      "log_loss": 1.0983,
+      "brier": 0.5982,
+      "ece": 0.1157
+    }
+  }
+}

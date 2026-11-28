@@ -19,7 +19,11 @@ RAIZ = Path(__file__).resolve().parents[2]
 PASTA = Path(os.getenv("PASTA_DADOS_BRUTOS", RAIZ / "dataset"))
 INSTANTE = datetime.fromisoformat(os.getenv("SNAPSHOT_INSTANTE", "2026-07-29T17:00:00-03:00"))
 ORIGEM = f"snapshot de {INSTANTE:%d/%m/%Y}"
-LIMIAR_VENTO, LIMIAR_CHUVA, LIMIAR_CALOR = 50.0, 15.0, 32.0
+from .motor import LIMIARES  # noqa: E402  (limiares da versão do motor em uso: v0 ou calibrada)
+
+LIMIAR_VENTO, LIMIAR_CHUVA, LIMIAR_CALOR = LIMIARES["vento_kmh"], LIMIARES["chuva_mm_h"], LIMIARES["calor_c"]
+JANELA_1746_DEPOIS_H = LIMIARES["janela_1746_depois_h"]
+SUBTIPOS_1746 = set(LIMIARES["subtipos_1746"]) if LIMIARES.get("subtipos_1746") else None
 
 # Chamado 1746 do cenário (docs/07 §3.3): SIMULADO, a ~300 m do trafo-lrj-07.
 CHAMADO_SIMULADO = {"id_chamado": "sim-1746-0001", "subtipo": "Queda de árvore sobre a rede (simulado)",
@@ -129,12 +133,15 @@ def _chamados_1746() -> list[dict]:
 
 
 def buscar_chamados_1746(lat: float, lon: float, trecho_ids: list[str], raio_m: float = 500) -> dict:
-    """Chamados de árvore a até 500 m, de 6 h antes a 2 h depois do corte."""
-    ini, fim = INSTANTE - timedelta(hours=6), INSTANTE + timedelta(hours=2)
+    """Chamados de árvore a até 500 m, de 6 h antes a JANELA_1746_DEPOIS_H depois do corte.
+    Na versão calibrada, só os subtipos que o treino usou (ex.: "Retirada de árvore caída")."""
+    ini, fim = INSTANTE - timedelta(hours=6), INSTANTE + timedelta(hours=JANELA_1746_DEPOIS_H)
     reais = []
     for c in _chamados_1746():
         la, lo = _num(c["latitude"]), _num(c["longitude"])
         if la is None or lo is None:
+            continue
+        if SUBTIPOS_1746 and c.get("subtipo") not in SUBTIPOS_1746:
             continue
         try:
             t = datetime.fromisoformat(c["data_inicio"]).replace(tzinfo=INSTANTE.tzinfo)
@@ -157,7 +164,8 @@ def buscar_chamados_1746(lat: float, lon: float, trecho_ids: list[str], raio_m: 
               + (" (simulado)" if perto and perto["simulado"] else "")) if todos else "nenhum chamado no raio"
     return {"sinal": "chamado_1746", "valor": int(bool(todos)), "medida": medida,
             "fonte": "1746 (data.rio)" + (" + chamado do cenário simulado" if simulados else ""),
-            "horario": INSTANTE.isoformat(), "chamados_reais": reais[:10], "chamados_simulados": simulados,
+            "horario": INSTANTE.isoformat(), "limiar": f"a até {raio_m:.0f} m, de 6 h antes a {JANELA_1746_DEPOIS_H:g} h depois",
+            "chamados_reais": reais[:10], "chamados_simulados": simulados,
             "origem": ORIGEM}
 
 

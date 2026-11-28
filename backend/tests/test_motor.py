@@ -1,12 +1,21 @@
+"""Testes da estimativa inicial (v0), o caso trabalhado de docs/05 e 05b.
+
+A versão calibrada tem os testes dela em test_motor_calibrado.py.
+"""
+import importlib
+import os
 import sqlite3
 
-from app.motor import Motor
+import app.motor as motor_mod
 
 
 def _motor():
+    os.environ["MOTOR_VERSAO"] = "v0"
+    m = importlib.reload(motor_mod)
+    os.environ.pop("MOTOR_VERSAO")
     con = sqlite3.connect(":memory:")
     con.row_factory = sqlite3.Row
-    return Motor(con)
+    return m.Motor(con)
 
 
 def _s(**v):

@@ -7,6 +7,8 @@ Todos os números da tabela são [estimativa inicial], versão v0.
 """
 import json
 import math
+import os
+from pathlib import Path
 
 VERSAO_TABELA = "v0-estimativa-inicial"
 CAUSAS = ["arvore", "raio", "poste_caido", "desgaste", "sobrecarga", "agua_camara", "desconhecida"]
@@ -47,6 +49,22 @@ TRECHOS_CADASTRO = {t: {"tipo_rede": "aerea", "r_1746": 1.0} for t in
 TRECHOS_CADASTRO["trafo-lrj-07"]["r_1746"] = 2.0
 # Histórico simulado de confirmações (05 §caso de teste): 2 árvore + 1 desgaste no 07.
 CONTAGENS_INICIAIS = {"trafo-lrj-07": {"arvore": 2.0, "desgaste": 1.0}}
+
+# Limiares dos sinais de contexto (usados por contexto.py). v0 = estimativa inicial.
+LIMIARES = {"vento_kmh": 50.0, "chuva_mm_h": 15.0, "calor_c": 32.0, "janela_1746_depois_h": 2.0,
+            "subtipos_1746": None}  # None = qualquer chamado de árvore
+CALIBRACAO = None  # metadados da versão calibrada, quando carregada
+
+# Versão calibrada com dados reais (treino/treinar_motor.py → motor_calibrado.json).
+# MOTOR_VERSAO=v0 força a estimativa inicial; o padrão é usar a calibrada se existir.
+_ARQ_CALIBRADO = Path(__file__).with_name("motor_calibrado.json")
+if os.getenv("MOTOR_VERSAO", "calibrado") != "v0" and _ARQ_CALIBRADO.exists():
+    CALIBRACAO = json.loads(_ARQ_CALIBRADO.read_text(encoding="utf-8"))
+    VERSAO_TABELA = CALIBRACAO["versao"]
+    PI_BASE = {t: {c: d.get(c, 0.0) for c in CAUSAS} for t, d in CALIBRACAO["pi_base"].items()}
+    THETA = {n: list(CALIBRACAO["theta"][n]) for n in SINAIS}
+    PARAMETROS = {**CALIBRACAO["parametros"], "versao_tabela": VERSAO_TABELA}
+    LIMIARES = {**LIMIARES, **CALIBRACAO["limiares"]}
 
 PESO_CONFIRMACAO = {"concessionaria": 1.0, "foto_sindico": 1.0, "sindico": 0.5, "foto_morador": 0.5}
 

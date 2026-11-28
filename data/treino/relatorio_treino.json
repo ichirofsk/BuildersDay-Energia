@@ -1,0 +1,489 @@
+{
+  "versao": "v1-calibrado-aneel-2026",
+  "divisao": {
+    "prior_e_historico": "2024–2025",
+    "theta_e_parametros": "2026, um mês de fora por vez",
+    "comparacao_estrita": "jan–jun treina, jul–set testa"
+  },
+  "tamanhos": {
+    "historico": 8002,
+    "eventos_2026": 3378,
+    "meses_2026": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "rotulos_teste": {
+    "desgaste": 2296,
+    "arvore": 544,
+    "desconhecida": 500,
+    "raio": 25,
+    "poste_caido": 7,
+    "sobrecarga": 5,
+    "agua_camara": 1
+  },
+  "escolhidos": {
+    "vento_kmh": 40.0,
+    "chuva_mm_h": 5.0,
+    "calor_c": 32.0,
+    "janela_1746_depois_h": 6.0,
+    "folga_clima_min": 30.0,
+    "k": 50.0,
+    "gamma": 0.0,
+    "beta": 0.5,
+    "tau": 0.83,
+    "log_loss_fora_do_mes": 0.8799
+  },
+  "teste": {
+    "motor_calibrado": {
+      "n": 3378,
+      "acerto_top1": 0.6803,
+      "log_loss": 0.8799,
+      "brier": 0.4629,
+      "ece": 0.0373,
+      "confiabilidade": [
+        {
+          "faixa": "0.3–0.4",
+          "n": 1,
+          "confianca_media": 0.391,
+          "acerto": 0.0
+        },
+        {
+          "faixa": "0.4–0.5",
+          "n": 118,
+          "confianca_media": 0.452,
+          "acerto": 0.237
+        },
+        {
+          "faixa": "0.5–0.6",
+          "n": 293,
+          "confianca_media": 0.557,
+          "acerto": 0.451
+        },
+        {
+          "faixa": "0.6–0.7",
+          "n": 946,
+          "confianca_media": 0.672,
+          "acerto": 0.656
+        },
+        {
+          "faixa": "0.7–0.8",
+          "n": 1418,
+          "confianca_media": 0.748,
+          "acerto": 0.719
+        },
+        {
+          "faixa": "0.8–0.9",
+          "n": 567,
+          "confianca_media": 0.842,
+          "acerto": 0.82
+        },
+        {
+          "faixa": "0.9–1.0",
+          "n": 35,
+          "confianca_media": 0.928,
+          "acerto": 0.943
+        }
+      ],
+      "por_causa": {
+        "arvore": {
+          "n": 544,
+          "acerto_top1": 0.018,
+          "prob_media_na_causa_certa": 0.178
+        },
+        "raio": {
+          "n": 25,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.0
+        },
+        "poste_caido": {
+          "n": 7,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.001
+        },
+        "desgaste": {
+          "n": 2296,
+          "acerto_top1": 0.995,
+          "prob_media_na_causa_certa": 0.736
+        },
+        "sobrecarga": {
+          "n": 5,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.006
+        },
+        "agua_camara": {
+          "n": 1,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.003
+        },
+        "desconhecida": {
+          "n": 500,
+          "acerto_top1": 0.006,
+          "prob_media_na_causa_certa": 0.161
+        }
+      }
+    },
+    "linha_base_so_prior": {
+      "n": 3378,
+      "acerto_top1": 0.6797,
+      "log_loss": 0.9094,
+      "brier": 0.4828,
+      "ece": 0.0289,
+      "confiabilidade": [
+        {
+          "faixa": "0.4–0.5",
+          "n": 26,
+          "confianca_media": 0.456,
+          "acerto": 0.308
+        },
+        {
+          "faixa": "0.5–0.6",
+          "n": 71,
+          "confianca_media": 0.582,
+          "acerto": 0.606
+        },
+        {
+          "faixa": "0.6–0.7",
+          "n": 1727,
+          "confianca_media": 0.659,
+          "acerto": 0.647
+        },
+        {
+          "faixa": "0.7–0.8",
+          "n": 1091,
+          "confianca_media": 0.739,
+          "acerto": 0.679
+        },
+        {
+          "faixa": "0.8–0.9",
+          "n": 418,
+          "confianca_media": 0.839,
+          "acerto": 0.83
+        },
+        {
+          "faixa": "0.9–1.0",
+          "n": 45,
+          "confianca_media": 0.916,
+          "acerto": 0.867
+        }
+      ],
+      "por_causa": {
+        "arvore": {
+          "n": 544,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.155
+        },
+        "raio": {
+          "n": 25,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.001
+        },
+        "poste_caido": {
+          "n": 7,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.002
+        },
+        "desgaste": {
+          "n": 2296,
+          "acerto_top1": 1.0,
+          "prob_media_na_causa_certa": 0.716
+        },
+        "sobrecarga": {
+          "n": 5,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.008
+        },
+        "agua_camara": {
+          "n": 1,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.013
+        },
+        "desconhecida": {
+          "n": 500,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.149
+        }
+      }
+    },
+    "linha_base_causa_mais_frequente": {
+      "n": 3378,
+      "acerto_top1": 0.6797,
+      "log_loss": 0.929,
+      "brier": 0.5017,
+      "ece": 0.1148,
+      "confiabilidade": [
+        {
+          "faixa": "0.6–0.7",
+          "n": 2553,
+          "confianca_media": 0.662,
+          "acerto": 0.743
+        },
+        {
+          "faixa": "0.7–0.8",
+          "n": 825,
+          "confianca_media": 0.704,
+          "acerto": 0.484
+        }
+      ],
+      "por_causa": {
+        "arvore": {
+          "n": 544,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.148
+        },
+        "raio": {
+          "n": 25,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.007
+        },
+        "poste_caido": {
+          "n": 7,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.002
+        },
+        "desgaste": {
+          "n": 2296,
+          "acerto_top1": 1.0,
+          "prob_media_na_causa_certa": 0.669
+        },
+        "sobrecarga": {
+          "n": 5,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.002
+        },
+        "agua_camara": {
+          "n": 1,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.001
+        },
+        "desconhecida": {
+          "n": 500,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.146
+        }
+      }
+    },
+    "motor_v0_estimativa_inicial": {
+      "n": 3378,
+      "acerto_top1": 0.6554,
+      "log_loss": 1.3051,
+      "brier": 0.6331,
+      "ece": 0.2483,
+      "confiabilidade": [
+        {
+          "faixa": "0.1–0.2",
+          "n": 1,
+          "confianca_media": 0.19,
+          "acerto": 0.0
+        },
+        {
+          "faixa": "0.2–0.3",
+          "n": 357,
+          "confianca_media": 0.264,
+          "acerto": 0.434
+        },
+        {
+          "faixa": "0.3–0.4",
+          "n": 768,
+          "confianca_media": 0.392,
+          "acerto": 0.694
+        },
+        {
+          "faixa": "0.4–0.5",
+          "n": 2175,
+          "confianca_media": 0.436,
+          "acerto": 0.681
+        },
+        {
+          "faixa": "0.5–0.6",
+          "n": 11,
+          "confianca_media": 0.525,
+          "acerto": 0.364
+        },
+        {
+          "faixa": "0.6–0.7",
+          "n": 28,
+          "confianca_media": 0.662,
+          "acerto": 0.607
+        },
+        {
+          "faixa": "0.7–0.8",
+          "n": 16,
+          "confianca_media": 0.732,
+          "acerto": 0.312
+        },
+        {
+          "faixa": "0.8–0.9",
+          "n": 10,
+          "confianca_media": 0.827,
+          "acerto": 0.6
+        },
+        {
+          "faixa": "0.9–1.0",
+          "n": 12,
+          "confianca_media": 0.934,
+          "acerto": 1.0
+        }
+      ],
+      "por_causa": {
+        "arvore": {
+          "n": 544,
+          "acerto_top1": 0.097,
+          "prob_media_na_causa_certa": 0.133
+        },
+        "raio": {
+          "n": 25,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.024
+        },
+        "poste_caido": {
+          "n": 7,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.065
+        },
+        "desgaste": {
+          "n": 2296,
+          "acerto_top1": 0.941,
+          "prob_media_na_causa_certa": 0.405
+        },
+        "sobrecarga": {
+          "n": 5,
+          "acerto_top1": 0.2,
+          "prob_media_na_causa_certa": 0.091
+        },
+        "agua_camara": {
+          "n": 1,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.071
+        },
+        "desconhecida": {
+          "n": 500,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.317
+        }
+      }
+    },
+    "comparacao_corte_estrito_jan_jun_para_jul_set": {
+      "n": 1202,
+      "acerto_top1": 0.5574,
+      "log_loss": 1.0983,
+      "brier": 0.5982,
+      "ece": 0.1157,
+      "confiabilidade": [
+        {
+          "faixa": "0.3–0.4",
+          "n": 29,
+          "confianca_media": 0.355,
+          "acerto": 0.345
+        },
+        {
+          "faixa": "0.4–0.5",
+          "n": 110,
+          "confianca_media": 0.453,
+          "acerto": 0.227
+        },
+        {
+          "faixa": "0.5–0.6",
+          "n": 147,
+          "confianca_media": 0.56,
+          "acerto": 0.374
+        },
+        {
+          "faixa": "0.6–0.7",
+          "n": 412,
+          "confianca_media": 0.676,
+          "acerto": 0.602
+        },
+        {
+          "faixa": "0.7–0.8",
+          "n": 373,
+          "confianca_media": 0.745,
+          "acerto": 0.641
+        },
+        {
+          "faixa": "0.8–0.9",
+          "n": 128,
+          "confianca_media": 0.839,
+          "acerto": 0.711
+        },
+        {
+          "faixa": "0.9–1.0",
+          "n": 3,
+          "confianca_media": 0.902,
+          "acerto": 0.667
+        }
+      ],
+      "por_causa": {
+        "arvore": {
+          "n": 383,
+          "acerto_top1": 0.037,
+          "prob_media_na_causa_certa": 0.182
+        },
+        "raio": {
+          "n": 7,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.0
+        },
+        "poste_caido": {
+          "n": 5,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.001
+        },
+        "desgaste": {
+          "n": 659,
+          "acerto_top1": 0.994,
+          "prob_media_na_causa_certa": 0.706
+        },
+        "sobrecarga": {
+          "n": 1,
+          "acerto_top1": 0.0,
+          "prob_media_na_causa_certa": 0.028
+        },
+        "desconhecida": {
+          "n": 147,
+          "acerto_top1": 0.007,
+          "prob_media_na_causa_certa": 0.147
+        }
+      }
+    }
+  },
+  "vendaval_29_07_2026": {
+    "eventos": 90,
+    "rotulos_light": {
+      "arvore": 86,
+      "desgaste": 3,
+      "desconhecida": 1
+    },
+    "acerto_top1": 0.044,
+    "prob_media_arvore": 0.238
+  },
+  "cobertura_sinais_teste": {
+    "vento_forte": 1.0,
+    "chuva_forte": 1.0,
+    "calor_pico": 0.935,
+    "chamado_1746": 1.0,
+    "simultaneidade": 1.0
+  },
+  "taxa_sinal_ligado_teste": {
+    "vento_forte": 0.06,
+    "chuva_forte": 0.053,
+    "calor_pico": 0.022,
+    "chamado_1746": 0.113,
+    "simultaneidade": 0.098
+  },
+  "premissas": [
+    "Gabarito é a causa registrada pela Light na ANEEL, não uma causa confirmada em campo pelo produto.",
+    "'Meio Ambiente / Vento' foi mapeado para arvore (vento derrubando galho ou árvore na rede aérea).",
+    "Queda de rede = 5 ou mais unidades consumidoras afetadas; menos que isso é falha local (R3).",
+    "Bairros de cada conjunto da Light foram aproximados pela geografia das subestações.",
+    "COPACABANA e LEBLON (sem sufixo) foram tratados como rede subterrânea.",
+    "Sinais de sensor (pico_tensao, instabilidade_previa, tensao_baixa) não existem no histórico.",
+    "Clima do Alerta Rio: vento e temperatura do Vidigal/Jardim Botânico, chuva de Laranjeiras (só 2026)."
+  ]
+}
