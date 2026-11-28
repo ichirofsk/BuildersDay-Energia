@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensor ao vivo</title>
+<style>
+:root{
+  --bg:#f4f2ee; --card:#ffffff; --ink:#1d1f22; --muted:#6b6f76; --line:#e2ded6;
+  --board:#0f6f7a; --board-dark:#0a5058; --bb:#f7f5f0; --hole:#c9c4b8;
+  --green:#22c55e; --green-off:#2f4a37; --blue:#60a5fa; --blue-off:#36435a;
+  --amber:#f59e0b; --red:#ef4444; --ok:#16a34a; --mono:#0f1720; --mono-ink:#b7f7c8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121417; --card:#1b1e23; --ink:#eceae5; --muted:#9aa0a8; --line:#2b2f36;
+    --bb:#e9e6df; --hole:#bdb7aa;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121417; --card:#1b1e23; --ink:#eceae5; --muted:#9aa0a8; --line:#2b2f36;
+  --bb:#e9e6df; --hole:#bdb7aa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0;font-weight:650}
+h1 small{font-weight:400;color:var(--muted);margin-left:6px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ink);padding:6px 12px;font:inherit;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:8px;font:inherit;cursor:pointer}
+label.chk{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:minmax(340px,5fr) 7fr;gap:14px;padding:14px 16px;height:calc(100vh - 62px)}
+@media (max-width:900px){main{grid-template-columns:1fr;height:auto}.site{height:80vh}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.card h2{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0;padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{font-size:11px;text-transform:none;letter-spacing:0;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink)}
+.pill.live{background:#dcfce7;color:#14532d}.pill.off{background:#fee2e2;color:#7f1d1d}.pill.rep{background:#e0e7ff;color:#1e3a8a}
+.left{gap:0}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+.stage svg{width:100%;height:100%;max-height:440px}
+.estado{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px 10px}
+.estado div{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.estado b{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.estado span{font-weight:650}
+.pipe{display:flex;align-items:center;gap:0;padding:8px 14px 10px;position:relative}
+.node{flex:none;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;background:var(--card);z-index:1;transition:border-color .2s, box-shadow .2s}
+.node.hit{border-color:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 30%,transparent)}
+.wire{flex:1;height:2px;background:var(--line);position:relative}
+.pkt{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;margin:-5px 0 0 -5px;background:var(--amber);z-index:2;pointer-events:none}
+.serial{background:var(--mono);color:var(--mono-ink);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;height:132px;overflow:auto;padding:8px 12px;margin:0 14px 14px;border-radius:8px}
+.serial .t{color:#6b8a76}.serial .q{color:#fca5a5}.serial .v{color:#86efac}.serial .r{color:#93c5fd}.serial .a{color:#fcd34d}
+.site{padding:0}
+.site iframe{flex:1;border:0;width:100%;min-height:0;background:#fff}
+.legenda{font-size:12px;color:var(--muted);padding:0 14px 8px}
+#glowG,#glowB{transition:opacity .15s}
+.finger{transition:transform .12s ease}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sensor de queda ao vivo <small>Arduino → ponte.py → back → site</small></h1>
+  <div class="ctrl">
+    <div class="seg" role="tablist">
+      <button id="mAo" class="on" title="Espelha o Arduino de verdade pela ponte">Ao vivo</button>
+      <button id="mRep" title="Repete a sequência do vídeo e manda os eventos ao back">Replay do vídeo</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="trecho" checked> Queda derruba o trafo-lrj-07 inteiro (simulado)</label>
+    <label class="chk"><input type="checkbox" id="som"> Som do buzzer</label>
+    <button class="btn" id="reiniciar">Reiniciar demo</button>
+  </div>
+</header>
+<main>
+  <section class="card left">
+    <h2>Sensor físico (Arduino) <span id="modo" class="pill">conectando…</span></h2>
+    <div class="stage">
+      <svg viewBox="0 0 520 400" aria-label="Animação do Arduino">
+        <defs>
+          <filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+          <pattern id="holes" width="12" height="12" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="4" rx="1" fill="var(--hole)"/></pattern>
+        </defs>
+        <!-- Arduino Uno -->
+        <g>
+          <rect x="70" y="14" width="380" height="120" rx="10" fill="var(--board)"/>
+          <rect x="44" y="40" width="44" height="34" rx="3" fill="#b8bec6"/><text x="66" y="92" fill="#cfe8ea" font-size="9" text-anchor="middle">USB</text>
+          <rect x="190" y="58" width="120" height="30" rx="3" fill="#1f2328"/><text x="250" y="78" fill="#9aa0a8" font-size="10" text-anchor="middle">ATmega328P</text>
+          <rect x="140" y="20" width="290" height="12" rx="2" fill="#1f2328"/>
+          <text x="430" y="54" fill="#cfe8ea" font-size="11" text-anchor="end" font-weight="600">UNO</text>
+          <circle id="txLed" cx="120" cy="110" r="4" fill="#3b2a12"/><text x="130" y="113" fill="#cfe8ea" font-size="8">TX</text>
+          <circle cx="410" cy="110" r="4" fill="#22c55e"/><text x="400" y="113" fill="#cfe8ea" font-size="8" text-anchor="end">ON</text>
+          <g fill="#cfe8ea" font-size="8" text-anchor="middle">
+            <text x="403" y="44">2</text><text x="331" y="44">7</text><text x="319" y="44">8</text><text x="307" y="44">9</text><text x="210" y="44">GND</text>
+          </g>
+        </g>
+        <!-- protoboard -->
+        <rect x="40" y="180" width="440" height="200" rx="10" fill="var(--bb)" stroke="#d6d0c4"/>
+        <rect x="56" y="196" width="408" height="168" fill="url(#holes)"/>
+        <rect x="40" y="274" width="440" height="8" fill="#e2ddd2"/>
+        <!-- fios -->
+        <g fill="none" stroke-width="4" stroke-linecap="round">
+          <path d="M403 30 C 420 120, 120 140, 110 236" stroke="#eab308"/>
+          <path d="M331 30 C 330 120, 250 150, 236 236" stroke="#f97316"/>
+          <path d="M319 30 C 330 140, 360 160, 346 236" stroke="#e5e7eb"/>
+          <path d="M307 30 C 300 140, 430 150, 436 236" stroke="#9ca3af"/>
+          <path d="M210 30 C 180 120, 70 170, 60 352" stroke="#111827"/>
+          <path d="M60 352 H 470" stroke="#111827" stroke-width="3"/>
+        </g>
+        <!-- botao -->
+        <g transform="translate(110,300)">
+          <rect x="-22" y="-22" width="44" height="44" rx="4" fill="#2b2f36"/>
+          <circle id="capa" r="12" fill="#111"/>
+          <text y="44" text-anchor="middle" font-size="11" fill="#5b5f66">botão · pino 2</text>
+        </g>
+        <!-- resistores -->
+        <g fill="#d9b38c" stroke="#8a6a46"><rect x="226" y="236" width="20" height="34" rx="6"/><rect x="336" y="236" width="20" height="34" rx="6"/></g>
+        <!-- LED verde (rede) -->
+        <g transform="translate(236,300)">
+          <circle id="glowG" r="26" fill="var(--green)" filter="url(#blur)" opacity=".9"/>
+          <path id="ledG" d="M-11 10 V-6 A11 11 0 0 1 11 -6 V10 Z" fill="var(--green)"/>
+          <text y="44" text-anchor="middle" font-size="11" fill="#5b5f66">rede · pino 7</text>
+        </g>
+        <!-- LED azul (aparelho) -->
+        <g transform="translate(346,300)">
+          <circle id="glowB" r="26" fill="var(--blue)" filter="url(#blur)" opacity=".9"/>
+          <path id="ledB" d="M-11 10 V-6 A11 11 0 0 1 11 -6 V10 Z" fill="var(--blue)"/>
+          <text y="44" text-anchor="middle" font-size="11" fill="#5b5f66">aparelho · pino 8</text>
+        </g>
+        <!-- buzzer -->
+        <g transform="translate(436,300)">
+          <circle r="20" fill="#111827"/><circle r="4" fill="#374151"/>
+          <g id="ondas" fill="none" stroke="var(--amber)" stroke-width="3" opacity="0">
+            <path d="M26 -14 A20 20 0 0 1 26 14"/><path d="M34 -22 A30 30 0 0 1 34 22"/>
+          </g>
+          <text y="44" text-anchor="middle" font-size="11" fill="#5b5f66">buzzer · 9</text>
+        </g>
+        <!-- dedo -->
+        <g id="dedo" class="finger" transform="translate(0,-30)" opacity="0">
+          <path d="M98 250 q12 -8 24 0 l4 40 q-16 8 -32 0 z" fill="#e8b597" stroke="#b9826a"/>
+          <ellipse cx="110" cy="256" rx="7" ry="5" fill="#f3d2c1"/>
+        </g>
+      </svg>
+    </div>
+    <div class="estado">
+      <div><b>Rede (verde)</b><span id="sRede">com luz</span></div>
+      <div><b>Aparelho (azul)</b><span id="sAp">ok</span></div>
+      <div><b>Último envio</b><span id="sApi">—</span></div>
+    </div>
+    <div class="pipe" id="pipe">
+      <div class="node" id="n0">Arduino</div><div class="wire"></div>
+      <div class="node" id="n1">ponte.py</div><div class="wire"></div>
+      <div class="node" id="n2">POST /eventos</div><div class="wire"></div>
+      <div class="node" id="n3">site</div>
+    </div>
+    <div class="serial" id="serial"></div>
+  </section>
+  <section class="card site">
+    <h2>Site ao vivo · localhost:8000/app <span class="pill" id="ptrecho">lrj-arduino-01 no trafo-lrj-07</span></h2>
+    <iframe id="site" src="http://localhost:8000/app" title="Site ao vivo"></iframe>
+  </section>
+</main>
+<script>
+const API = 'http://localhost:8000';
+const $ = id => document.getElementById(id);
+let modo = 'ao', temLuz = true, queimou = false, timers = [], es = null, ac = null;
+
+// ---------- desenho ----------
+function desenhar(){
+  $('ledG').setAttribute('fill', temLuz ? 'var(--green)' : 'var(--green-off)');
+  $('glowG').style.opacity = temLuz ? .9 : 0;
+  $('ledB').setAttribute('fill', queimou ? 'var(--blue-off)' : 'var(--blue)');
+  $('glowB').style.opacity = queimou ? 0 : .9;
+  $('sRede').textContent = temLuz ? 'com luz' : 'QUEDA';
+  $('sRede').style.color = temLuz ? 'var(--ok)' : 'var(--red)';
+  $('sAp').textContent = queimou ? 'queimou' : 'ok';
+  $('sAp').style.color = queimou ? 'var(--red)' : 'var(--ok)';
+}
+function apertar(){
+  const d = $('dedo');
+  d.style.opacity = 1; d.setAttribute('transform','translate(0,0)'); $('capa').setAttribute('fill','#444');
+  setTimeout(()=>{ d.setAttribute('transform','translate(0,-30)'); $('capa').setAttribute('fill','#111'); }, 160);
+  setTimeout(()=>{ d.style.opacity = 0; }, 900);
+}
+function apitar(){
+  const o = $('ondas'); let n = 0;
+  const id = setInterval(()=>{ o.setAttribute('opacity', n++ % 2 ? 0 : 1); if(n > 7){ clearInterval(id); o.setAttribute('opacity',0);} }, 60);
+  if($('som').checked){
+    try{ ac = ac || new AudioContext(); const os = ac.createOscillator(), g = ac.createGain();
+      os.frequency.value = 1000; g.gain.value = .08; os.connect(g).connect(ac.destination); os.start(); os.stop(ac.currentTime + .4);}catch(e){}
+  }
+}
+function tx(){ $('txLed').setAttribute('fill','#f59e0b'); setTimeout(()=>$('txLed').setAttribute('fill','#3b2a12'),120); }
+function log(txt, cls=''){
+  const s = $('serial'), h = new Date().toLocaleTimeString('pt-BR');
+  s.insertAdjacentHTML('beforeend', `<div><span class="t">${h}</span> <span class="${cls}">${txt}</span></div>`);
+  while(s.children.length > 80) s.firstChild.remove();
+  s.scrollTop = s.scrollHeight;
+}
+function pacote(ate=3, cor='var(--amber)'){
+  const pipe = $('pipe'), nodes = [...pipe.querySelectorAll('.node')], pr = pipe.getBoundingClientRect();
+  const pts = nodes.slice(0, ate+1).map(n => { const r = n.getBoundingClientRect(); return r.left - pr.left + r.width/2; });
+  const p = document.createElement('div'); p.className = 'pkt'; p.style.background = cor; pipe.appendChild(p);
+  const passo = 260; nodes[0].classList.add('hit');
+  p.animate(pts.map(x => ({left: x+'px'})), {duration: passo*(pts.length-1), easing:'ease-in-out'}).onfinish = () => p.remove();
+  pts.forEach((_, i) => setTimeout(() => { nodes[i].classList.add('hit'); setTimeout(()=>nodes[i].classList.remove('hit'), 350); }, passo*i));
+}
+
+// ---------- o que cada linha da serial faz ----------
+function linha(l){
+  tx();
+  if(l === 'QUEDA'){ temLuz = false; apitar(); log('QUEDA', 'q'); pacote(); trecho('derrubar'); }
+  else if(l === 'VOLTOU'){ temLuz = true; log('VOLTOU', 'v'); pacote(3,'var(--green)'); trecho('religar'); }
+  else if(l === 'QUEIMOU'){ queimou = true; log('QUEIMOU (aparelho não volta sozinho)', 'q'); }
+  else if(l === 'RESET'){ queimou = false; temLuz = true; log('RESET (duplo clique)', 'r'); }
+  else log(l);
+  desenhar();
+}
+// clique: a ponte não manda o clique em si, então animamos o dedo na hora da linha
+function linhaComDedo(l){ if(['QUEDA','VOLTOU','RESET'].includes(l)) apertar(); linha(l); }
+
+// ---------- trecho inteiro (simulado) ----------
+async function trecho(acao){
+  if(!$('trecho').checked) return;
+  try{
+    const r = await fetch(`${API}/simulador/${acao}?alvo=trafo-lrj-07`, {method:'POST'});
+    if(r.status === 202) log(`simulador: ${acao} trafo-lrj-07 (9 prédios, SIMULADO)`, 'a');
+    else if(r.status === 409) log(`simulador: ${acao} ignorado (queda já em andamento)`, 't');
+    else if(r.status === 429) log('simulador: limite de 6 quedas por minuto, espere um pouco', 'q');
+  }catch(e){ log('simulador: back fora do ar', 'q'); }
+}
+
+// ---------- modo ao vivo: SSE da ponte ----------
+function aoVivo(){
+  pararReplay();
+  if(es) es.close();
+  const pill = $('modo'); pill.className = 'pill'; pill.textContent = 'conectando…';
+  es = new EventSource('/serial');
+  es.onopen = () => { pill.className = 'pill live'; pill.textContent = 'ao vivo · /dev/ttyUSB0'; };
+  es.onerror = () => { pill.className = 'pill off'; pill.textContent = 'ponte desconectada'; };
+  es.onmessage = e => {
+    const d = JSON.parse(e.data);
+    if(d.tipo === 'serial') linhaComDedo(d.linha);
+    else if(d.tipo === 'api'){
+      if(d.evento === 'heartbeat'){ $('sApi').textContent = `heartbeat ${d.status||'falhou'}`; pacote(2, 'var(--muted)'); }
+      else { $('sApi').textContent = `${d.evento} ${d.status||'falhou'}`; log(`→ POST /eventos ${d.evento} · ${d.status||'falhou'}`, 'a'); }
+    }
+  };
+}
+
+// ---------- modo replay: a sequência do vídeo, mandando eventos de verdade ao back ----------
+async function postar(tipo){
+  const ev = {ponto_id:'lrj-arduino-01', predio_id:'cond-rua-das-laranjeiras-arduino', trecho_id:'trafo-lrj-07',
+    tipo, lat:-22.93845, lon:-43.19225, tensao_v: tipo === 'last_gasp' ? 0 : 127, bateria_sensor_pct:100,
+    canal:'lora', timestamp: new Date(Date.now() - 3*3600e3).toISOString().slice(0,19) + '-03:00'};
+  try{ const r = await fetch(`${API}/eventos`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(ev)});
+    $('sApi').textContent = `${tipo} ${r.status}`; log(`→ POST /eventos ${tipo} · ${r.status}`, 'a');
+  }catch(e){ $('sApi').textContent = `${tipo} falhou`; log('→ back fora do ar', 'q'); }
+}
+const ROTEIRO = [ // segundos desde o início do ciclo
+  [1.0, () => { apertar(); linha('QUEDA'); linha('QUEIMOU'); postar('last_gasp'); }],
+  [9.0, () => { apertar(); linha('VOLTOU'); postar('energia_voltou'); }],
+  [14.0, () => { apertar(); setTimeout(apertar, 220); linha('RESET'); }],
+];
+const CICLO = 20;
+function replay(){
+  if(es){ es.close(); es = null; }
+  pararReplay();
+  const pill = $('modo'); pill.className = 'pill rep'; pill.textContent = 'replay do vídeo (eventos reais ao back)';
+  temLuz = true; queimou = false; desenhar(); log('replay: sequência do vídeo', 'r');
+  const ciclo = () => { ROTEIRO.forEach(([t, f]) => timers.push(setTimeout(f, t*1000))); timers.push(setTimeout(ciclo, CICLO*1000)); };
+  ciclo();
+}
+function pararReplay(){ timers.forEach(clearTimeout); timers = []; }
+
+$('mAo').onclick = () => { $('mAo').classList.add('on'); $('mRep').classList.remove('on'); modo='ao'; aoVivo(); };
+$('mRep').onclick = () => { $('mRep').classList.add('on'); $('mAo').classList.remove('on'); modo='rep'; replay(); };
+$('reiniciar').onclick = async () => {
+  try{ await fetch(`${API}/reiniciar`, {method:'POST'}); log('demo reiniciada no back', 'r'); }catch(e){ log('back fora do ar', 'q'); }
+  temLuz = true; queimou = false; desenhar(); $('site').src = $('site').src;
+};
+desenhar(); aoVivo();
+</script>
+</body>
+</html>
