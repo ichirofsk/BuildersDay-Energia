@@ -2,7 +2,7 @@
 
 Este documento mostra cada tela do BREU, uma por vez, e o que ela faz. O deploy está em https://buildersday-energia.onrender.com/app.
 
-> Como os prints foram feitos: o app rodou localmente a partir da `main` (o mesmo código do deploy), no Chromium em 1440 × 900. Nesse ambiente não havia chave do LLM, então registramos à mão a ocorrência de cenário que o agente enviaria (causa provável: árvore). No deploy, o agente roda ao vivo a cada queda. Sensores, prédios, valores e a API da distribuidora são simulados. Clima e casos semelhantes são dados públicos reais.
+> Como os prints foram feitos: capturados no site no ar (https://buildersday-energia.onrender.com), com o agente rodando ao vivo, em 28/11/2026 às 17h26 (horário de Brasília). A queda foi disparada pelo controle da demo e a ocorrência foi montada pelo agente. Sensores, prédios, valores e a API da distribuidora são simulados. Clima e casos semelhantes são dados públicos reais.
 
 ## 1. Mapa de Laranjeiras, tudo normal
 ![Mapa normal](prints/01-mapa-normal.jpg)
@@ -10,15 +10,15 @@ São 63 sensores simulados em 7 trechos de rede de Laranjeiras. O losango é o s
 
 ## 2. A queda acontece
 ![Mapa com a queda](prints/02-mapa-queda.jpg)
-Um clique em "Derrubar trafo-lrj-07" (controle da demo) faz os trechos 07 e 08 caírem juntos: 18 pontos em 9 prédios ficam âmbar. O sistema fecha a área afetada, classifica como falha de rede (não do prédio), aciona a distribuidora e a Comlurb e devolve o protocolo.
+Um clique em "Derrubar trafo-lrj-07" (controle da demo) faz os trechos 07 e 08 caírem juntos: 18 pontos em 9 prédios ficam âmbar, e o chamado de poda no 1746 aparece no mapa. O sistema fecha a área afetada, classifica como falha de rede (não do prédio), aciona a distribuidora e a Comlurb e devolve o protocolo.
 
 ## 3. Provas
 ![Provas](prints/03-provas.jpg)
-A causa provável, a "Força da prova" (quantas das 4 provas o caso tem), o "Por quê" com a fonte de cada dado, a gravidade, a autonomia das baterias e os acionamentos com o protocolo. Neste print a força aparece "Fraca" porque a ocorrência de cenário foi registrada sem o histórico do trecho. Com o agente ao vivo, ela sobe conforme as provas aparecem.
+O agente classificou a queda como árvore na rede aérea, com gravidade alta. A "Força da prova" aparece "Forte": 3 das 4 provas batem (falha da rede da rua e não do prédio, com 9 prédios caindo juntos; quedas repetidas no trafo-lrj-07; pedido de poda ignorado no 1746, a 413 m). O vento ficou abaixo do limiar de temporal, então essa prova fica em aberto. Ao lado estão a ação recomendada, que prioriza os 4 moradores com equipamento médico, e os acionamentos com o protocolo da distribuidora. Mais abaixo vem o "Por quê", com a fonte de cada dado.
 
 ## 4. Seu caso (síndico)
 ![Seu caso](prints/04-seu-caso.jpg)
-A tela principal do síndico mostra a queda medida, os prédios que caíram juntos, o prejuízo declarado e o status do pedido. Também diz por que a causa fortalece o caso, ou seja, quais defesas da distribuidora ela derruba. No topo ficam o levantamento de danos, o botão "Pedir relatório · R$ 27,90" e o link "ver exemplo". Mais abaixo vêm o dossiê, o pedido de ressarcimento, os casos semelhantes reais e a ação conjunta.
+A tela principal do síndico abre com "O agente juntou as provas e montou o pedido. Falta você: confira os prejuízos e envie." Ela mostra a queda medida, os prédios que caíram juntos, o prejuízo declarado e o status do pedido. Também diz por que a causa fortalece o caso, ou seja, quais defesas da distribuidora ela derruba. No topo ficam o levantamento de danos, o botão "Pedir relatório · R$ 27,90" e o link "ver exemplo". Mais abaixo vêm o dossiê, o pedido de ressarcimento, os casos semelhantes reais e a ação conjunta.
 
 ## 5. Levantamento de danos dos moradores
 ![Levantamento de danos](prints/05-levantamento-de-danos.jpg)

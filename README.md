@@ -18,6 +18,10 @@ Builders Day Rio · 1565 × Taicor · 28/11/2026 · **Trilha 2 (Aberta)**
 
 <p align="center"><sub>Protótipo de demonstração com Arduino (ilustração; o sensor do produto é diferente). Vídeo de 44 s no YouTube: <a href="https://youtube.com/shorts/vG0LzRotAQw">https://youtube.com/shorts/vG0LzRotAQw</a> · como funciona: <a href="hardware/arduino/README.md"><code>hardware/arduino</code></a></sub></p>
 
+<p align="center"><a href="demo/demo-com-legendas.md"><img src="demo/prints/02-mapa-queda.jpg" width="720" alt="BREU no ar: queda em Laranjeiras"></a></p>
+
+<p align="center"><sub><b><a href="demo/demo-com-legendas.md">Demo com legendas</a></b>: as 10 telas do site no ar, com o agente ao vivo (mapa, queda, provas, seu caso, danos, relatório, administradora, seguradora e "Estou sem luz"). Prints em <a href="demo/prints"><code>demo/prints</code></a>.</sub></p>
+
 ---
 
 ## Sumário
