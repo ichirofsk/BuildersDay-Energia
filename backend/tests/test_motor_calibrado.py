@@ -54,7 +54,7 @@ def test_demo_vendaval_aciona_arvore():
     assert r["causa_mais_provavel"] == "arvore" and r["decisao"] == "acionar"
     assert r["confianca_reportada"] <= r["parametros"]["tau"]
     sinais = [m["sinal"] for m in r["motivos"]]
-    assert sinais[0] == "vento_forte" and "chamado_1746" in sinais
+    assert {"vento_forte", "chamado_1746"} <= set(sinais)
 
 
 def test_sem_vento_nem_1746_investiga():

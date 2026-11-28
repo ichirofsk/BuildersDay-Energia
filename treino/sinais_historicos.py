@@ -28,8 +28,13 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 DATASET = RAIZ / "dataset"
 
-ZIP_MET = DATASET / "dados-hackathon_alertario_meteorologicos_2026_vidigal-jardimbotanico.zip"
-ZIP_PLV = DATASET / "dados-hackathon_alertario_pluviometricos_2026_laranjeiras.zip"
+# 2026 vem do repositório; 2024 e 2025 vêm do formulário de exportação do Alerta Rio
+# (websempre.rio.rj.gov.br, baixados em 28/11 à tarde, fora do git em dataset/alertario_brutos/).
+BRUTOS_AR = DATASET / "alertario_brutos"
+ZIP_MET = (DATASET / "dados-hackathon_alertario_meteorologicos_2026_vidigal-jardimbotanico.zip",
+           *sorted(BRUTOS_AR.glob("alertario_*_met_*.zip")))
+ZIP_PLV = (DATASET / "dados-hackathon_alertario_pluviometricos_2026_laranjeiras.zip",
+           *sorted(BRUTOS_AR.glob("alertario_*_plv_*.zip")))
 CSV_1746 = DATASET / "datasetBuildersDay_1746_poda-arvore_zonasul_2024-2026.csv"
 
 SUBTIPOS_ARVORE_CAIDA = {"Retirada de árvore caída"}
@@ -67,28 +72,34 @@ def _num(s):
         return None
 
 
-@lru_cache(maxsize=None)
-def _serie(zip_path: Path, prefixo: str, col: int) -> tuple[list[datetime], list[float]]:
-    """Série (tempos, valores) de uma coluna de todos os meses de uma estação."""
+def _serie(zips: tuple, prefixo: str, col: int) -> tuple[list[datetime], list[float]]:
+    """Série (tempos, valores) de uma coluna de todos os meses de uma estação, em todos os ZIPs."""
     pares = []
-    with zipfile.ZipFile(zip_path) as z:
-        for nome in sorted(z.namelist()):
-            if not nome.startswith(prefixo):
+    for zip_path in zips:
+        if not Path(zip_path).exists():
+            continue
+        with zipfile.ZipFile(zip_path) as z:
+            nomes = sorted(n for n in z.namelist() if n.startswith(prefixo))
+            linhas = [l for n in nomes for l in z.read(n).decode("latin-1").splitlines()]
+        for linha in linhas:
+            p = linha.split()
+            if len(p) <= col or not (p[0][:2].isdigit() and "/" in p[0][:6]):
                 continue
-            for linha in z.read(nome).decode("latin-1").splitlines():
-                p = linha.split()
-                if len(p) <= col or not (p[0][:2].isdigit() and "/" in p[0][:6]):
-                    continue
-                v = _num(p[col])
-                if v is None:
-                    continue
-                try:
-                    t = datetime.strptime(f"{p[0]} {p[1]}", "%d/%m/%Y %H:%M:%S")
-                except ValueError:
-                    continue
-                pares.append((t, v))
-    pares.sort()
+            v = _num(p[col])
+            if v is None:
+                continue
+            try:
+                t = datetime.strptime(f"{p[0]} {p[1]}", "%d/%m/%Y %H:%M:%S")
+            except ValueError:
+                continue
+            pares.append((t, v))
+    pares = sorted(set(pares))
     return [t for t, _ in pares], [v for _, v in pares]
+
+
+@lru_cache(maxsize=None)
+def _serie_cache(zips: tuple, prefixo: str, col: int):
+    return _serie(zips, prefixo, col)
 
 
 def _max_janela(serie, ini: datetime, fim: datetime) -> float | None:
@@ -104,7 +115,7 @@ def vento_max(t: datetime, depois_min: float = 0) -> float | None:
     A folga existe porque o horário de início da ANEEL e o relógio da estação não
     batem ao minuto (no vendaval de 29/07 a Light registrou 16h40; a rajada foi 16h45)."""
     for est in ("vidigal_", "jardim_botanico_"):
-        v = _max_janela(_serie(ZIP_MET, est, 4), t - timedelta(hours=2), t + timedelta(minutes=depois_min))
+        v = _max_janela(_serie_cache(ZIP_MET, est, 4), t - timedelta(hours=2), t + timedelta(minutes=depois_min))
         if v is not None:
             return v
     return None
@@ -112,7 +123,7 @@ def vento_max(t: datetime, depois_min: float = 0) -> float | None:
 
 def temp_max(t: datetime) -> float | None:
     for est in ("jardim_botanico_", "vidigal_"):
-        v = _max_janela(_serie(ZIP_MET, est, 5), t - timedelta(hours=2), t)
+        v = _max_janela(_serie_cache(ZIP_MET, est, 5), t - timedelta(hours=2), t)
         if v is not None:
             return v
     return None
@@ -120,7 +131,7 @@ def temp_max(t: datetime) -> float | None:
 
 def chuva_1h_max(t: datetime, depois_min: float = 0) -> float | None:
     """Maior acumulado de 1 h (estação Laranjeiras) até `depois_min` depois do início."""
-    return _max_janela(_serie(ZIP_PLV, "laranjeiras_", 5), t - timedelta(hours=1), t + timedelta(minutes=depois_min))
+    return _max_janela(_serie_cache(ZIP_PLV, "laranjeiras_", 5), t - timedelta(hours=1), t + timedelta(minutes=depois_min))
 
 
 @lru_cache(maxsize=None)
@@ -154,5 +165,6 @@ def chamados_arvore(conjunto: str, t: datetime, antes_h: float = 6, depois_h: fl
 
 
 def cobertura_clima(t: datetime) -> bool:
-    """O Alerta Rio do repositório só cobre jan–nov/2026."""
-    return datetime(2026, 1, 1) <= t <= datetime(2026, 11, 28)
+    """Alerta Rio disponível: 2024 e 2025 (se baixados) e jan–nov/2026."""
+    ini = datetime(2024, 1, 1) if len(ZIP_MET) > 1 else datetime(2026, 1, 1)
+    return ini <= t <= datetime(2026, 11, 28)

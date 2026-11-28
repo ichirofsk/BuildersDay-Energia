@@ -21,3 +21,6 @@ dist/
 # Interrupções da ANEEL em parquet (centenas de MB; baixadas no dia, fora do git)
 dataset/aneel_brutos/
 .venv-treino/
+
+# Alerta Rio 2024-2025 (formulário de exportação do websempre, baixado em 28/11 à tarde)
+dataset/alertario_brutos/

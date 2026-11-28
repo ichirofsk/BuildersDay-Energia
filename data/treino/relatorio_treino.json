@@ -1,5 +1,5 @@
 {
-  "versao": "v1.1-calibrado-aneel-2026",
+  "versao": "v1.2-calibrado-aneel-2024-2026",
   "divisao": {
     "prior_e_historico": "2024–2025",
     "theta_e_parametros": "2026, um mês de fora por vez",
@@ -29,82 +29,82 @@
     "agua_camara": 1
   },
   "escolhidos": {
-    "vento_kmh": 40.0,
+    "vento_kmh": 30.0,
     "chuva_mm_h": 5.0,
     "calor_c": 32.0,
     "janela_1746_depois_h": 6.0,
     "folga_clima_min": 30.0,
     "k": 50.0,
     "gamma": 0.0,
-    "beta": 0.5,
+    "beta": 0.75,
     "tau": 0.84,
-    "log_loss_fora_do_mes": 0.8019
+    "log_loss_fora_do_mes": 0.8009
   },
   "teste": {
     "motor_calibrado": {
       "n": 3378,
       "peso_total": 1778.0,
-      "acerto_top1": 0.7333,
-      "log_loss": 0.8019,
-      "brier": 0.4123,
-      "ece": 0.0245,
+      "acerto_top1": 0.7305,
+      "log_loss": 0.8009,
+      "brier": 0.4107,
+      "ece": 0.0307,
       "confiabilidade": [
         {
           "faixa": "0.3–0.4",
-          "n": 2,
-          "peso": 0.1,
-          "confianca_media": 0.373,
-          "acerto": 0.155
+          "n": 19,
+          "peso": 4.7,
+          "confianca_media": 0.387,
+          "acerto": 0.0
         },
         {
           "faixa": "0.4–0.5",
-          "n": 55,
-          "peso": 15.3,
-          "confianca_media": 0.468,
-          "acerto": 0.303
+          "n": 91,
+          "peso": 38.5,
+          "confianca_media": 0.443,
+          "acerto": 0.278
         },
         {
           "faixa": "0.5–0.6",
-          "n": 141,
-          "peso": 51.5,
-          "confianca_media": 0.55,
-          "acerto": 0.392
+          "n": 199,
+          "peso": 70.0,
+          "confianca_media": 0.578,
+          "acerto": 0.475
         },
         {
           "faixa": "0.6–0.7",
-          "n": 480,
-          "peso": 215.8,
-          "confianca_media": 0.649,
-          "acerto": 0.576
+          "n": 434,
+          "peso": 193.7,
+          "confianca_media": 0.642,
+          "acerto": 0.58
         },
         {
           "faixa": "0.7–0.8",
-          "n": 1797,
-          "peso": 1058.1,
-          "confianca_media": 0.751,
-          "acerto": 0.745
+          "n": 1738,
+          "peso": 1038.7,
+          "confianca_media": 0.764,
+          "acerto": 0.749
         },
         {
           "faixa": "0.8–0.9",
-          "n": 820,
-          "peso": 375.6,
-          "confianca_media": 0.85,
-          "acerto": 0.825
+          "n": 817,
+          "peso": 373.3,
+          "confianca_media": 0.859,
+          "acerto": 0.83
         },
         {
           "faixa": "0.9–1.0",
-          "n": 83,
-          "peso": 61.6,
-          "confianca_media": 0.916,
-          "acerto": 0.925
+          "n": 80,
+          "peso": 59.0,
+          "confianca_media": 0.919,
+          "acerto": 0.927
         }
       ],
       "por_causa": {
         "arvore": {
           "n": 544,
           "peso": 234.0,
-          "acerto_top1": 0.009,
-          "prob_media_na_causa_certa": 0.159
+          "acerto_top1": 0.017,
+          "prob_media_na_causa_certa": 0.162
         },
         "raio": {
           "n": 25,
@@ -116,31 +116,31 @@
           "n": 7,
           "peso": 6.5,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.002
+          "prob_media_na_causa_certa": 0.003
         },
         "desgaste": {
           "n": 2296,
           "peso": 1306.0,
-          "acerto_top1": 0.997,
-          "prob_media_na_causa_certa": 0.768
+          "acerto_top1": 0.991,
+          "prob_media_na_causa_certa": 0.774
         },
         "sobrecarga": {
           "n": 5,
           "peso": 4.0,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.008
+          "prob_media_na_causa_certa": 0.006
         },
         "agua_camara": {
           "n": 1,
           "peso": 1.0,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.002
+          "prob_media_na_causa_certa": 0.003
         },
         "desconhecida": {
           "n": 500,
           "peso": 216.1,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.118
+          "prob_media_na_causa_certa": 0.116
         }
       }
     },
@@ -411,70 +411,70 @@
         }
       }
     },
-    "anterior_v1-calibrado-aneel-2026_otimista_viu_2026": {
+    "anterior_v1.1-calibrado-aneel-2026_otimista_viu_2026": {
       "n": 3378,
       "peso_total": 1778.0,
-      "acerto_top1": 0.7357,
-      "log_loss": 0.7939,
-      "brier": 0.4089,
-      "ece": 0.0298,
+      "acerto_top1": 0.7349,
+      "log_loss": 0.7942,
+      "brier": 0.4095,
+      "ece": 0.0221,
       "confiabilidade": [
         {
           "faixa": "0.3–0.4",
           "n": 1,
           "peso": 0.3,
-          "confianca_media": 0.375,
+          "confianca_media": 0.391,
           "acerto": 0.0
         },
         {
           "faixa": "0.4–0.5",
-          "n": 73,
-          "peso": 13.0,
+          "n": 72,
+          "peso": 18.1,
           "confianca_media": 0.453,
-          "acerto": 0.246
+          "acerto": 0.343
         },
         {
           "faixa": "0.5–0.6",
-          "n": 121,
-          "peso": 49.1,
-          "confianca_media": 0.553,
-          "acerto": 0.445
+          "n": 120,
+          "peso": 43.2,
+          "confianca_media": 0.557,
+          "acerto": 0.404
         },
         {
           "faixa": "0.6–0.7",
-          "n": 505,
-          "peso": 221.5,
-          "confianca_media": 0.649,
-          "acerto": 0.575
+          "n": 516,
+          "peso": 223.3,
+          "confianca_media": 0.646,
+          "acerto": 0.572
         },
         {
           "faixa": "0.7–0.8",
-          "n": 1807,
-          "peso": 1066.8,
-          "confianca_media": 0.765,
-          "acerto": 0.746
+          "n": 1750,
+          "peso": 1053.3,
+          "confianca_media": 0.75,
+          "acerto": 0.747
         },
         {
           "faixa": "0.8–0.9",
-          "n": 840,
-          "peso": 401.7,
-          "confianca_media": 0.851,
-          "acerto": 0.834
+          "n": 836,
+          "peso": 378.0,
+          "confianca_media": 0.85,
+          "acerto": 0.823
         },
         {
           "faixa": "0.9–1.0",
-          "n": 31,
-          "peso": 25.7,
-          "confianca_media": 0.92,
-          "acerto": 0.961
+          "n": 83,
+          "peso": 61.6,
+          "confianca_media": 0.915,
+          "acerto": 0.925
         }
       ],
       "por_causa": {
         "arvore": {
           "n": 544,
           "peso": 234.0,
-          "acerto_top1": 0.027,
-          "prob_media_na_causa_certa": 0.161
+          "acerto_top1": 0.021,
+          "prob_media_na_causa_certa": 0.164
         },
         "raio": {
           "n": 25,
@@ -486,13 +486,13 @@
           "n": 7,
           "peso": 6.5,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.002
+          "prob_media_na_causa_certa": 0.003
         },
         "desgaste": {
           "n": 2296,
           "peso": 1306.0,
           "acerto_top1": 0.997,
-          "prob_media_na_causa_certa": 0.776
+          "prob_media_na_causa_certa": 0.768
         },
         "sobrecarga": {
           "n": 5,
@@ -510,65 +510,65 @@
           "n": 500,
           "peso": 216.1,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.123
+          "prob_media_na_causa_certa": 0.119
         }
       }
     },
     "comparacao_corte_estrito_jan_jun_para_jul_set": {
       "n": 1202,
       "peso_total": 627.0,
-      "acerto_top1": 0.6276,
-      "log_loss": 1.0123,
-      "brier": 0.5349,
-      "ece": 0.1042,
+      "acerto_top1": 0.6251,
+      "log_loss": 1.0148,
+      "brier": 0.5357,
+      "ece": 0.1147,
       "confiabilidade": [
         {
           "faixa": "0.3–0.4",
-          "n": 63,
-          "peso": 12.5,
-          "confianca_media": 0.379,
-          "acerto": 0.312
+          "n": 25,
+          "peso": 7.5,
+          "confianca_media": 0.386,
+          "acerto": 0.266
         },
         {
           "faixa": "0.4–0.5",
-          "n": 41,
-          "peso": 9.2,
-          "confianca_media": 0.463,
-          "acerto": 0.191
+          "n": 57,
+          "peso": 24.5,
+          "confianca_media": 0.445,
+          "acerto": 0.311
         },
         {
           "faixa": "0.5–0.6",
-          "n": 87,
-          "peso": 44.1,
-          "confianca_media": 0.538,
-          "acerto": 0.439
-        },
-        {
-          "faixa": "0.6–0.7",
-          "n": 138,
-          "peso": 60.9,
-          "confianca_media": 0.653,
+          "n": 73,
+          "peso": 24.6,
+          "confianca_media": 0.58,
           "acerto": 0.46
         },
         {
+          "faixa": "0.6–0.7",
+          "n": 218,
+          "peso": 87.3,
+          "confianca_media": 0.637,
+          "acerto": 0.449
+        },
+        {
           "faixa": "0.7–0.8",
-          "n": 639,
-          "peso": 373.9,
-          "confianca_media": 0.742,
-          "acerto": 0.662
+          "n": 611,
+          "peso": 362.1,
+          "confianca_media": 0.759,
+          "acerto": 0.669
         },
         {
           "faixa": "0.8–0.9",
-          "n": 223,
-          "peso": 117.7,
-          "confianca_media": 0.849,
-          "acerto": 0.717
+          "n": 207,
+          "peso": 112.2,
+          "confianca_media": 0.858,
+          "acerto": 0.722
         },
         {
           "faixa": "0.9–1.0",
           "n": 11,
           "peso": 8.8,
-          "confianca_media": 0.915,
+          "confianca_media": 0.918,
           "acerto": 0.977
         }
       ],
@@ -576,8 +576,8 @@
         "arvore": {
           "n": 383,
           "peso": 151.6,
-          "acerto_top1": 0.009,
-          "prob_media_na_causa_certa": 0.166
+          "acerto_top1": 0.015,
+          "prob_media_na_causa_certa": 0.165
         },
         "raio": {
           "n": 7,
@@ -589,19 +589,19 @@
           "n": 5,
           "peso": 4.5,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.002
+          "prob_media_na_causa_certa": 0.003
         },
         "desgaste": {
           "n": 659,
           "peso": 394.2,
-          "acerto_top1": 0.995,
-          "prob_media_na_causa_certa": 0.748
+          "acerto_top1": 0.989,
+          "prob_media_na_causa_certa": 0.757
         },
         "sobrecarga": {
           "n": 1,
           "peso": 1.0,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.035
+          "prob_media_na_causa_certa": 0.005
         },
         "desconhecida": {
           "n": 147,
@@ -616,85 +616,85 @@
     "motor_calibrado": {
       "n": 3378,
       "peso_total": 3378.0,
-      "acerto_top1": 0.6794,
-      "log_loss": 0.8799,
-      "brier": 0.4676,
-      "ece": 0.072,
+      "acerto_top1": 0.6767,
+      "log_loss": 0.8752,
+      "brier": 0.4648,
+      "ece": 0.076,
       "confiabilidade": [
         {
           "faixa": "0.3–0.4",
-          "n": 2,
-          "peso": 2.0,
-          "confianca_media": 0.377,
-          "acerto": 0.5
+          "n": 19,
+          "peso": 19.0,
+          "confianca_media": 0.382,
+          "acerto": 0.0
         },
         {
           "faixa": "0.4–0.5",
-          "n": 55,
-          "peso": 55.0,
-          "confianca_media": 0.462,
-          "acerto": 0.164
+          "n": 91,
+          "peso": 91.0,
+          "confianca_media": 0.44,
+          "acerto": 0.209
         },
         {
           "faixa": "0.5–0.6",
-          "n": 141,
-          "peso": 141.0,
-          "confianca_media": 0.55,
-          "acerto": 0.27
+          "n": 199,
+          "peso": 199.0,
+          "confianca_media": 0.575,
+          "acerto": 0.307
         },
         {
           "faixa": "0.6–0.7",
-          "n": 480,
-          "peso": 480.0,
-          "confianca_media": 0.65,
-          "acerto": 0.502
+          "n": 434,
+          "peso": 434.0,
+          "confianca_media": 0.645,
+          "acerto": 0.516
         },
         {
           "faixa": "0.7–0.8",
-          "n": 1797,
-          "peso": 1797.0,
-          "confianca_media": 0.751,
-          "acerto": 0.7
+          "n": 1738,
+          "peso": 1738.0,
+          "confianca_media": 0.763,
+          "acerto": 0.709
         },
         {
           "faixa": "0.8–0.9",
-          "n": 820,
-          "peso": 820.0,
-          "confianca_media": 0.85,
-          "acerto": 0.821
+          "n": 817,
+          "peso": 817.0,
+          "confianca_media": 0.858,
+          "acerto": 0.829
         },
         {
           "faixa": "0.9–1.0",
-          "n": 83,
-          "peso": 83.0,
-          "confianca_media": 0.914,
-          "acerto": 0.904
+          "n": 80,
+          "peso": 80.0,
+          "confianca_media": 0.917,
+          "acerto": 0.912
         }
       ],
       "por_causa": {
         "arvore": {
           "n": 544,
           "peso": 544.0,
-          "acerto_top1": 0.011,
-          "prob_media_na_causa_certa": 0.167
+          "acerto_top1": 0.013,
+          "prob_media_na_causa_certa": 0.168
         },
         "raio": {
           "n": 25,
           "peso": 25.0,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.001
+          "prob_media_na_causa_certa": 0.002
         },
         "poste_caido": {
           "n": 7,
           "peso": 7.0,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.002
+          "prob_media_na_causa_certa": 0.003
         },
         "desgaste": {
           "n": 2296,
           "peso": 2296.0,
-          "acerto_top1": 0.997,
-          "prob_media_na_causa_certa": 0.771
+          "acerto_top1": 0.993,
+          "prob_media_na_causa_certa": 0.776
         },
         "sobrecarga": {
           "n": 5,
@@ -706,13 +706,13 @@
           "n": 1,
           "peso": 1.0,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.002
+          "prob_media_na_causa_certa": 0.003
         },
         "desconhecida": {
           "n": 500,
           "peso": 500.0,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.124
+          "prob_media_na_causa_certa": 0.126
         }
       }
     },
@@ -983,76 +983,76 @@
         }
       }
     },
-    "anterior_v1-calibrado-aneel-2026_otimista_viu_2026": {
+    "anterior_v1.1-calibrado-aneel-2026_otimista_viu_2026": {
       "n": 3378,
       "peso_total": 3378.0,
-      "acerto_top1": 0.6901,
-      "log_loss": 0.8532,
-      "brier": 0.4547,
+      "acerto_top1": 0.6838,
+      "log_loss": 0.8648,
+      "brier": 0.4612,
       "ece": 0.0662,
       "confiabilidade": [
         {
           "faixa": "0.3–0.4",
           "n": 1,
           "peso": 1.0,
-          "confianca_media": 0.375,
+          "confianca_media": 0.391,
           "acerto": 0.0
         },
         {
           "faixa": "0.4–0.5",
-          "n": 73,
-          "peso": 73.0,
-          "confianca_media": 0.453,
-          "acerto": 0.205
+          "n": 72,
+          "peso": 72.0,
+          "confianca_media": 0.452,
+          "acerto": 0.236
         },
         {
           "faixa": "0.5–0.6",
-          "n": 121,
-          "peso": 121.0,
-          "confianca_media": 0.553,
-          "acerto": 0.504
+          "n": 120,
+          "peso": 120.0,
+          "confianca_media": 0.551,
+          "acerto": 0.325
         },
         {
           "faixa": "0.6–0.7",
-          "n": 505,
-          "peso": 505.0,
-          "confianca_media": 0.649,
-          "acerto": 0.489
+          "n": 516,
+          "peso": 516.0,
+          "confianca_media": 0.651,
+          "acerto": 0.494
         },
         {
           "faixa": "0.7–0.8",
-          "n": 1807,
-          "peso": 1807.0,
-          "confianca_media": 0.764,
-          "acerto": 0.708
+          "n": 1750,
+          "peso": 1750.0,
+          "confianca_media": 0.75,
+          "acerto": 0.712
         },
         {
           "faixa": "0.8–0.9",
-          "n": 840,
-          "peso": 840.0,
-          "confianca_media": 0.85,
-          "acerto": 0.831
+          "n": 836,
+          "peso": 836.0,
+          "confianca_media": 0.849,
+          "acerto": 0.811
         },
         {
           "faixa": "0.9–1.0",
-          "n": 31,
-          "peso": 31.0,
-          "confianca_media": 0.92,
-          "acerto": 0.968
+          "n": 83,
+          "peso": 83.0,
+          "confianca_media": 0.914,
+          "acerto": 0.904
         }
       ],
       "por_causa": {
         "arvore": {
           "n": 544,
           "peso": 544.0,
-          "acerto_top1": 0.077,
-          "prob_media_na_causa_certa": 0.196
+          "acerto_top1": 0.039,
+          "prob_media_na_causa_certa": 0.18
         },
         "raio": {
           "n": 25,
           "peso": 25.0,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.001
+          "prob_media_na_causa_certa": 0.002
         },
         "poste_caido": {
           "n": 7,
@@ -1064,7 +1064,7 @@
           "n": 2296,
           "peso": 2296.0,
           "acerto_top1": 0.997,
-          "prob_media_na_causa_certa": 0.776
+          "prob_media_na_causa_certa": 0.771
         },
         "sobrecarga": {
           "n": 5,
@@ -1082,7 +1082,7 @@
           "n": 500,
           "peso": 500.0,
           "acerto_top1": 0.0,
-          "prob_media_na_causa_certa": 0.133
+          "prob_media_na_causa_certa": 0.126
         }
       }
     }
@@ -1092,33 +1092,33 @@
       "por_evento": {
         "n": 2554,
         "taxa_base_arvore": 0.157,
-        "auc": 0.603,
+        "auc": 0.613,
         "regra_do_motor": {
-          "sensibilidade": 0.001,
-          "precisao": 1.0,
-          "f1": 0.001
+          "sensibilidade": 0.0,
+          "precisao": 0.0,
+          "f1": 0.0
         },
         "melhor_limiar_f1": {
           "limiar_p_arvore": 0.15,
-          "sensibilidade": 0.522,
-          "precisao": 0.242,
-          "f1": 0.331
+          "sensibilidade": 0.552,
+          "precisao": 0.246,
+          "f1": 0.341
         }
       },
       "por_linha": {
         "n": 2554,
         "taxa_base_arvore": 0.194,
-        "auc": 0.617,
+        "auc": 0.628,
         "regra_do_motor": {
-          "sensibilidade": 0.002,
-          "precisao": 1.0,
-          "f1": 0.004
+          "sensibilidade": 0.0,
+          "precisao": 0.0,
+          "f1": 0.0
         },
         "melhor_limiar_f1": {
           "limiar_p_arvore": 0.15,
-          "sensibilidade": 0.564,
-          "precisao": 0.281,
-          "f1": 0.375
+          "sensibilidade": 0.586,
+          "precisao": 0.288,
+          "f1": 0.386
         }
       }
     },
@@ -1224,41 +1224,42 @@
         }
       }
     },
-    "anterior_v1-calibrado-aneel-2026_otimista_viu_2026": {
+    "anterior_v1.1-calibrado-aneel-2026_otimista_viu_2026": {
       "por_evento": {
         "n": 2554,
         "taxa_base_arvore": 0.157,
-        "auc": 0.617,
+        "auc": 0.622,
         "regra_do_motor": {
-          "sensibilidade": 0.025,
-          "precisao": 0.539,
-          "f1": 0.048
+          "sensibilidade": 0.003,
+          "precisao": 1.0,
+          "f1": 0.006
         },
         "melhor_limiar_f1": {
           "limiar_p_arvore": 0.15,
-          "sensibilidade": 0.35,
-          "precisao": 0.281,
-          "f1": 0.312
+          "sensibilidade": 0.533,
+          "precisao": 0.25,
+          "f1": 0.34
         }
       },
       "por_linha": {
         "n": 2554,
         "taxa_base_arvore": 0.194,
-        "auc": 0.642,
+        "auc": 0.644,
         "regra_do_motor": {
-          "sensibilidade": 0.069,
-          "precisao": 0.791,
-          "f1": 0.126
+          "sensibilidade": 0.018,
+          "precisao": 1.0,
+          "f1": 0.036
         },
         "melhor_limiar_f1": {
           "limiar_p_arvore": 0.15,
-          "sensibilidade": 0.446,
-          "precisao": 0.351,
-          "f1": 0.393
+          "sensibilidade": 0.576,
+          "precisao": 0.291,
+          "f1": 0.387
         }
       }
     }
   },
+  "theta_com_historico_2024_2025": true,
   "agrupamento": {
     "janela_min": 10,
     "ajuste_ponderado": true,
@@ -1273,8 +1274,8 @@
       "desgaste": 3,
       "desconhecida": 1
     },
-    "acerto_top1": 0.056,
-    "prob_media_arvore": 0.234
+    "acerto_top1": 0.044,
+    "prob_media_arvore": 0.227
   },
   "cobertura_sinais_teste": {
     "vento_forte": 1.0,
@@ -1284,7 +1285,7 @@
     "simultaneidade": 1.0
   },
   "taxa_sinal_ligado_teste": {
-    "vento_forte": 0.06,
+    "vento_forte": 0.111,
     "chuva_forte": 0.053,
     "calor_pico": 0.022,
     "chamado_1746": 0.113,
@@ -1297,6 +1298,6 @@
     "Bairros de cada conjunto da Light foram aproximados pela geografia das subestações.",
     "COPACABANA e LEBLON (sem sufixo) foram tratados como rede subterrânea.",
     "Sinais de sensor (pico_tensao, instabilidade_previa, tensao_baixa) não existem no histórico.",
-    "Clima do Alerta Rio: vento e temperatura do Vidigal/Jardim Botânico, chuva de Laranjeiras (só 2026)."
+    "Clima do Alerta Rio: vento e temperatura do Vidigal/Jardim Botânico, chuva de Laranjeiras (2024–2026)."
   ]
 }

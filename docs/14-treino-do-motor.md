@@ -91,5 +91,18 @@ O acerto top-1 sobe de 68% para 73% só porque a conta mudou (dias de tempestade
 
 Taxa base de árvore na rede aérea: 15,7% dos eventos. Leitura: os dados públicos dão um sinal real mas fraco (AUC 0,60; 0,5 seria sorteio). Com a regra de decisão de hoje (≥ 50%), o motor quase nunca diz "árvore" só com dados públicos. Um alerta de "árvore provável" a partir de p ≥ 0,15 pegaria cerca de metade das quedas por árvore, com 1 acerto a cada 4 alertas. A decisão de acionar continua em 50%; a separação forte vem do sensor (cenário da demo: árvore 60%, decisão acionar; com instabilidade antes do corte, desgaste 95%).
 
-### Item 2 (pendente)
-O clima de 2024–2025 do Alerta Rio só sai pelo formulário de exportação do site; depende de autorização para enviar o formulário e baixar os arquivos.
+## v1.2 (28/11, tarde): item 2, clima de 2024 e 2025
+
+Baixados pelo formulário de exportação do Alerta Rio (websempre.rio.rj.gov.br), com autorização do time: Vidigal e Jardim Botânico (meteorológicas) e Laranjeiras (pluviométrica), 2024 e 2025, 12 meses cada, em `dataset/alertario_brutos/` (fora do git). Com isso o θ passa a usar as quedas de 2024–2026 (antes só 2026). O prior continua de 2024–2025 e a avaliação continua em 2026, um mês de fora por vez.
+
+| Fora do mês, 2026, cada evento pesa 1 | Log-loss | Brier | ECE | AUC árvore (aérea) | Melhor limiar (p ≥ 0,15) |
+|---|---|---|---|---|---|
+| **v1.2 (θ com 2024–2026)** | **0,801** | **0,411** | 0,031 | **0,613** | sensibilidade **55%**, precisão 25% (F1 0,34) |
+| v1.1 (θ só com 2026) | 0,802 | 0,412 | 0,025 | 0,603 | 52%, 24% (F1 0,33) |
+| Só o prior | 0,815 | 0,421 | 0,021 | 0,543 | 36%, 23% (F1 0,28) |
+
+Leitura: com três anos, a pergunta "foi árvore?" melhora um pouco (AUC 0,603 → 0,613) e a calibração piora um pouco (ECE 0,025 → 0,031); o log-loss empata. Os novos limiares escolhidos: vento ≥ 30 km/h, chuva ≥ 5 mm/h, β = 0,75.
+
+O que os três anos mostram sobre cada sinal (θ árvore × θ desgaste): vento forte 18% × 7,5%; chuva forte 14% × 5,8%; chamado de árvore caída no 1746 14% × 5,2%; quedas simultâneas 4,0% × 3,2% (quase sem informação com mais dados).
+
+**Atenção para a demo:** o cenário da demo continua em árvore → acionar, mas com margem menor: árvore 54,7% (v1.1: 60%). Se algum sinal do cenário mudar (por exemplo, o 1746 vier 0), a decisão vira "investigar". Com instabilidade antes do corte, desgaste 97%.

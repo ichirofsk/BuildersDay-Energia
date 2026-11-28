@@ -50,12 +50,16 @@ SAIDA_RELATORIO = RAIZ / "data" / "treino" / "relatorio_treino.json"
 CAUSAS = motor_v0.CAUSAS
 SINAIS = motor_v0.SINAIS
 SINAIS_HISTORICOS = ["vento_forte", "chuva_forte", "calor_pico", "chamado_1746", "simultaneidade"]
-VERSAO = "v1.1-calibrado-aneel-2026"
+VERSAO = "v1.2-calibrado-aneel-2024-2026"
 JANELA_EVENTO_MIN = 10  # quedas encadeadas em até 10 min na Zona Sul formam um evento
 # Item 3 testado nos dois lugares (28/11), ambos fora do mês: pesar por evento também no AJUSTE
 # melhorou log-loss (0,802 contra 0,814), Brier, ECE e a sensibilidade para árvore (52% contra 39%).
 # PONDERAR_AJUSTE=0 refaz a variante sem peso, para comparação.
 PONDERAR_AJUSTE = os.getenv("PONDERAR_AJUSTE", "1") == "1"
+# Item 2: com o Alerta Rio de 2024–2025, o θ usa também as quedas de 2024–2025 (o prior continua só
+# de 2024–2025 e a avaliação continua em 2026, um mês de fora por vez). THETA_COM_HISTORICO=0 refaz
+# a variante só com 2026, para comparação.
+THETA_COM_HISTORICO = os.getenv("THETA_COM_HISTORICO", "1") == "1" and len(sh.ZIP_MET) > 1
 
 GRADE = {
     "vento_kmh": [30.0, 40.0, 50.0, 60.0],
@@ -304,16 +308,33 @@ def main() -> None:
     P_cache = {kg: priors(a26, pi_tipo, contagens, r, *kg) for kg in combos_pr}
     pos = {i: n for n, i in enumerate(a26.index)}
 
-    def fora_do_mes(lim, k, gamma, beta, treino_mask=None):
+    theta_cache = {}
+
+    def thetas_por_mes(lim):
+        """θ para prever cada mês de 2026, ajustado sem aquele mês (+ 2024–2025 com THETA_COM_HISTORICO)."""
+        chave = tuple(sorted(lim.items()))
+        if chave not in theta_cache:
+            s26 = binarios(m.loc[a26.index], lim)
+            sh_ = binarios(m.loc[hist.index], lim) if THETA_COM_HISTORICO else None
+            ths = {}
+            for mes in meses:
+                tr = (a26.mes != mes).values
+                if THETA_COM_HISTORICO:
+                    ths[mes] = ajustar_theta(pd.concat([sh_, s26[tr]]), pd.concat([hist.rotulo, a26.rotulo[tr]]),
+                                             pd.concat([hist.peso_ajuste, wa26[tr]]))
+                else:
+                    ths[mes] = ajustar_theta(s26[tr], a26.rotulo[tr], wa26[tr])
+            theta_cache[chave] = (s26, ths)
+        return theta_cache[chave]
+
+    def fora_do_mes(lim, k, gamma, beta):
         """Previsões de 2026 com θ ajustado sem o mês previsto (um mês de fora por vez)."""
-        s = binarios(m.loc[a26.index], lim)
+        s, ths = thetas_por_mes(lim)
         P = P_cache[(k, gamma)]
         out = np.zeros((len(a26), len(CAUSAS)))
         for mes in meses:
             alvo = (a26.mes == mes).values
-            tr = ~alvo if treino_mask is None else (treino_mask & ~alvo)
-            th = ajustar_theta(s[tr], a26.rotulo[tr], wa26[tr])
-            out[alvo] = posterior(P[alvo], s[alvo], th, beta)
+            out[alvo] = posterior(P[alvo], s[alvo], ths[mes], beta)
         return out, s
 
     # Grade pelo menor log-loss fora do mês.
@@ -347,7 +368,12 @@ def main() -> None:
     # Corte temporal estrito (jan–jun treina, jul–set testa), só para comparação.
     cedo = (a26.mes <= 6).values
     s_all = binarios(m.loc[a26.index], lim)
-    th_cedo = ajustar_theta(s_all[cedo], a26.rotulo[cedo], wa26[cedo])
+    if THETA_COM_HISTORICO:
+        s_hist = binarios(m.loc[hist.index], lim)
+        th_cedo = ajustar_theta(pd.concat([s_hist, s_all[cedo]]), pd.concat([hist.rotulo, a26.rotulo[cedo]]),
+                                pd.concat([hist.peso_ajuste, wa26[cedo]]))
+    else:
+        th_cedo = ajustar_theta(s_all[cedo], a26.rotulo[cedo], wa26[cedo])
     p_estrito = posterior(P_te[~cedo], s_all[~cedo], th_cedo, beta)
 
     modelos = {"motor_calibrado": p_motor, "linha_base_so_prior": P_te,
@@ -377,7 +403,11 @@ def main() -> None:
            if alto.sum() >= 30 else 0.85)
 
     # θ final para o deploy: ajustado com 2026 inteiro. Sinais de sensor mantêm o θ v0.
-    theta_hist = ajustar_theta(s_all, a26.rotulo, wa26)
+    if THETA_COM_HISTORICO:
+        theta_hist = ajustar_theta(pd.concat([s_hist, s_all]), pd.concat([hist.rotulo, a26.rotulo]),
+                                   pd.concat([hist.peso_ajuste, wa26]))
+    else:
+        theta_hist = ajustar_theta(s_all, a26.rotulo, wa26)
     theta_final = {n: [round(x, 4) for x in (theta_hist[n] if n in theta_hist else motor_v0.THETA[n])]
                    for n in SINAIS}
 
@@ -395,10 +425,12 @@ def main() -> None:
     calibrado = {
         "versao": VERSAO,
         "gerado_em": datetime.now().astimezone().isoformat(timespec="seconds"),
-        "fonte": "ANEEL, interrupções de energia elétrica 2024–2026 (Light, Zona Sul); Alerta Rio 2026; 1746",
+        "fonte": "ANEEL, interrupções de energia elétrica 2024–2026 (Light, Zona Sul); Alerta Rio "
+                 + ("2024–2026" if THETA_COM_HISTORICO else "2026") + "; 1746",
         "pi_base": {t: {c: round(v, 4) for c, v in d.items()} for t, d in pi_tipo.items()},
         "theta": theta_final,
-        "theta_origem": {n: ("calibrado em 2026" + (", ponderado por evento" if PONDERAR_AJUSTE else "")
+        "theta_origem": {n: (("calibrado em 2024–2026" if THETA_COM_HISTORICO else "calibrado em 2026")
+                             + (", ponderado por evento" if PONDERAR_AJUSTE else "")
                              if n in SINAIS_HISTORICOS
                              else "estimativa inicial v0 (sem histórico de sensor)") for n in SINAIS},
         "parametros": {"k": k, "gamma": gamma, "beta": beta, "tau": tau, "limiar": 0.50},
@@ -420,6 +452,7 @@ def main() -> None:
         "teste": resultado,
         "teste_por_linha_sem_agrupar": resultado_por_linha,
         "arvore_ou_nao_rede_aerea": arvore_aerea,
+        "theta_com_historico_2024_2025": THETA_COM_HISTORICO,
         "agrupamento": {"janela_min": JANELA_EVENTO_MIN, "ajuste_ponderado": PONDERAR_AJUSTE, "quedas_2026": len(a26),
                         "eventos_2026": int(a26.evento.nunique()), "maior_evento": int(a26.evento.value_counts().max())},
         "vendaval_29_07_2026": vendaval,
@@ -432,7 +465,7 @@ def main() -> None:
             "Bairros de cada conjunto da Light foram aproximados pela geografia das subestações.",
             "COPACABANA e LEBLON (sem sufixo) foram tratados como rede subterrânea.",
             "Sinais de sensor (pico_tensao, instabilidade_previa, tensao_baixa) não existem no histórico.",
-            "Clima do Alerta Rio: vento e temperatura do Vidigal/Jardim Botânico, chuva de Laranjeiras (só 2026).",
+            "Clima do Alerta Rio: vento e temperatura do Vidigal/Jardim Botânico, chuva de Laranjeiras (2024–2026).",
         ],
     }
     SAIDA_RELATORIO.write_text(json.dumps(relatorio, ensure_ascii=False, indent=2), encoding="utf-8")
