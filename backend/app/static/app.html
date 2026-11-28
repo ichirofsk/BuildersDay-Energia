@@ -243,9 +243,25 @@ let enquadrado=false;
 /* ---------- websocket ---------- */
 function conectar(){
   const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
-  ws.onclose=()=>setTimeout(conectar,1500);
-  ws.onmessage=m=>{ const d=JSON.parse(m.data); trata(d); };
+  ws.onopen=()=>{ wsAberto=true; ultimoWsB=Date.now(); };
+  ws.onclose=()=>{ wsAberto=false; setTimeout(conectar,1500); };
+  ws.onmessage=m=>{ ultimoWsB=Date.now(); const d=JSON.parse(m.data); trata(d); };
 }
+// plano B do WebSocket (§5.6): se o canal cair ou ficar mudo durante uma queda, a tela segue pelo /estado
+let wsAberto=false, ultimoWsB=0, aguardandoQueda=0, sincronizando=false;
+async function sincronizar(){
+  if(sincronizando) return; sincronizando=true;
+  try{
+    const e=await j('/estado'); const st={}; e.pontos.forEach(p=>st[p.ponto_id]=p);
+    for(const id in S.pontos){ const n=st[id]; if(n&&n.status!==S.pontos[id].status) trata({tipo:'ponto_atualizado',ponto_id:id,trecho_id:n.trecho_id,status:n.status,tensao_v:n.tensao_v}); }
+    const inc=e.incidentes[0]; if(inc&&(!S.inc||S.inc.incidente_id!==inc.incidente_id)) trata({tipo:'incidente_aberto',...inc});
+    const oc=e.ocorrencias[0]; if(oc&&(!S.oc||S.oc.ocorrencia_id!==oc.ocorrencia_id)) trata({tipo:'ocorrencia_enviada',...oc});
+    if(oc&&oc.causa_confirmada&&!S.confirmado&&S.oc&&S.oc.ocorrencia_id===oc.ocorrencia_id) trata({tipo:'causa_confirmada',ocorrencia_id:oc.ocorrencia_id,causa_confirmada:oc.causa_confirmada,confirmado_por:oc.confirmado_por,confirmado_em:oc.confirmado_em});
+    if(oc&&oc.fim&&!S.fim&&S.oc&&S.oc.ocorrencia_id===oc.ocorrencia_id) trata({tipo:'energia_voltou',fim:oc.fim,duracao_min:oc.duracao_min});
+  }catch(_){} finally{ sincronizando=false; }
+}
+setInterval(()=>{ if(document.visibilityState!=='visible') return; const emQueda=Date.now()-aguardandoQueda<180000;
+  if(!wsAberto||(emQueda&&Date.now()-ultimoWsB>3000)) sincronizar(); },2000);
 function trata(d){
   switch(d.tipo){
   case 'ponto_atualizado': { const p=S.pontos[d.ponto_id]; if(!p) return carregar(); const antes=p.status; p.status=d.status; desenharPonto(p);
@@ -361,7 +377,11 @@ function caixaConfirmacao(){
    : `<b>Síndico, você vê a causa?</b><p class="s13 soft" style="margin:4px 0 8px">Uma confirmação no local transforma a causa provável em fato registrado.</p>
      ${oc.causa_provavel.categoria!=='desconhecida'?`<button class="ok" onclick="confirmar('${oc.causa_provavel.categoria}')">✓ Confirmar: ${prev.toLowerCase()}</button>`:''} <button onclick="modoErrou=true;render()">✕ Não foi isso</button>`}</div>`;
 }
-async function confirmar(c){ modoErrou=false; await j('/ocorrencias/'+S.oc.ocorrencia_id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({causa_confirmada:c,confirmado_por:'sindico'})}); }
+async function confirmar(c){ modoErrou=false; try{ const r=await j('/ocorrencias/'+S.oc.ocorrencia_id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({causa_confirmada:c,confirmado_por:'sindico'})});
+  // não depende do WebSocket: aplica a resposta do PATCH na hora
+  if(!S.confirmado) trata({tipo:'causa_confirmada',ocorrencia_id:r.ocorrencia_id,causa_confirmada:r.causa_confirmada,confirmado_por:r.confirmado_por,confirmado_em:r.confirmado_em}); }catch(e){ alert(e.message); } }
+function enviarPedido(){ degrau(0); setTimeout(()=>{ const t=document.getElementById('trilha'); if(!t) return; t.style.scrollMarginTop='90px'; t.scrollIntoView({behavior:'smooth',block:'start'}); t.style.boxShadow='0 0 0 1px rgba(255,182,39,.6),0 0 40px -6px rgba(255,182,39,.5)'; setTimeout(()=>{ t.style.boxShadow=''; },3000); },700); }
+
 async function tentar(){ S.erro=null; S.passos=[]; render(); try{ await post('/agente/'+S.inc.incidente_id+'/rodar'); }catch(e){ alert(e.message); } }
 
 /* ---------- força da prova (sem %; a confiança fica no back) ---------- */
@@ -396,7 +416,7 @@ const CASOS_DEMO=['J08','J10','J12','J13'];
 const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 async function renderCaso(){
   const el=$('#t-dos');
-  if(!S.oc||!S.inc||S.inc.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><div style="font-size:40px">🛡</div><h2 style="font-size:28px;color:var(--paper)">Nenhum dossiê ainda</h2><p>Quando os sensores registram uma queda, o agente monta aqui o dossiê do prejuízo do condomínio.</p><p><a class="cyan" href="/sindico/levantamento">Levantamento de danos dos moradores ↗</a></p></div>'; return; }
+  if(!S.oc||!S.inc||S.inc.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><div style="font-size:40px">🛡</div><h2 style="font-size:28px;color:var(--paper)">Nenhum dossiê ainda</h2><p>Quando os sensores registram uma queda, o agente monta aqui o dossiê do prejuízo do condomínio.</p><p><a class="cyan" href="/sindico/levantamento">Levantamento de danos dos moradores ↗</a></p></div><div class="painel" id="trilha" style="max-width:1100px;margin:0 auto 16px"></div>'; if(window.Trilha) Trilha.montar($('#trilha'),{}); return; }
   const meu = S.inc.predio_ids.includes('cond-rua-pires-almeida-120')?'cond-rua-pires-almeida-120':S.inc.predio_ids[0];
   try{ dossieCache=await j(`/dossies/${S.oc.ocorrencia_id}?predio_id=${meu}`); }catch(e){ el.innerHTML='<div class="vazio">'+esc(e.message)+'</div>'; return; }
   if(!casosCache) casosCache=await j('/casos-semelhantes?categoria='+S.oc.causa_provavel.categoria);
@@ -451,7 +471,7 @@ async function renderCaso(){
       [false,'Fotos e notas fiscais (ilustrativas)']].map(([ok,t])=>`<div style="color:${ok?'var(--paper)':'var(--softd)'}">${ok?'✓':'○'} ${esc(t)}</div>`).join('')}</div></div>
   </div><div class="col">
    <div class="painel"><div class="ph">↗ Seu pedido de ressarcimento</div><p class="soft" style="font-size:14px;margin-top:0">Começa só com o seu prédio: o agente leva o seu dossiê pela via administrativa, um degrau de cada vez.</p>
-    ${DEGRAUS.map((g,k)=>{ const feito=k<escada.feito, atual=k===escada.feito; return `<div style="display:grid;grid-template-columns:30px 1fr;gap:10px;margin:10px 0;opacity:${feito||atual?1:.55}"><div class="n" style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:${feito?'var(--green)':atual?'var(--amber)':'var(--card)'};color:var(--ink)">${feito?'✓':k+1}</div><div><b>${g[0]}</b><div class="s13 soft">${g[1]}</div>${feito?`<div class="s13 green">${k===0?'pedido enviado':'feito'} às ${escada.horas[k]} (simulado)</div>`:atual?`<button class="${k===0?'pri':''}" style="margin-top:6px" onclick="degrau(${k})" ${k===0&&!total?'disabled title="informe os prejuízos primeiro"':''}>${g[2]}</button>`:''}</div></div>`; }).join('')}
+    ${escada.feito?`<div class="item s13 green" style="margin:10px 0">✓ Pedido entregue à distribuidora às ${escada.horas[0]} (simulado). Veja como o caso pode evoluir na trilha acima.</div>`:`<button class="pri" style="margin-top:8px" onclick="enviarPedido()" ${!total?'disabled':''}>Enviar pedido e acompanhar o caso</button>${!total?'<div class="s13 softd" style="margin-top:4px">Informe os prejuízos primeiro.</div>':''}`}
     ${escada.feito===0?`<details class="s13"><summary class="cyan">Ver o pedido pronto</summary><div class="item">${esc(d.escada.pedido_pronto)}${total?` Prejuízo declarado pelo síndico: R$ ${total.toLocaleString('pt-BR')}.`:''}</div></details>`:''}
     <p class="s13 softd">O agente organiza provas, prazos e documentos. Ele não dá orientação jurídica; a decisão de cada passo é do síndico.</p></div>
    <div class="painel"><div class="ph">↗ Casos semelhantes</div>
@@ -524,7 +544,8 @@ function reenviar(){ try{ const c=JSON.parse(localStorage.getItem('fila_relato')
 window.addEventListener('online',reenviar);
 
 /* ---------- controle da demo ---------- */
-$('#b-derrubar').onclick=async()=>{ try{ await post('/simulador/vendaval'); location.hash='#mapa'; }catch(e){ alert(e.message); } };
+$('#b-derrubar').onclick=async()=>{ const b=$('#b-derrubar'); b.disabled=true; aguardandoQueda=Date.now(); location.hash='#mapa';
+  try{ await post('/simulador/vendaval'); }catch(e){ aguardandoQueda=0; alert(e.message); } finally{ setTimeout(()=>{ b.disabled=false; },2500); } };
 $('#b-religar').onclick=async()=>{ try{ await post('/simulador/religar'); }catch(e){ alert(e.message); } };
 $('#b-reiniciar').onclick=async()=>{ await post('/reiniciar'); Object.assign(S,{inc:null,oc:null,passos:[],relatos:[],erro:null,fim:null,confirmado:null,acao:null,dossiePredio:null}); casosCache=null; prejuizos=null; escada={feito:0,horas:[]}; mob={estado:'inicial',resp:null}; try{localStorage.removeItem('meu_relato')}catch(e){} $('#eventos').innerHTML=''; Object.values(S.pontos).forEach(p=>{p.status='energizado';desenharPonto(p);}); desenharArea(); desenharRelatos(); enquadrar(); render(); };
 
