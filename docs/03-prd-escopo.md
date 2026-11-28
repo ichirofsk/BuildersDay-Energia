@@ -75,6 +75,6 @@ Toda a **prevenção**: mapa e camada de risco, pedido de poda priorizado, alert
 | Morador recebe "previsão de volta" | Só previsão oficial; senão "ainda não informada" |
 | ESP32 real desejável | Não haverá sensor real; notebook-sensor ou botão |
 | "Fase 1 / fase 2" nas personas e no modelo | Pode existir nos docs internos, nunca no pitch |
-| Assinatura de R$50 a R$200/mês e sensor de R$100 a R$500 por prédio | Ticket de referência R$100/mês, sensor em comodato incluído na assinatura (decidido em 28/11); ticket proporcional ao R$/m² do bairro, R$100 em Laranjeiras, piso R$60 e teto R$180 (decidido em 28/11; ver `10`) |
+| Assinatura de R$50 a R$200/mês e sensor de R$100 a R$500 por prédio | Ticket de referência R$100/mês, sensor em comodato incluído na assinatura (decidido em 28/11); ticket de R$100 a R$300/mês por faixa de kWh da área comum e estrutura de internet (28/11, tarde; substitui o R$/m²; ver `10`) |
 | Agente cruzando "Alerta Rio, INMET e 1746" e "estimando a causa" | O motor calcula; o LLM orquestra e explica |
 | Painel da concessionária no núcleo da demo; concessionária como cliente futuro | Pivô de 28/11: o centro de operações saiu; a concessionária é destinatária; o núcleo termina no dossiê e na ação conjunta (`13`) |
