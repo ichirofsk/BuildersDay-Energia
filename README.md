@@ -14,13 +14,21 @@ Builders Day Rio · 1565 × Taicor · 28/11/2026 · **Trilha 2 (Aberta)**
 
 ## Demo
 
-<p align="center"><a href="https://youtube.com/shorts/vG0LzRotAQw"><img src="https://img.youtube.com/vi/vG0LzRotAQw/hqdefault.jpg" width="360" alt="Vídeo do protótipo no YouTube"></a></p>
-
-<p align="center"><sub>Protótipo de demonstração com Arduino (ilustração; o sensor do produto é diferente). Vídeo de 44 s no YouTube: <a href="https://youtube.com/shorts/vG0LzRotAQw">https://youtube.com/shorts/vG0LzRotAQw</a> · como funciona: <a href="hardware/arduino/README.md"><code>hardware/arduino</code></a></sub></p>
+### 1. O aplicativo BREU (o produto)
 
 <p align="center"><a href="demo/demo-com-legendas.md"><img src="demo/prints/02-mapa-queda.jpg" width="720" alt="BREU no ar: queda em Laranjeiras"></a></p>
 
-<p align="center"><sub><b><a href="demo/demo-com-legendas.md">Demo com legendas</a></b>: as 10 telas do site no ar, com o agente ao vivo (mapa, queda, provas, seu caso, danos, relatório, administradora, seguradora e "Estou sem luz"). Prints em <a href="demo/prints"><code>demo/prints</code></a>.</sub></p>
+**O que mostra:** o site no ar, com o agente rodando ao vivo, numa queda simulada em Laranjeiras: o mapa da queda, as **Provas** (causa, Força da prova e fontes), o **Seu caso** (dossiê, prejuízos, pedido de ressarcimento e ação conjunta), o relatório e a página "Estou sem luz". **O que representa:** é o produto que o condomínio usa para transformar uma queda medida em prova e em pedido de ressarcimento.
+
+<p align="center"><b><a href="demo/demo-com-legendas.md">▶ Ver a demo com legendas (10 telas)</a></b><br><sub>Prints em <a href="demo/prints"><code>demo/prints</code></a></sub></p>
+
+### 2. O protótipo físico do sensor (ilustração)
+
+<p align="center"><a href="https://youtube.com/shorts/vG0LzRotAQw"><img src="https://img.youtube.com/vi/vG0LzRotAQw/hqdefault.jpg" width="360" alt="Vídeo do protótipo no YouTube"></a></p>
+
+**O que mostra:** um Arduino na protoboard em que um botão derruba e religa a "rede" (LED de luz do prédio), um segundo LED faz o papel de um eletrodoméstico que queima na queda, e cada evento chega ao sistema. **O que representa:** é só uma ilustração física de como o sensor avisa a queda. Não é o hardware real do produto, que seria um ESP32 com bateria e medição de tensão ([detalhes](hardware/arduino/README.md#do-protótipo-ao-sensor-real)).
+
+<p align="center"><b><a href="https://youtube.com/shorts/vG0LzRotAQw">▶ Assistir ao vídeo do protótipo no YouTube</a></b><br><sub>O link abre o vídeo no YouTube, em outra página do navegador (44 s). Como funciona: <a href="hardware/arduino/README.md"><code>hardware/arduino</code></a></sub></p>
 
 ---
 
