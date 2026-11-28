@@ -6,6 +6,8 @@ Um sensor em cada prédio mede a hora exata da queda e da volta. Um agente trans
 
 Builders Day Rio · 1565 × Taicor · 28/11/2026 · **Trilha 2 (Aberta)**
 
+> **Dataset montado pelo time.** Na Trilha Aberta não recebemos nem o problema nem os dados prontos. Cruzamos dados públicos brutos: pluviômetros e meteorologia do Alerta Rio, chamados de poda do 1746, atributos dos conjuntos da LIGHT na ANEEL, a agenda de manutenção programada da Light e os limites de bairros do Data.Rio, além de 15 decisões judiciais reais com link ([`dataset/`](dataset/README.md)). Validamos tudo com um síndico de Laranjeiras ([entrevista](docs/entrevista-sindico.md)).
+
 > **Deploy:** **https://buildersday-energia.onrender.com/app** · mobile em [`/m`](https://buildersday-energia.onrender.com/m) · "Estou sem luz" em [`/semluz`](https://buildersday-energia.onrender.com/semluz) · health check em [`/saude`](https://buildersday-energia.onrender.com/saude)
 >
 > O plano grátis do Render dorme sem uso: a primeira carga pode levar cerca de 1 minuto.
