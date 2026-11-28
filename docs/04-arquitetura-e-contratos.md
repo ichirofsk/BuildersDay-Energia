@@ -211,3 +211,4 @@ Nada da v1.3 muda. Entram:
 - `GET /registros/{incidente_id}`: registro independente só de acréscimo; cada item tem o hash do anterior.
 - WebSocket: `caso_pronto` (missão completa) e `caso_atualizado` (degrau pedido ou energia voltou). `agente_passo` e `agente_erro` ganham `gatilho` nas atualizações.
 - Gatilhos sem LLM: adesão à ação conjunta e causa confirmada entram só no registro.
+- `GET /agente/uso`: tokens de cada execução do agente (missão e atualizações) desde o último deploy, com estimativa em US$; o valor exato fica no console da Anthropic. A missão usa `LLM_MODELO` (Sonnet 5.5) e as atualizações curtas usam `LLM_MODELO_ATUALIZACAO` (Haiku 5.5).

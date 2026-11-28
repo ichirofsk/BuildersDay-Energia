@@ -23,7 +23,13 @@ from .prova import casos_semelhantes
 from .tempo_real import agora_iso
 
 MODELO = os.getenv("LLM_MODELO", "claude-sonnet-5-5")
+# Atualizações curtas (degrau da escada, energia voltou) usam um modelo mais barato.
+MODELO_ATUALIZACAO = os.getenv("LLM_MODELO_ATUALIZACAO", "claude-haiku-5-5")
 ESFORCO = os.getenv("LLM_ESFORCO", "low")
+# US$ por milhão de tokens (tabela da Anthropic, 28/11/2026), só para a ESTIMATIVA no log.
+# Escrita de cache entra pelo preço de entrada (piso); o valor exato está no console da Anthropic.
+PRECOS = {"claude-sonnet-5-5": {"entrada": 2.00, "saida": 10.00, "cache_leitura": 0.10},
+          "claude-haiku-5-5": {"entrada": 0.10, "saida": 0.50, "cache_leitura": None}}
 MAX_VOLTAS = 24
 SISTEMA = (Path(__file__).parent / "prompt_agente.md").read_text(encoding="utf-8")
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
@@ -216,10 +222,31 @@ def _resumo(nome: str, r: dict) -> tuple[str, str | None]:
     return json.dumps(r, ensure_ascii=False)[:160], None
 
 
+def somar_uso(uso: dict, u) -> None:
+    uso["chamadas"] += 1
+    if u is None:
+        return
+    uso["entrada"] += getattr(u, "input_tokens", 0) or 0
+    uso["saida"] += getattr(u, "output_tokens", 0) or 0
+    uso["cache_leitura"] += getattr(u, "cache_read_input_tokens", 0) or 0
+    uso["cache_escrita"] += getattr(u, "cache_creation_input_tokens", 0) or 0
+
+
+def estimar_usd(uso: dict) -> float | None:
+    p = PRECOS.get(uso["modelo"])
+    if not p:
+        return None
+    leitura = p["cache_leitura"] if p["cache_leitura"] is not None else p["entrada"]
+    v = ((uso["entrada"] + uso["cache_escrita"]) * p["entrada"] + uso["cache_leitura"] * leitura
+         + uso["saida"] * p["saida"]) / 1e6
+    return round(v, 4)
+
+
 class Agente:
     def __init__(self, con, motor, agrupador, repo, publicar):
         self.con, self.motor, self.agrupador, self.repo, self.publicar = con, motor, agrupador, repo, publicar
         self.prova = None  # ligado em main.py depois de criar Prova
+        self.uso: list[dict] = []  # tokens de cada execução (GET /agente/uso)
         self._cliente = None
         self.em_execucao: set[str] = set()
 
@@ -515,7 +542,7 @@ class Agente:
                   f"({', '.join(inc['predio_ids'])}), início {inc['inicio']}. "
                   "Conduza a missão do caso e termine com entregar_caso.")
         try:
-            await self._loop(inc, estado, pedido, MAX_VOLTAS, "caso")
+            await self._loop(inc, estado, pedido, MAX_VOLTAS, "caso", MODELO)
             sem_caso = (estado.get("caso") or {}).get("caso", {}).get("tem_caso") is False
             if "ocorrencia" not in estado and not sem_caso:
                 raise RuntimeError("o agente terminou sem enviar a ocorrência")
@@ -547,7 +574,7 @@ class Agente:
                   f"Use só as ferramentas: {', '.join(sorted(GATILHOS[gatilho]))}. Não refaça o diagnóstico. "
                   "Termine com atualizar_caso.")
         try:
-            await self._loop(inc, estado, pedido, MAX_VOLTAS_ATUALIZACAO, "atualizado")
+            await self._loop(inc, estado, pedido, MAX_VOLTAS_ATUALIZACAO, "atualizado", MODELO_ATUALIZACAO)
             if not estado.get("atualizado"):
                 raise RuntimeError("o agente não fechou a atualização")
             return True
@@ -565,10 +592,23 @@ class Agente:
                                  f"a energia voltou às {inc.get('fim')}, medida pelos sensores âncora; "
                                  f"duração {inc.get('duracao_min')} min. Feche a duração e pergunte a causa real ao síndico.")
 
-    async def _loop(self, inc: dict, estado: dict, pedido: str, max_voltas: int, chave_fim: str) -> None:
+    async def _loop(self, inc: dict, estado: dict, pedido: str, max_voltas: int, chave_fim: str, modelo: str) -> None:
         msgs = [{"role": "user", "content": pedido}]
+        uso = {"incidente_id": inc["incidente_id"], "gatilho": estado.get("gatilho") or "missao", "modelo": modelo,
+               "chamadas": 0, "entrada": 0, "saida": 0, "cache_leitura": 0, "cache_escrita": 0, "inicio": agora_iso()}
+        try:
+            await self._voltas(inc, estado, msgs, max_voltas, chave_fim, modelo, uso)
+        finally:
+            uso["estimativa_usd"] = estimar_usd(uso)
+            self.uso.append(uso)
+            print(f"[uso] {uso['gatilho']} {uso['incidente_id']} {modelo}: {uso['chamadas']} chamadas, "
+                  f"entrada {uso['entrada']}, cache lido {uso['cache_leitura']}, cache escrito {uso['cache_escrita']}, "
+                  f"saída {uso['saida']} → ~US$ {uso['estimativa_usd']}", flush=True)
+
+    async def _voltas(self, inc, estado, msgs, max_voltas, chave_fim, modelo, uso) -> None:
         for _ in range(max_voltas):
-            resp = await self._chamar(msgs)
+            resp = await self._chamar(msgs, modelo)
+            somar_uso(uso, getattr(resp, "usage", None))
             if resp.stop_reason == "refusal":
                 raise RuntimeError("o modelo recusou")
             msgs.append({"role": "assistant", "content": resp.content})
@@ -595,14 +635,16 @@ class Agente:
             if estado.get(chave_fim):
                 break
 
-    async def _chamar(self, msgs):
+    async def _chamar(self, msgs, modelo: str = MODELO):
         # Marca o último bloco da conversa para o cache incremental (3 marcas: sistema, ferramentas, conversa).
         ult = msgs[-1]
         conteudo = ult["content"] if isinstance(ult["content"], list) else [{"type": "text", "text": ult["content"]}]
         conteudo = [*conteudo[:-1], {**conteudo[-1], "cache_control": {"type": "ephemeral"}}]
         envio = [*msgs[:-1], {**ult, "content": conteudo}]
-        base = dict(model=MODELO, max_tokens=8000, system=SISTEMA_BLOCOS, tools=FERRAMENTAS, messages=envio,
+        base = dict(model=modelo, max_tokens=8000, system=SISTEMA_BLOCOS, tools=FERRAMENTAS, messages=envio,
                     output_config={"effort": ESFORCO})
+        if "haiku" in modelo:  # o Haiku não tem fallback no servidor
+            return await self.cliente.messages.create(**base)
         try:
             return await self.cliente.beta.messages.create(
                 **base, betas=["server-side-fallback-2026-07-01"], fallbacks="default")

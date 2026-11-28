@@ -455,6 +455,15 @@ def dossie_conjunto(inc_id: str):
     return d
 
 
+@app.get("/agente/uso")
+def uso_agente():
+    """Tokens de cada execução do agente desde o último deploy (estimativa em US$; o valor exato está no console)."""
+    execs = agente.uso
+    tot = {k: sum(e[k] for e in execs) for k in ("chamadas", "entrada", "saida", "cache_leitura", "cache_escrita")}
+    est = [e["estimativa_usd"] for e in execs if e.get("estimativa_usd") is not None]
+    return {"execucoes": execs, "total": {**tot, "estimativa_usd": round(sum(est), 4)}}
+
+
 @app.get("/registros/{inc_id}")
 def listar_registros(inc_id: str):
     """Registro independente do incidente: só de acréscimo, cada item com o hash do anterior."""

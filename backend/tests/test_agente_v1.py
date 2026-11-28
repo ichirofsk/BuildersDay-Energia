@@ -66,16 +66,19 @@ ROTEIRO = [
 class _LLMRoteirizado:
     def __init__(self):
         self.voltas, self.n = iter(ROTEIRO), 0
+        self.modelos = []
         self.beta = NS(messages=NS(create=self.create))
         self.messages = NS(create=self.create)
 
-    async def create(self, **_):
+    async def create(self, **kw):
+        self.modelos.append(kw["model"])
         volta = next(self.voltas)
         blocos = []
         for nome, args in volta:
             self.n += 1
             blocos.append(_uso(self.n, nome, args))
-        return NS(content=blocos, stop_reason="tool_use")
+        uso = NS(input_tokens=1000, output_tokens=100, cache_read_input_tokens=5000, cache_creation_input_tokens=0)
+        return NS(content=blocos, stop_reason="tool_use", usage=uso)
 
 
 def test_missao_do_caso_de_ponta_a_ponta():
@@ -87,9 +90,15 @@ def test_missao_do_caso_de_ponta_a_ponta():
         await original(tipo, **kw)
 
     main.agente.publicar = espiar
-    main.agente._cliente = _LLMRoteirizado()
+    llm = main.agente._cliente = _LLMRoteirizado()
     with TestClient(main.app) as cliente:
         _rodar(cliente, publicados)
+        # Missão no Sonnet (6 voltas), atualizações no Haiku (3 + 2 voltas)
+        assert llm.modelos == ["claude-sonnet-5-5"] * 6 + ["claude-haiku-5-5"] * 5
+        uso = cliente.get("/agente/uso").json()
+        assert [e["gatilho"] for e in uso["execucoes"]] == ["missao", "degrau", "energia_voltou"]
+        assert uso["total"]["chamadas"] == 11 and uso["total"]["cache_leitura"] == 55000
+        assert uso["execucoes"][0]["estimativa_usd"] == round((6000 * 2 + 30000 * 0.10 + 600 * 10) / 1e6, 4)
 
 
 def _rodar(cliente, publicados):
