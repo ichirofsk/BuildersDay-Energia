@@ -437,7 +437,7 @@ async function renderCaso(){
    <div><div class="mono softd s13">${esc(nomeSim(meu))} · ${m.trecho_ids[0]} · ${oc.ocorrencia_id}</div>
    <h1 style="font-size:30px;margin:6px 0">Seu prédio ficou sem luz às ${hhmm(m.inicio)}</h1>
    <div class="soft" style="font-size:15px">O agente juntou as provas e montou o pedido. Falta você: confira os prejuízos e envie.</div></div>
-   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a href="/sindico/levantamento?predio=${encodeURIComponent(meu)}&oc=${encodeURIComponent(oc.ocorrencia_id)}"><button class="pri">📋 Levantamento de danos</button></a><a href="/relatorio?oc=${encodeURIComponent(oc.ocorrencia_id)}&predio=${encodeURIComponent(meu)}"><button>📄 Pedir relatório · R$ 27,90</button></a><span class="chip softd">DADOS DE CENÁRIO</span></div></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a href="/sindico/levantamento?predio=${encodeURIComponent(meu)}&oc=${encodeURIComponent(oc.ocorrencia_id)}"><button class="pri">📋 Levantamento de danos</button></a><a href="/relatorio?oc=${encodeURIComponent(oc.ocorrencia_id)}&predio=${encodeURIComponent(meu)}"><button>📄 Pedir relatório · R$ 27,90</button></a><a class="cyan s13" href="/relatorio/exemplo">ver exemplo</a><span class="chip softd">DADOS DE CENÁRIO</span></div></div>
   <div class="faixa">
    <div><small class="soft">${m.fim?'duração medida':'sem energia até agora'}</small><b class="amber" style="font-size:28px">${hmm(dur)}</b></div>
    <div><small class="soft">prédios caíram juntos</small><b class="amber" style="font-size:28px">${m.predios_afetados}</b></div>

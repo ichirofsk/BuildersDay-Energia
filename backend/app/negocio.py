@@ -8,6 +8,7 @@ Tudo aqui é SIMULAÇÃO rotulada:
 """
 from __future__ import annotations
 
+import hashlib
 import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -54,6 +55,47 @@ def _pagina(nome: str) -> FileResponse:
     return FileResponse(STATIC / nome, headers={"Cache-Control": "no-store"})
 
 
+def _hash(*partes) -> str:
+    return hashlib.sha256("|".join(partes).encode()).hexdigest()[:16]
+
+
+def relatorio_exemplo() -> dict:
+    """Relatório de EXEMPLO (dados de cenário), para o jurado ver o resultado sem derrubar a rede nem passar pelo checkout."""
+    from .prova import ESCADA
+    ini, fim = "2026-07-29T14:05:10-03:00", "2026-07-29T17:17:40-03:00"
+    pontos = [("lrj-023", "trafo-lrj-07"), ("lrj-024", "trafo-lrj-07"), ("lrj-031", "trafo-lrj-08"), ("lrj-032", "trafo-lrj-08")]
+    linha = [{"timestamp": f"2026-07-29T14:05:{10 + k * 7:02d}-03:00", "ponto_id": pt, "tipo": "last_gasp", "canal": "simulador",
+              "hash": _hash(pt, "last_gasp", str(k))} for k, (pt, _) in enumerate(pontos)]
+    linha += [{"timestamp": f"2026-07-29T17:17:{40 + k * 3:02d}-03:00", "ponto_id": pt, "tipo": "energia_voltou", "canal": "simulador",
+               "hash": _hash(pt, "energia_voltou", str(k))} for k, (pt, _) in enumerate(pontos)]
+    danos = [{"tipo": "outro", "descricao": d, "valor_estimado_pelo_sindico": v, "comprovante_url": None} for d, v in [
+        ("Bomba d’água: motor queimado na volta da energia", 2800), ("Placa do portão eletrônico", 1200),
+        ("Elevador: chamada técnica e reparo", 1900), ("Alimentos perdidos (4 apartamentos)", 950)]]
+    protocolo = "LIGHT-20260729-0007"
+    dossie = {
+        "ocorrencia_id": "oc-exemplo", "predio_id": "cond-rua-pires-almeida-120", "nome_simulado": "Cond. Pires Almeida 120",
+        "medido": {"inicio": ini, "fim": fim, "duracao_min": 192, "trecho_ids": ["trafo-lrj-07", "trafo-lrj-08"],
+                   "pontos_afetados": 18, "predios_afetados": 9,
+                   "causa_provavel": {"categoria": "arvore", "confianca": 0.85, "evidencias": [
+                       "18 pontos em 9 prédios dos trechos trafo-lrj-07 e trafo-lrj-08 caíram em 40 s (sensores âncora, simulados)",
+                       "Vento máximo de 60,4 km/h no Vidigal, Alerta Rio (snapshot de 29/07/2026)",
+                       "Chamado 1746 de queda de árvore a 300 m do trecho, 20 min após o corte (cenário)",
+                       "Sem chuva: 0,0 mm na estação Laranjeiras do Alerta Rio (snapshot de 29/07/2026)"]},
+                   "motivos": [], "protocolo_concessionaria": protocolo, "protocolo_enviado_em": "2026-07-29T14:06:02-03:00"},
+        "linha_do_tempo": linha, "danos": danos, "danos_moradores": None,
+        "selo": "registro independente, medido por sensores do bairro",
+        "hash_registro": hashlib.sha256("".join(e["hash"] for e in linha).encode()).hexdigest()[:24],
+        "escada": {"degrau_atual": 1, "degraus": ESCADA,
+                   "pedido_pronto": ("Pedido de ressarcimento de danos elétricos. Queda registrada por sensores independentes "
+                                     f"em trafo-lrj-07, trafo-lrj-08, início {ini}, duração 192 min. Protocolo de aviso à "
+                                     f"distribuidora: {protocolo}. Danos e comprovantes anexos, informados pelo síndico."),
+                   "aviso": "O produto organiza a prova e prepara o pedido administrativo; não é aconselhamento jurídico."},
+        "simulacao": True, "exemplo": True}
+    return {"pedido_id": "exemplo", "ocorrencia_id": "oc-exemplo", "predio_id": dossie["predio_id"],
+            "valor_brl": PRECO_RELATORIO_BRL, "metodo": "exemplo", "status": "pago", "criado_em": None,
+            "pago_em": "2026-07-29T18:00:00-03:00", "simulacao": True, "exemplo": True, "aviso": AVISO, "dossie": dossie}
+
+
 def criar_router(con, repo, prova) -> APIRouter:
     con.executescript(ESQUEMA)
     con.commit()
@@ -98,6 +140,8 @@ def criar_router(con, repo, prova) -> APIRouter:
 
     @r.get("/relatorios/pedidos/{pid}")
     def obter_pedido(pid: str):
+        if pid == "exemplo":
+            return relatorio_exemplo()
         p = _pedido(pid)
         out = {**p, "simulacao": True, "aviso": AVISO}
         if p["status"] == "pago":

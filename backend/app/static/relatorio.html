@@ -52,7 +52,7 @@ let preco=null, metodo='pix', pedido=null;
 async function oferta(){
   preco=await j('/relatorios/preco');
   const oc=q.get('oc'), predio=q.get('predio');
-  if(!oc||!predio){ $('#m').innerHTML='<div class="vazio"><h2 style="color:var(--paper)">Nenhum caso selecionado</h2><p>Abra o relatório pelo botão “Pedir relatório” na tela <a class="cyan" href="/app#dos">Seu caso</a>, depois de uma queda.</p></div>'; return; }
+  if(!oc||!predio){ $('#m').innerHTML='<div class="vazio"><h2 style="color:var(--paper)">Nenhum caso selecionado</h2><p>Abra o relatório pelo botão “Pedir relatório” na tela <a class="cyan" href="/app#dos">Seu caso</a>, depois de uma queda.</p><p><a class="cyan" href="/relatorio/exemplo">Ver relatório de exemplo →</a></p></div>'; return; }
   $('#m').innerHTML=`<div class="mono softd s13">${esc(predio)} · ${esc(oc)}</div>
   <h1 style="font-size:30px;margin:6px 0">Relatório do caso, pronto para imprimir</h1>
   <p class="soft">O dossiê completo da queda num documento só: linha do tempo medida pelos sensores, protocolo na distribuidora, causa provável com as fontes, prejuízos declarados pelo síndico e o pedido de ressarcimento pronto.</p>
@@ -63,7 +63,7 @@ async function oferta(){
    <li>Início, volta e duração medidos por sensores independentes, com hash de cada evento</li>
    <li>Protocolo entregue à distribuidora e linha do tempo</li><li>Causa provável e as evidências, sempre com fonte</li>
    <li>Prejuízos informados pelo síndico</li><li>Texto do pedido de ressarcimento e a escada administrativa (ouvidoria, ANEEL, Procon)</li></ul>
-   <p class="s13 softd">${esc(preco.aviso)}</p></div>
+   <p class="s13 softd">${esc(preco.aviso)} <a class="cyan" href="/relatorio/exemplo">Ver relatório de exemplo →</a></p></div>
   <div class="painel noprint" id="checkout"><b>Pagamento</b> <span class="chip">SIMULAÇÃO · nenhum valor é cobrado</span>
    <div class="metodos">${[['pix','Pix'],['cartao','Cartão'],['boleto','Boleto']].map(([k,n])=>`<button class="${k===metodo?'sel':''}" onclick="metodo='${k}';oferta()">${n}</button>`).join('')}</div>
    <p class="s13 softd">Demonstração: não pedimos nem guardamos dados de pagamento.</p>
@@ -81,11 +81,11 @@ async function documento(){
   if(pedido.status!=='pago'||!pedido.dossie){ $('#m').innerHTML='<div class="vazio">Pedido aguardando pagamento (simulado).</div>'; return; }
   const d=pedido.dossie, m=d.medido, c=m.causa_provavel||{}, danos=d.danos||[], lm=d.danos_moradores;
   const tot=danos.reduce((s,x)=>s+(Number(x.valor_estimado_pelo_sindico)||0),0);
-  $('#m').innerHTML=`<div class="painel noprint" style="border-color:var(--green);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
-    <div><b class="green">✓ Pagamento confirmado (simulado)</b><div class="s13 soft">Pedido ${esc(pedido.pedido_id)} · ${brl(pedido.valor_brl)} · ${esc(pedido.metodo)} · ${dh(pedido.pago_em)}</div></div>
+  $('#m').innerHTML=`<div class="painel noprint" style="border-color:${pedido.exemplo?'var(--amber)':'var(--green)'};display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+    ${pedido.exemplo?`<div><b class="amber">Relatório de exemplo</b><div class="s13 soft">Dados de cenário (vendaval de 29/07/2026, prédio e valores simulados). É assim que sai o relatório de ${brl(pedido.valor_brl)}.</div></div>`:`<div><b class="green">✓ Pagamento confirmado (simulado)</b><div class="s13 soft">Pedido ${esc(pedido.pedido_id)} · ${brl(pedido.valor_brl)} · ${esc(pedido.metodo)} · ${dh(pedido.pago_em)}</div></div>`}
     <button class="pri" onclick="print()">Imprimir ou salvar em PDF</button></div>
   <div class="doc painel">
-   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1 style="font-size:24px">Relatório de interrupção de energia</h1><span class="chip">DADOS DE CENÁRIO · SIMULAÇÃO</span></div>
+   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h1 style="font-size:24px">Relatório de interrupção de energia</h1><span class="chip">${pedido.exemplo?'EXEMPLO · ':''}DADOS DE CENÁRIO · SIMULAÇÃO</span></div>
    <div class="soft s13">${esc(d.nome_simulado)} · ocorrência ${esc(d.ocorrencia_id)} · emitido em ${dh(pedido.pago_em)}</div>
    <div class="s13 softd">${esc(d.selo)} · hash do registro ${esc(d.hash_registro)}</div>
    <h2>1. O que os sensores mediram</h2>
