@@ -54,8 +54,9 @@ O ciclo: cada causa confirmada soma +1 na contagem daquela causa no trecho (Diri
 
 - **Motor de causa** (Samuel): regras duras R1 a R5, depois Naive Bayes com prior por trecho (ANEEL + 1746 + Laplace), depois contagens Dirichlet. Detalhe em `05-motor-de-causa.md`.
 - **LLM** (Claude Sonnet 5.5 com tool use; prompt do Ichiro): escolhe as fontes, monta os sinais, chama `calcular_probabilidades`, decide pelo limiar de 50% e escreve o relatório citando só evidências que vieram de ferramentas. Detalhe em `06-prompt-do-agente.md`.
-- **No front:** 3 motivos curtos e barras de probabilidade, sem fórmulas, com "Ver metodologia".
-- **Confirmação da causa em 3 níveis:** Provável (85%), Confirmada no local (síndico ou foto), Confirmada pela concessionária.
+- **No front:** "Força da prova" e os motivos em linguagem de caso, sem % nem fórmulas, com "Ver metodologia".
+- **Na tela, "Força da prova" no lugar da porcentagem:** Forte (3 ou 4 provas), Média (2) ou Fraca (0 ou 1), contando falha na rede da rua, quedas repetidas no trecho, vento abaixo de temporal (só com régua com fonte) e poda pedida no 1746. A confiança do motor (ex.: 85%) fica no back, no contrato e na metodologia.
+- **Confirmação da causa em 3 níveis:** Provável, Confirmada no local (síndico ou foto), Confirmada pela concessionária.
 
 ## As 8 categorias de causa
 

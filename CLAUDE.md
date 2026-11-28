@@ -270,7 +270,7 @@ O motor tem três camadas, sem treino de modelo:
 
 Limiar de decisão: causa mais provável com **50% ou mais** segue para relatório e acionamento. **Abaixo de 50%**, a falha de rede é reportada mesmo assim, como `desconhecida` e "causa em investigação", sem acionar a Comlurb. O agente investiga (pede foto ao síndico, chama as fontes que faltaram) e recalcula.
 
-No front: **3 motivos curtos e as barras de probabilidade por categoria**, sem fórmulas, com o link "ver metodologia". As fórmulas ficam na metodologia e no README.
+No front: **"Força da prova"** (Forte, Média ou Fraca, contando 4 provas: rede da rua, quedas repetidas no trecho, vento abaixo de temporal, poda pedida no 1746) e os motivos, **sem % nem barras**, com o link "ver metodologia". As fórmulas ficam na metodologia e no README.
 
 Regras gerais do agente:
 1. **Antes de tudo**, conferir se a área está na manutenção programada.
@@ -395,5 +395,5 @@ Também entram a metodologia do motor de causa (com as fórmulas), a visão da p
 - Contrato v1.1 aceito; para corrigir, versão e changelog conforme `docs/boaspraticas.md` §4.1
 - Escalonamento em dois degraus: reiterar a cobrança à concessionária em 30 min; ANEEL e Procon em 2 h. Em crise (mais de 20% dos trechos sem energia ao mesmo tempo, ou alerta de temporal do Alerta Rio), até 2 h a mais. Todos ajustáveis (decidido em 28/11)
 - Ticket: proporcional ao R$/m² do bairro, R$100/mês em Laranjeiras (~R$13 mil/m²), piso R$60 e teto R$180, parâmetros ajustáveis (decidido em 28/11)
-- Linha "teto sem confirmação" abaixo do anel (decidido em 28/11)
+- Na tela, "Força da prova" (Forte 3–4, Média 2, Fraca 0–1 de 4 provas) no lugar do anel, das barras e do "teto"; a % do motor fica no back, no contrato e na metodologia (28/11, 12h35)
 - Tempo de pitch e critérios da banca: fechados pelo README oficial (6 min; pesos em `docs/readmefirst.md` §2)

@@ -2,7 +2,7 @@
 
 > **PIVÔ (28/11, 11h50), já incorporado:** a tela 3 deixou de ser o centro de operações da distribuidora e virou **Seu caso** (`#dos`, tela principal do síndico; em partes do texto ainda chamada "Ressarcimento"): dossiê do prejuízo, escada de reclamação, ação conjunta e casos semelhantes. Ela reúne, numa aba só, a "tela Dossiê" e a "tela Ação conjunta" de `13-pivo-prova-e-acao-conjunta.md` e do `passo-a-passo.md`. Não há aba nem tela da distribuidora.
 
-> **Revisão Legacy (28/11, 12h).** Cópia revisada de `front/protótipo.md` (versão de 28/11 às 12h18: caso individual primeiro, ação conjunta como upgrade opcional na tela, mapa como prova) e prevalece sobre ela. As regras oficiais do evento (`readmefirst.md` §2) prevalecem sobre as duas. O que mudou em relação ao original:
+> **Revisão Legacy (28/11, 12h).** Cópia revisada de `front/protótipo.md` (versão de 28/11 às 12h35: "Força da prova" no lugar do anel; caso individual primeiro; mapa como prova) e prevalece sobre ela. As regras oficiais do evento (`readmefirst.md` §2) prevalecem sobre as duas. O que mudou em relação ao original:
 > 1. **"Ver metodologia"** abre `docs/05b-metodologia-motor-de-causa.md` no GitHub do repositório, não o link do claude.ai, que é privado.
 > 2. **Foto do morador** confirma com `confirmado_por = foto_morador`, não "foto_sindico ou equivalente". Auditoria (`05b` §9): localização e hora a até 300 m e 1 h do incidente, peso 0,5; selo "foto do morador · em auditoria" até a causa ser "confirmada no local" (2 fotos convergentes, ou 1 que bate com os sensores) ou validada pela concessionária.
 > 3. **Abaixo de 50%** a confiança vem `null` e a tela mostra "—".
@@ -17,6 +17,7 @@
 > 12. **Prejuízos (prevalece `13` §3):** os campos de dano começam **em branco**; o agente nunca estima valor. Para a demo, um botão rotulado "Preencher exemplo (demo)" coloca os valores de exemplo da seção 5.2, com a nota "Valores de exemplo".
 > 14. **"Seu caso" (aplicado na versão de 12h10):** abas na ordem Mapa da queda, **Seu caso** (`#dos`, tela principal), Provas (`#rel`) e Estou sem luz. "Por que isso fortalece seu caso" traz 4 argumentos (rede × interno, poda ignorada, vento abaixo de temporal, quedas repetidas), cada um com o que ele "derruba" (`13` §3 (0)). O argumento do vento mostra a medida e a fonte e mantém o rótulo "limiar de temporal a validar": sem uma régua com fonte, a tela não afirma que não foi temporal. As 10 quedas no histórico e o chamado sem atendimento são simulados e aparecem assim. A ação recomendada operacional saiu do relatório.
 > 15. **Rodada de 12h18:** (a) o caso do prédio sozinho vem primeiro ("Seu pedido de ressarcimento", com a escada), depois os casos semelhantes, e a ação conjunta fica no fim como upgrade opcional ("8 outros prédios tiveram a mesma queda. Quer agir junto?", selo "opcional"). Na tela ela é opcional; **no build continua P0** e não sai no corte. (b) Prejuízo nunca aparece como R$ 0: vazio, "Ainda não informado" e "Adicionar prejuízo"; o pedido fica "aguardando os prejuízos". (c) O mapa virou prova, não topologia: "seu prédio" em destaque, a área "mesmo trecho da rede · 9 prédios caíram juntos" e os chips Prédios, Mesmo trecho e Relatos; os losangos de trafo e a saúde dos sensores saíram da tela. O `trecho_id` continua no back e nos contratos, como a regra que agrupa a queda.
+> 16. **Força da prova (12h35):** o anel de probabilidade e as barras "Causas consideradas" saíram da tela. No lugar, "Força da prova": **Forte** (3 ou 4 provas), **Média** (2) ou **Fraca** (0 ou 1), contando 4 provas com ✓ ou ○ (falha na rede da rua, quedas repetidas no trecho, vento abaixo de temporal, pedido de poda ignorado no 1746), com barra de 4 segmentos que sobe ao vivo. Selo de confirmação: "✓ Queda confirmada no local (síndico)", "✓ Confirmada no local" (foto) ou "✓ Confirmada pela concessionária"; antes disso, a causa fica "Provável". **Nenhum % nem "teto" aparece na interface;** a confiança do motor continua no back, no contrato v1.1 e na metodologia ("Ver metodologia"). Onde as notas acima ou o texto falam em anel, 85% ou barras, vale esta nota. A prova "vento abaixo de temporal" só ganha ✓ com uma régua com fonte (nota 14).
 > 13. **Dados da tela 3:** com as rotas v1.3 validadas (`04` §6g), o dossiê lê `GET /dossies/{id}?predio_id=` e grava `PATCH /dossies/{id}`; a ação conjunta lê `GET /acao-conjunta/{incidente_id}` e grava `POST .../adesao`, com `acao_conjunta_atualizada` no WebSocket; os casos vêm de `GET /casos-semelhantes`. Até lá, estado local rotulado. Os 3 prédios que já aderiram e os nomes "Prédio N" são simulados e aparecem assim.
 
 > **Leia isto primeiro, agente de código.**
@@ -40,7 +41,7 @@ A ordem casa com os checkpoints e com a ordem de corte do CLAUDE.md (seção 2) 
 1. Casca: tokens, fontes, cabeçalho com as 4 abas por hash (`#mapa`, `#rel`, `#dos`, `#mob`) e a barra "Controle da demo" (seção 2).
 2. Mock local a partir de `/contracts` (o front não espera o back) e o cliente de tempo real: WebSocket, com `GET /estado` como plano B.
 3. Mapa da queda (tela 1): Leaflet com tiles do OpenStreetMap (com atribuição), pontos e âncoras por status, polígono, KPIs, cronômetro e eventos ao vivo.
-4. Relatório (tela 2): cabeçalho, faixa de números, causa com anel, barras e "Por quê", ação recomendada, acionamentos e registro independente.
+4. Relatório (tela 2): cabeçalho, faixa de números, causa com "Força da prova" e "Por quê", acionamentos e registro independente.
 5. Ressarcimento (tela 3), versão mínima: cabeçalho, números, dossiê (linha do tempo, prejuízos editáveis com total, trilha de evidências) o passo 1 da escada e a ação conjunta (seção 5).
 6. "Estou sem luz" (tela 4): estados Inicial, Localizando, GPS negado e Enviado, com o `POST /relatos` e o aviso de LGPD.
 7. Momento da queda (seção 3.5): blecaute, tremor, banner, ondas e pulso dos âncoras. É barato (CSS) e é o ponto alto da demo.
@@ -83,7 +84,7 @@ O produto é um **registro independente da qualidade da energia**, agnóstico de
 | Detecção da queda por sensores âncora (1 por trecho) | sistema | mapa ao vivo, eventos | P0 | sensores simulados; notebook-sensor no palco (P1) |
 | Relato "Estou sem luz" (link, GPS ou endereço, LGPD) | morador | tela 4 | P0 | real no front, dados de cenário |
 | Confirmação da queda pelo síndico ou portaria (1 mensagem de WhatsApp por prédio, com o link "Estou sem luz" para o grupo dos moradores) | síndico, portaria | tela 1 (celular simulado) | P1 | **simulado**: hoje só o link é real; a API oficial do WhatsApp depende da verificação da Meta |
-| Agrupamento rede × local e diagnóstico da causa (regras R1–R5 + Naive Bayes, teto de 85%) | agente | relatório, "Por quê", barras | P0 | motor real; clima real (Alerta Rio, 29/07/2026); 1746 simulado |
+| Agrupamento rede × local e diagnóstico da causa (regras R1–R5 + Naive Bayes, no back) | agente | relatório, "Força da prova", "Por quê" | P0 | motor real; clima real (Alerta Rio, 29/07/2026); 1746 simulado |
 | Relatório da ocorrência (abrangência, gravidade, autonomia, ação) | síndico, concessionária | tela 2 | P0 | dados de cenário |
 | Protocolo na distribuidora (`POST /ocorrencias`) | agente | relatório, dossiê | P0 | API proposta, mockada; vira prova no dossiê |
 | Dossiê do prejuízo (linha do tempo, causa, prédios, prejuízos que o síndico preenche, trilha de evidências) | síndico, administradora | tela 3 | P0 | dados de cenário; valores de exemplo |
@@ -306,7 +307,7 @@ Disparado pelo primeiro `last_gasp` de um incidente de rede:
 - Com incidente aberto (painel com glow âmbar e gradiente âmbar no topo):
   - Cabeçalho âmbar "Sem energia há" com ícone `zap`.
   - Cronômetro `MM:SS` em JetBrains Mono 700 28px âmbar, atualizado a cada tick.
-  - Título em Space Grotesk 20px: "Falha de rede" enquanto o agente analisa, depois "Árvore na rede · 85%", e "Árvore na rede · confirmada" após a confirmação.
+  - Título em Space Grotesk 20px: "Falha de rede" enquanto o agente analisa, depois "Árvore na rede · prova forte" (forte, média ou fraca), e "Árvore na rede · confirmada" após a confirmação.
   - Linha em 13px `--soft`: "18 pontos · 9 prédios · N relatos · desde HH:MM:SS".
   - **Linha do síndico** (P1, seção 3.7): caixa com borda `--line`, raio 10, padding 8 × 10, 13px; à esquerda o estado, à direita o botão secundário "Ver mensagem" (ícone `smartphone`), que reabre o celular simulado. Estados: "Síndicos avisados por WhatsApp" / "aguardando confirmação, até 5 min; não trava o fluxo"; "✓ Síndico confirmou a queda no local · HH:MM" em verde; "Síndico sem resposta em 5 min" / "o registro segue com sensores e relatos"; "Síndico informou que tem luz · conferindo o ponto". O título é Inter 14px 600, não herda a fonte grande do painel.
   - Linha de status: enquanto analisa, um spinner de 12 px (borda `--line` com topo âmbar) e "Agente: <título do passo em minúsculas>…"; depois "Light e Comlurb acionadas · protocolo <protocolo>".
@@ -361,7 +362,7 @@ Celular simulado (fixo no canto inferior esquerdo, acima da barra da demo; 320 p
 
 ## 4. Tela 2 — Relatório de ocorrência (`#rel`)
 
-**O que a banca vê em 3 segundos:** "Queda por árvore na rede aérea", "Sem energia há 04:03" em âmbar, "85%" no anel e a ação recomendada.
+**O que a banca vê em 3 segundos:** "Queda por árvore na rede aérea", "Sem energia há 04:03" em âmbar, e "Força da prova: Forte".
 
 ### 4.1 Estado vazio
 
@@ -400,18 +401,20 @@ São 2 colunas `1.35fr 1fr`, gap 16, e uma coluna abaixo de 1000 px. A coluna es
 **Topo** (grid `1fr 150px`, alinhado ao centro; empilha abaixo de 600 px):
 - Rótulo "Causa" + selo (veja os 3 níveis abaixo).
 - O nome da causa em 34px 700: "Calculando…" antes do diagnóstico, depois "Árvore na rede".
-- A linha "Categoria `arvore` · uma de 8" em 13px. Se confirmada outra causa, acrescente " · o motor previa `arvore` (85%)".
-- **Anel de probabilidade** (coluna de 150 px, centralizado):
-  - O anel é um SVG de 132 × 132, raio 60 e traço 12, com trilho `--ink2` e arco âmbar proporcional a `confianca_reportada`, começando no topo, com ponta arredondada.
-  - **Dentro do anel vai só o número**, "85%", em Space Grotesk 700 32px, centralizado com folga. **Nenhum outro texto dentro do anel** (esse bug já aconteceu).
-  - **Abaixo do anel**, fora do círculo, em 12px `--soft` centralizado: "chance de ser árvore na rede" e, numa segunda linha em `--softd`, "(teto sem confirmação)". Antes do diagnóstico, "—" no anel e "calculando" abaixo.
-  - Confirmada: anel cheio verde (`--green`, ou `--green2` se pela concessionária), "✓" verde dentro e, abaixo, "causa confirmada" e "o motor previa 85%" em duas linhas.
+- A linha "Categoria `arvore` · uma de 8" em 13px. Se confirmada outra causa, acrescente " · o motor previa `arvore`".
+- **Força da prova** (coluna de até 300 px; substitui o anel de probabilidade). **Nenhum % nem "teto" na interface**: o número do motor fica no back e na metodologia.
+  - Linha: "Força da prova" 13px `--soft` + a palavra em Space Grotesk 700 30px: **"Forte"** (`--green`), **"Média"** (âmbar) ou **"Fraca"** (`--red`); "—" antes do primeiro passo do agente. Ao lado, o selo de confirmação quando houver.
+  - Barra de 4 segmentos (8 px, raio 4, gap 4), um por prova presente, na cor do nível.
+  - Lista 13px com ✓ (presente, `--paper`) ou ○ (ausente, `--softd`): "Falha na rede da rua, não no prédio" e "Quedas repetidas no mesmo trecho" (após `consultar_trecho`), "Vento abaixo de temporal" (após `buscar_vento`), "Pedido de poda ignorado (1746)" (após `buscar_chamados_1746`).
+  - Regra: 3 ou 4 provas = Forte; 2 = Média; 0 ou 1 = Fraca. Assim o nível sobe ao vivo enquanto o agente trabalha.
+  - Selo de confirmação: "✓ Confirmada no local" (foto do síndico) ou "✓ Confirmada pela concessionária"; antes disso, se o síndico confirmou a queda pelo WhatsApp, "✓ Queda confirmada no local (síndico)".
+  - O mesmo bloco aparece no topo do painel "Por que isso fortalece seu caso" (seção 5), com a lista em 2 colunas.
 
 **Selo da causa**, em 3 níveis (pílula 12px 700):
 
 | Nível | Texto | Estilo |
 |---|---|---|
-| Provável | "Provável · 85%" | fundo âmbar 15%, texto âmbar, borda âmbar 50% |
+| Provável | "Provável" | fundo âmbar 15%, texto âmbar, borda âmbar 50% |
 | Confirmada no local | "✓ Confirmada no local" | fundo verde 15%, texto `--green`, borda `--green` |
 | Confirmada pela concessionária | "✓✓ Confirmada pela concessionária" | fundo `--green2`, texto branco |
 
@@ -422,12 +425,9 @@ São 2 colunas `1.35fr 1fr`, gap 16, e uma coluna abaixo de 1000 px. A coluna es
 
 Enquanto o agente roda, as linhas aparecem conforme cada ferramenta responde: simultaneidade após `consultar_trecho`, vento após `buscar_vento`, 1746 após `buscar_chamados_1746`. Antes disso fica uma linha esmaecida: "Aguardando os sinais" / "Sensores, clima e 1746". **Nunca mostre fórmulas nesta tela.**
 
-**"Causas consideradas"** (depois do diagnóstico): barras horizontais com nome (110 px), trilho de 12 px (`--ink2`, raio 6) e valor mono 12px 700 à direita.
-- Árvore na rede 85%, com a barra âmbar.
-- Poste caído 2% e Outras 1%, com barras `--softd`.
-- Regras da metodologia: a barra do topo mostra a **confiança reportada** (com teto), nunca a posterior crua (97,6%). Causas abaixo de 1% somam em "Outras". A barra tem largura mínima visível de 1,2%. A largura anima em 600 ms.
+**"Causas consideradas"**: **cortado** (eram barras com %).
 
-**Rodapé do painel**: à esquerda, em 13px `--soft`, "Estimativa. Confirmada quando o síndico mandar foto ou a concessionária fechar a ocorrência." (some depois da confirmação); à direita, o link ciano "Ver metodologia" com ícone, abrindo em nova aba o arquivo `docs/05b-metodologia-motor-de-causa.md` no GitHub do repositório (o link do claude.ai é privado).
+**Rodapé do painel**: à esquerda, em 13px `--soft`, "Causa provável. Uma foto do síndico ou o fechamento da distribuidora confirmam e aumentam o peso." (some depois da confirmação); à direita, o link ciano "Ver metodologia" com ícone, abrindo em nova aba o arquivo `docs/05b-metodologia-motor-de-causa.md` no GitHub do repositório (o link do claude.ai é privado).
 
 **"O agente aprendeu"** (só depois de confirmar): caixa com borda `--green` e fundo verde 7%, título verde com ícone `trending-up`, e o texto "+1 em <causa> nas contagens do trafo-lrj-07. A próxima queda parecida neste trecho já começa mais perto da causa certa." Não mostre números de prior aqui. (É a camada 3 do motor: contagens Dirichlet por trecho.)
 
@@ -453,7 +453,7 @@ Uma lista de 6 cartões (`--ink2`, borda `--line`, raio 12, padding 12 × 14). C
 | 2 | "Conferiu os trechos" | `consultar_trecho` | "18 pontos em 2 trechos caíram em 40 s, em 9 prédios diferentes. Tensão normal até o corte, sem oscilação antes." | Sensores âncora | "falha de rede" |
 | 3 | "Buscou o clima da hora" | `buscar_vento · buscar_chuva` | "Vento máximo de 60,4 km/h no Vidigal nas 2 h antes do corte. Sem chuva: 0,0 mm na estação Laranjeiras." | Alerta Rio · snapshot 29/07/2026 | "vento forte" |
 | 4 | "Buscou chamados de árvore" | `buscar_chamados_1746` | "1 chamado de queda de árvore a 300 m do trecho (cenário simulado)." | 1746 | "árvore perto" |
-| 5 | "Calculou a causa" | `calcular_probabilidades` | "Nenhuma regra dura (R1 a R5) decidiu. O motor de causa deu árvore na rede com 85% (teto sem confirmação). Poste caído ficou em 2%." | Motor de causa | "árvore · 85%" (âmbar) |
+| 5 | "Pesou as provas" | `calcular_probabilidades` | "Árvore na rede é a causa mais provável. As 4 provas do caso estão presentes: falha na rua, quedas repetidas, vento abaixo de temporal e pedido de poda ignorado." · etiqueta "prova forte" |
 | 6 | "Acionou concessionária e Comlurb" | `enviar_ocorrencia · enviar_pedido_comlurb` | "Ocorrência enviada à Light. Pedido à Comlurb: desobstrução da rede e poda de afastamento." | API mock | "protocolo recebido" |
 
 Os nomes das ferramentas são os do prompt do agente (seção 2). Se o Samuel renomear alguma até as 11h, use o nome novo. Quando um passo chama duas ferramentas, mostre as duas separadas por " · ".
@@ -501,7 +501,7 @@ Regras de texto: **nada de orientação jurídica** ("o agente organiza provas, 
 ### 5.2 Estrutura (de cima para baixo)
 - **Cabeçalho** ("Seu caso", a tela principal do síndico): mono 13px `--softd` "Cond. Pires de Almeida 120 · trafo-lrj-07 · <ocorrencia_id>"; título 30px "Seu prédio ficou sem luz às HH:MM"; 15px `--soft` "O agente juntou as provas e montou o pedido. Falta você: confira os prejuízos e envie."; à direita a `simtag` "DADOS DE CENÁRIO".
 - **Números** (4 cartões; 2 colunas abaixo de 1000 px; número Space Grotesk 28px âmbar): duração `H:MM` ("sem energia até agora" / "duração medida"); "9" "prédios caíram juntos"; prejuízo: **nunca "R$ 0"**. Vazio, o cartão mostra "Ainda não informado" (16px), "liste os danos (elevador, equipamentos, alimentos)" e o botão âmbar "Adicionar prejuízo", que rola até a lista e foca o campo novo; com valor, "R$ X" "prejuízo declarado" (atualiza ao digitar); **status do pedido**: "Pedido aguardando os prejuízos" (sem valor), "Pedido pronto para enviar" / "ressarcimento à distribuidora", e depois de "Gerar pedido" "Pedido enviado às HH:MM" / "prazo de resposta da distribuidora correndo" (cartão com borda e texto verdes).
-- **Por que isso fortalece seu caso** (painel em largura total, borda âmbar 35%, ícone `shield-check`). A causa deixa de ser diagnóstico solto e vira argumento. Linha 14px `--soft`: "Causa provável: Árvore na rede · 85% (teto sem confirmação). O que importa para você não é o diagnóstico, é que ele derruba as defesas da distribuidora:". Grade 2 × 2 (1 coluna abaixo de 700 px), cada cartão com título "✓ …" 14px, texto 13px `--soft` e "derruba: “…”" 12px âmbar:
+- **Por que isso fortalece seu caso** (painel em largura total, borda âmbar 35%, ícone `shield-check`). A causa deixa de ser diagnóstico solto e vira argumento. No topo, o bloco "Força da prova" (seção 4.5). Depois, linha 14px `--soft`: "Causa provável: Árvore na rede (provável). O que importa para você não é o diagnóstico, é que ele derruba as defesas da distribuidora:". Grade 2 × 2 (1 coluna abaixo de 700 px), cada cartão com título "✓ …" 14px, texto 13px `--soft` e "derruba: “…”" 12px âmbar:
   1. "Falha na rede da rua, não dentro do prédio" · "9 prédios caíram juntos em 40 s, medidos pelos sensores âncora. Falha interna do prédio não dá pedido; esta dá." · derruba "o problema é na instalação do prédio". (É também o filtro: queda interna não vira caso.)
   2. "Árvore na rede com pedido de poda ignorado" · "Chamado de árvore no 1746 a 300 m, sem atendimento (simulado). O TJRJ já tratou vegetação na rede como fortuito interno (caso abaixo)." · derruba "foi força maior".
   3. "Vento abaixo de temporal" · "Rajada de 60,4 km/h no Alerta Rio (Vidigal). A rede deveria aguentar esse vento (limiar de temporal a validar)." · derruba "foi um evento climático extremo".
@@ -572,7 +572,7 @@ Esta é a página pública de verdade (link web, sem app e sem cadastro). Na dem
    - O título "✓ Aviso recebido" (círculo ciano) e a linha "Você e mais N vizinhos avisaram nesta área." (ou "Você é o primeiro aviso nesta área.").
    - **Mini mapa** de 120 px de altura, sem interação: um recorte estático dos mesmos tiles escuros (z17) em volta da área afetada, com o polígono âmbar, os pontos e "você" por cima (SVG com projeção Web Mercator, ou um Leaflet sem controles nem arrasto). Ele **não encolhe** (flex: none).
    - Os cartões de resposta:
-     - "Causa": "**Árvore na rede** · provável, 85%", que vira "confirmada no local" ou "confirmada pela concessionária";
+     - "Causa": "**Árvore na rede** · provável", que vira "confirmada no local" ou "confirmada pela concessionária";
      - "Concessionária": "**Avisada às HH:MM** · <protocolo>";
      - "Previsão de volta": "**Ainda não informada**". Nunca invente previsão.
      - Sem ocorrência ainda: "O que sabemos" / "**Estamos verificando a área** com os sensores do bairro." Após a volta: "Situação" / "**Energia voltou às HH:MM** · queda de MM:SS".
@@ -638,7 +638,7 @@ O cenário é determinístico (seed fixa). Os dados reais do cenário são o ven
 | Faixa de números | `abrangencia.predios_afetados`, `abrangencia.pontos_afetados`, `gravidade.moradores_com_equipamento_medico`, `autonomia_restante_min`, `gravidade.cargas_essenciais_em_bateria`, `gravidade.nivel` |
 | Polígono | `abrangencia.poligono` |
 | Nome da causa e categoria | `causa_provavel.categoria` (8 categorias) |
-| Anel e "Provável · 85%" | `causa_provavel.confianca` = `confianca_reportada` (com teto τ = 0,85). Com `null` (regra dura): esconda o anel e mostre "Decidido pela regra <R>" |
+| Força da prova e selo | contagem das provas presentes nas evidências do agente (falha de rede, histórico do trecho, vento, 1746); `confianca` fica no back. Com regra dura (`null`), mostre "Decidido pela regra" no lugar do nível |
 | "Por quê" (3 linhas) | `motivos[]` = {sinal, medida, fonte, fator}. Mostre medida e fonte; o fator não aparece na tela |
 | Barras de causas | `motor.probabilidades` + `hipoteses_alternativas`. O topo mostra a confiança reportada e o resto soma em "Outras" se ficar abaixo de 1% |
 | Abaixo de 50% | `decisao = investigar`. A causa vira "Causa em investigação", com as 2 mais prováveis lado a lado e sem Comlurb |
@@ -694,10 +694,10 @@ O cenário é determinístico (seed fixa). Os dados reais do cenário são o ven
 - [ ] "Reiniciar" com outra aba aberta não deixa o mapa ampliado demais ao voltar para o mapa.
 
 ### Relatório
-- [ ] "85%" inteiro dentro do anel, sem corte, em todas as larguras; o rótulo fica fora, abaixo do anel.
-- [ ] As barras mostram Árvore 85%, Poste caído 2% e Outras 1%; não aparece a posterior crua nem fórmula.
+- [ ] Nenhum % nem "teto" aparece na interface; "Força da prova" sobe de Fraca para Forte enquanto o agente roda.
+- [ ] Depois do diagnóstico, as 4 provas aparecem com ✓ e o nível é "Forte".
 - [ ] Os passos do agente acendem em sequência (em andamento âmbar, feito ciano com ✓).
-- [ ] "Confirmar: árvore na rede" muda o selo para verde, o anel para ✓ e o placar para 24/30, adiciona o evento verde na linha do tempo e envia o PATCH.
+- [ ] "Confirmar: árvore na rede" muda o selo para verde, mostra "✓ Confirmada no local" na Força da prova e muda o placar para 24/30, adiciona o evento verde na linha do tempo e envia o PATCH.
 - [ ] "Não foi isso" → escolher "Poste caído" muda o título para "Queda por poste caído" e mostra a nota de erro do agente.
 
 ### Ressarcimento

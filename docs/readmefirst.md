@@ -120,7 +120,7 @@ O INMET **ficou fora do ar** e não é citado em lugar nenhum. Números de cená
 3. Link "Estou sem luz": um toque, GPS do navegador (ou endereço; nunca IP), um relato por aparelho por ocorrência. O morador nunca informa a volta.
 4. Notebook como sensor via `getBattery()`, com plano B pelo botão "Derrubar trafo-lrj-07". **Não haverá sensor real no evento.**
 5. Motor de causa em 3 camadas: regras duras R1–R5, Naive Bayes com priors por trecho e Laplace, contagens Dirichlet. **O LLM orquestra; não calcula probabilidade.**
-6. No front, 3 motivos e barras, sem fórmulas.
+6. No front, "Força da prova" (Forte, Média ou Fraca, pela contagem de 4 provas) e os motivos, sem % nem fórmulas; a confiança do motor fica no back e na metodologia (atualizado em 28/11, 12h35).
 7. Confirmação da causa em 3 níveis: provável, confirmada no local, confirmada pela concessionária. A confirmação também fortalece o dossiê.
 8. Árvore: desobstrução e poda primeiro; remoção só com avaliação técnica. Nenhuma tela diz "remoção de árvore" como ação.
 9. Posicionamento: "registro independente da qualidade da energia", agnóstico de concessionária, a serviço do condomínio. O produto organiza a prova e prepara pedidos administrativos que o síndico envia; **nunca dá parecer jurídico nem capta cliente** (regras da OAB). O judicial é do advogado ou associação parceira.
@@ -151,7 +151,7 @@ O sensor do modelo de negócio (ESP32 com ZMPT101B ou PZEM-004T, R$100 a R$150 p
 | 9 | Seed e `canal` | 20260729; `simulador`, `notebook`, `lora`, `4g` | **Fechado (Ichiro, 28/11)** |
 | 10 | Relatos no cenário | 11 | **Fechado (Ichiro, 28/11)** |
 | 11 | Entrevista do síndico | O Ichiro faz a entrevista. Os cartões do slide ficam com "preencher após entrevista"; nada inventado | Aguardando a entrevista |
-| 12 | Barras do relatório | Linha "teto sem confirmação" abaixo do anel | **Fechado (Ichiro, 28/11)** |
+| 12 | Barras do relatório | Superado em 28/11, 12h35: anel, barras e "teto" saíram da tela; entra "Força da prova" (Forte, Média, Fraca), e a % fica no back (`07` nota 16) | **Fechado** |
 | — | Conjunto ANEEL de Laranjeiras | 15078 Samaritano ou 15022 Humaitá | Plácido confere no evento |
 | — | Chamado 1746 real perto do trecho em 29/07 | Rotulado "simulado" até conferir | Plácido confere no evento |
 | — | Limiares, θ, k, γ, β, τ | Estimativa inicial (`05b`) | Calibrar no backtest |

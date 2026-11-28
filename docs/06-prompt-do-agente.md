@@ -57,7 +57,7 @@ Você recebe um INCIDENTE montado pelo agrupador: eventos dos sensores âncora (
    - Árvore e poda pedida: chamado de poda ou árvore no 1746 aberto antes da queda, perto do trecho. Junto com o caso público sobre vegetação na rede, derruba "foi força maior".
    - Vento medido: a medida do Alerta Rio na hora. Mostre a medida e a fonte; só diga que ficou abaixo de temporal se houver uma régua com fonte. Senão, escreva "limiar de temporal a validar".
    - Quedas repetidas no trecho: contagem medida pelos sensores. Derruba "foi um caso isolado".
-   Explique as contas do motor em uma ou duas frases (posterior, teto, os sinais que mais pesaram).
+   Monte a força da prova pela contagem das 4 provas. No texto para o síndico, não use porcentagem nem "teto": diga a força da prova e a causa como "provável" até a confirmação. A posterior e a confiança do motor vão só em ocorrencia (contrato) e no registro.
 5. Morador com equipamento médico eleva a gravidade; é só uma contagem, com consentimento. A autonomia vem de consultar_predio; não estime bateria não cadastrada.
 
 ## Passo 3. Escolher os casos reais mais próximos
@@ -111,6 +111,7 @@ Responda sempre com um único objeto JSON, sem texto fora dele:
 - caso: tem_caso (true ou false), motivo (uma frase; ex.: "falha na rede da rua" ou "falha interna do prédio, sem pedido contra a distribuidora"), predio_id do síndico que lê, degrau_atual (aviso, ressarcimento, ouvidoria, aneel_procon, advogado_parceiro ou nenhum) e proximo_passo (uma frase).
 - ocorrencia: o objeto do contrato POST /ocorrencias v1.1, como foi enviado à concessionária (campos v1 e v1.1: motivos, hipoteses_alternativas, motor e os de confirmação). null quando não há caso de rede.
 - fortalece_o_caso: lista de argumentos {argumento, evidencia, fonte, horario, derruba}. [] quando não há caso.
+- forca_da_prova: {nivel (forte, media, fraca), provas: [{prova, tem (true ou false)}]} com as 4 provas: rede_da_rua, quedas_repetidas, vento_abaixo_de_temporal (true só com régua com fonte), poda_pedida_1746. Forte com 3 ou 4, média com 2, fraca com 0 ou 1. null quando não há caso.
 - casos_semelhantes: os casos devolvidos por buscar_casos_semelhantes, sem alterar, com o campo em_comum. [] quando não há caso.
 - caso vem antes de acao_conjunta: o pedido do prédio sozinho é o principal; a ação conjunta é um reforço opcional.
 - dossies: um por prédio afetado, {predio_id, dossie_id, danos_preenchidos (true ou false)}.
@@ -233,6 +234,7 @@ Os números são do cenário simulado e assim devem ser ditos na demo; o clima �
     {"argumento": "Vento medido", "evidencia": "60,4 km/h no Vidigal (limiar de temporal a validar)", "fonte": "Alerta Rio, snapshot de 29/07/2026", "horario": "16:45 de 29/07/2026", "derruba": "foi um evento climático extremo (a validar)"},
     {"argumento": "Quedas repetidas no trecho", "evidencia": "10 quedas anteriores no trafo-lrj-07 (simulado)", "fonte": "sensores âncora", "horario": "histórico", "derruba": "foi um caso isolado"}
   ],
+  "forca_da_prova": {"nivel": "forte", "provas": [{"prova": "rede_da_rua", "tem": true}, {"prova": "quedas_repetidas", "tem": true}, {"prova": "vento_abaixo_de_temporal", "tem": false}, {"prova": "poda_pedida_1746", "tem": true}]},
   "casos_semelhantes": [
     {"id": "J08", "tribunal": "TJRJ", "data": "2024-12-05", "processo": "(número parcial, LegJur)", "resumo": "Vegetação na rede é fortuito interno da distribuidora (Ampla)", "favoravel_consumidor": "sim", "link": "(fonte_url do CSV)", "em_comum": "árvore na rede"},
     {"id": "J10", "tribunal": "TJGO", "data": "2024-01-22", "processo": "(número completo no CSV)", "resumo": "Condomínio como autor; elevador danificado após negativa administrativa", "valor_detalhe": "R$ 38.196,00", "link": "(fonte_url do CSV)", "em_comum": "condomínio, elevador"},
@@ -249,7 +251,7 @@ Os números são do cenário simulado e assim devem ser ditos na demo; o clima �
     {"ferramenta": "buscar_casos_semelhantes", "origem": "cache"},
     {"ferramenta": "calcular_probabilidades", "origem": "ao_vivo"}
   ],
-  "relatorio_texto": "Seu prédio caiu às 14h05, junto com outros 8 prédios dos trechos 07 e 08 (medido pelos sensores do bairro). Por que isso fortalece seu caso: a falha foi na rede da rua, não no prédio; havia pedido de poda perto do trecho antes da queda, e o TJRJ já tratou vegetação na rede como risco da própria distribuidora; o vento medido foi de 60,4 km/h no Vidigal; o trecho 07 tem quedas repetidas. Causa provável: árvore na rede, 85% (o motor calculou 97,6%; o teto vale até haver foto ou confirmação). Casos parecidos: J08, J10 e J12 (este desfavorável, por falta de prova técnica independente). Não é aconselhamento jurídico. Falta: os prejuízos do prédio, com notas e fotos; não conserte antes da vistoria da distribuidora. Próximo passo: preencher os prejuízos para o agente preparar o seu pedido. Opcional: 8 outros prédios tiveram a mesma queda; se quiser, o pedido vira um caso conjunto.",
+  "relatorio_texto": "Seu prédio caiu às 14h05, junto com outros 8 prédios dos trechos 07 e 08 (medido pelos sensores do bairro). Por que isso fortalece seu caso: a falha foi na rede da rua, não no prédio; havia pedido de poda perto do trecho antes da queda, e o TJRJ já tratou vegetação na rede como risco da própria distribuidora; o vento medido foi de 60,4 km/h no Vidigal; o trecho 07 tem quedas repetidas. Causa provável: árvore na rede. Força da prova: forte (3 de 4 provas; a do vento fica em aberto até haver uma régua de temporal com fonte). Casos parecidos: J08, J10 e J12 (este desfavorável, por falta de prova técnica independente). Não é aconselhamento jurídico. Falta: os prejuízos do prédio, com notas e fotos; não conserte antes da vistoria da distribuidora. Próximo passo: preencher os prejuízos para o agente preparar o seu pedido. Opcional: 8 outros prédios tiveram a mesma queda; se quiser, o pedido vira um caso conjunto.",
   "mensagem_relato": "Sua queda está registrada junto com outras da sua área. Causa provável: árvore na rede. A concessionária foi avisada e o protocolo serve de prova. Ainda não há previsão oficial de volta.",
   "pendencias": [
     "Danos do síndico para preparar o pedido de ressarcimento",
@@ -279,6 +281,7 @@ Os números são do cenário simulado e assim devem ser ditos na demo; o clima �
   },
   "ocorrencia": null,
   "fortalece_o_caso": [],
+  "forca_da_prova": null,
   "casos_semelhantes": [],
   "dossies": [],
   "pedido": null,

@@ -19,7 +19,7 @@ O build é o núcleo, e o resto do produto não some: ele é mostrado e document
 | Remediação | Detecção por sensor âncora (heartbeat, `last_gasp`, `energia_voltou`) | **Construído** | Demo ao vivo, mapa, vídeo | `04`, `07` §3 |
 | Remediação | Notebook do palco como sensor real (carregador) | **Construído** (1º corte; plano B: botão) | Demo ao vivo | `07` §6.4 |
 | Remediação | Agrupador: falha da rede vs. falha do prédio | **Construído** | Relatório ("falha de rede"), passo 2 do agente | `04`, `05` |
-| Remediação | Motor de causa (R1–R5, Naive Bayes, prior por trecho) com 8 categorias | **Construído** | Anel de 85%, barras, "Por quê", "Ver metodologia" | `05`, `05b` |
+| Remediação | Motor de causa (R1–R5, Naive Bayes, prior por trecho) com 8 categorias | **Construído** | "Força da prova" (Forte, Média ou Fraca, pela contagem de 4 provas), "Por quê" (a % fica no back e na metodologia), "Ver metodologia" | `05`, `05b` |
 | Remediação | Agente LLM com 21 ferramentas e uma missão em 6 passos: (1) confirma que existe caso (rua ou prédio; interno para), (2) prova a causa ("por que isso fortalece seu caso"), (3) escolhe os casos reais, (4) monta o dossiê e o pedido de ressarcimento, (5) propõe a ação conjunta, (6) conduz a escada até o advogado parceiro | **Construído** | Painel "Como o agente chegou lá", Provas, Seu caso | `06` |
 | Remediação | Relatório de ocorrência (gravidade, autonomia, equipamento médico, ação) | **Construído** | Tela Relatório, vídeo, README | `07` §4 |
 | Remediação | Aviso à concessionária (`POST /ocorrencias`, que devolve o protocolo) e pedido à Comlurb (desobstrução e poda), como **trilha de prova** | **Construído** (mocks rotulados) | Linha "Acionamentos" do relatório, protocolo no dossiê | `04`, `13` §4 |
