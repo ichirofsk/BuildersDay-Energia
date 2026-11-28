@@ -202,10 +202,10 @@
         <button onclick="Trilha.iniciar('${T.fluxo}')">↺ Recomeçar</button></div>
         <div class="tr-lista">${vis.map((p, k) => cartao(p, k, k < T.i ? "feito" : k === T.i ? "atual" : "prox")).join("")}</div>`;
     }
-    return `<div class="ph">🧭 Como o seu caso pode evoluir <span class="chip amber" style="border-color:var(--amber)">SIMULAÇÃO</span></div>
-      <p class="soft" style="font-size:14px;margin:0">Fluxos possíveis depois do pedido. O agente acompanha os prazos e prepara cada documento; quem aprova e envia é o síndico.</p>
+    return `<div class="ph">🧭 Como o seu caso pode evoluir <span class="chip amber" style="border-color:var(--amber)">VISÃO DO PRODUTO · SIMULAÇÃO</span></div>
+      <p class="soft" style="font-size:14px;margin:0">Ao vivo, o agente vai da queda ao protocolo e monta o dossiê. Aqui, como ele conduz o caso depois do pedido, em três cenários: acompanha os prazos e prepara cada documento; quem aprova e envia é o síndico.</p>
       <div class="tr-fluxos">${fl}</div>${corpo}
-      <p class="s13 softd" style="margin:8px 0 0">Respostas da distribuidora, ouvidoria, ANEEL e Procon são encenadas: não há integração com elas. Prazos de 10, 15 e 20 dias segundo resumo do IDEC da REN ANEEL 1.000/2021; os demais dias são do cenário. Não é orientação jurídica nem previsão de resultado.</p>`;
+      <p class="s13 softd" style="margin:8px 0 0">Simulação do produto completo: as respostas da distribuidora, ouvidoria, ANEEL e Procon são encenadas, e o envio real depende de integração com elas. Prazos de 10, 15 e 20 dias segundo resumo do IDEC da REN ANEEL 1.000/2021; os demais dias são do cenário. Não é orientação jurídica nem previsão de resultado.</p>`;
   }
 
   function desenhar() {
