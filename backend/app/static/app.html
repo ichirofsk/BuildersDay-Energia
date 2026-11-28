@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[Nome] · Laranjeiras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--ink:#0B0F17;--ink2:#121A27;--card:#18212F;--line:#2A3649;--paper:#F2EEE4;--soft:#A9B4C2;--softd:#6E7A8C;--amber:#FFB627;--cyan:#4CC9F0;--green:#5BD68A;--green2:#1E9E5A;--red:#FF6B57}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#16213A 0,transparent 60%),var(--ink);color:var(--paper);font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:96px;min-height:100vh}
+h1,h2,.sg{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.mono{font-family:"JetBrains Mono",monospace}
+.soft{color:var(--soft)}.softd{color:var(--softd)}.amber{color:var(--amber)}.cyan{color:var(--cyan)}.green{color:var(--green)}.red{color:var(--red)}
+small,.s13{font-size:13px}
+header{position:sticky;top:0;z-index:1000;background:rgba(11,15,23,.8);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:10px max(2vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}.logo i{width:14px;height:14px;border-radius:4px;background:var(--amber);box-shadow:0 0 14px var(--amber);animation:resp 3s infinite}
+@keyframes resp{50%{box-shadow:0 0 4px var(--amber)}}
+.logo b{font:700 19px "Space Grotesk"}
+nav{display:flex;gap:4px;background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 auto;flex-wrap:wrap}
+nav a{color:var(--soft);text-decoration:none;font-weight:600;font-size:14px;padding:6px 12px;border-radius:9px;position:relative}
+nav a.on{background:var(--card);color:var(--paper);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+nav a .bd{position:absolute;top:-6px;right:-4px;background:var(--amber);color:var(--ink);font-size:11px;border-radius:50%;width:18px;height:18px;display:none;align-items:center;justify-content:center}
+#relogio{color:var(--soft);font:13px "JetBrains Mono"}
+main{padding:16px max(2vw,16px)}
+section{display:none}section.on{display:block;animation:ent .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes ent{from{opacity:0;transform:translateY(10px)}}
+.painel{background:linear-gradient(180deg,#1A2433,#161E2B);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 32px -12px rgba(0,0,0,.6)}
+.ph{font-size:14px;font-weight:600;color:var(--soft);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.glow{box-shadow:0 0 0 1px rgba(255,182,39,.5),0 0 40px -6px rgba(255,182,39,.45)}
+button{font:600 14px Inter;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--paper);transition:transform .15s}
+button:hover:not(:disabled){transform:translateY(-1px)}button:disabled{opacity:.4;cursor:not-allowed}
+button.pri{background:var(--amber);color:var(--ink);border-color:var(--amber)}button.pri:hover:not(:disabled){box-shadow:0 0 18px rgba(255,182,39,.5)}
+button.ok{background:var(--green);color:var(--ink);border-color:var(--green)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.item{background:var(--ink2);border-radius:10px;padding:10px 12px;margin:6px 0}
+/* mapa */
+.g-mapa{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+@media(max-width:1000px){.g-mapa{grid-template-columns:1fr}}
+.mapbox{position:relative;border-radius:20px;overflow:hidden;height:max(560px,calc(100vh - 170px));border:1px solid var(--line);background:#0E1420}
+@media(max-width:1000px){.mapbox{height:560px}}
+#mapa{position:absolute;inset:0;z-index:0;background:#0E1420}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.75) saturate(.6)}
+.leaflet-container{background:#0E1420}
+.leaflet-control-attribution{background:rgba(11,15,23,.82)!important;color:var(--softd)!important;font-size:10.5px}.leaflet-control-attribution a{color:var(--soft)!important}
+.ov-top{position:absolute;top:14px;left:16px;z-index:500;pointer-events:none}
+.ov-leg{position:absolute;bottom:12px;left:12px;z-index:500;background:rgba(18,26,39,.9);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;display:flex;gap:12px;flex-wrap:wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+#blackout{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:450}
+#blackout.go{animation:bo 1.6s forwards}@keyframes bo{12%{opacity:.82}30%{opacity:.6}38%{opacity:.8}100%{opacity:.18}}
+.shake{animation:sh .45s}@keyframes sh{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+#banner{position:absolute;top:84px;left:50%;transform:translate(-50%,-24px);opacity:0;z-index:600;background:var(--amber);color:var(--ink);border-radius:12px;padding:10px 18px;box-shadow:0 0 40px rgba(255,182,39,.6);transition:all .5s cubic-bezier(.3,1.4,.5,1);text-align:center}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+.anc{width:14px;height:14px;transform:rotate(45deg);background:var(--ink);border:2.5px solid var(--cyan);position:relative}
+.anc.off{border-color:var(--amber);background:#2A1E05}
+.anc.off:before{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--amber);animation:pul 1.6s infinite}
+@keyframes pul{from{transform:scale(.45);opacity:.95}to{transform:scale(1.9);opacity:0}}
+.ancl{position:absolute;left:18px;top:-2px;transform:rotate(-45deg);transform-origin:left;font:600 11px "JetBrains Mono";color:#C9D2DD;text-shadow:0 0 3px var(--ink);white-space:nowrap}
+.anc.off .ancl{color:var(--amber)}
+.ondas i{position:absolute;left:-170px;top:-170px;width:340px;height:340px;border-radius:50%;border:2px solid var(--amber);animation:onda 2.2s forwards;opacity:0}
+.ondas i:nth-child(2){animation-delay:.7s}.ondas i:nth-child(3){animation-delay:1.4s}
+@keyframes onda{from{transform:scale(.05);opacity:.95}to{transform:scale(1);opacity:0}}
+.gota{width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--green);border:2px solid var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.kpis b{display:block;font:700 36px "Space Grotesk"}
+#eventos{max-height:260px;overflow:auto;font:13px "JetBrains Mono"}
+#eventos div{padding:3px 4px;border-radius:4px}#eventos div:first-child{animation:fl .6s}
+@keyframes fl{from{background:rgba(255,182,39,.12)}}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--amber);border-radius:50%;animation:gira .8s linear infinite;vertical-align:middle}
+@keyframes gira{to{transform:rotate(360deg)}}
+/* relatório */
+.faixa{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:16px 0}
+.faixa>div{padding:14px 16px;border-right:1px solid var(--line)}.faixa>div:last-child{border:0}
+.faixa b{display:block;font:700 34px "Space Grotesk"}
+@media(max-width:800px){.faixa{grid-template-columns:1fr 1fr}}
+.g-rel{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}@media(max-width:1000px){.g-rel{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:16px}
+.barra{display:grid;grid-template-columns:120px 1fr 52px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.trilho{height:12px;background:var(--ink2);border-radius:6px;overflow:hidden}.trilho i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.passo{display:grid;grid-template-columns:30px 1fr auto;gap:12px;background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;align-items:start}
+.passo .n{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--cyan);color:var(--ink)}
+.passo.and .n{background:var(--amber);animation:pp 1.4s infinite}@keyframes pp{50%{box-shadow:0 0 0 4px rgba(255,182,39,.22)}}
+.pil{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(76,201,240,.12);color:var(--cyan);max-width:220px}
+.pil.a{background:var(--amber);color:var(--ink)}
+.acao{border-left:4px solid var(--amber)}
+.tl{display:grid;grid-template-columns:70px 1fr;font-size:13px}.tl>*{padding:6px 0;border-bottom:1px solid var(--line)}
+.vazio{text-align:center;padding:80px 16px;color:var(--soft)}
+/* dossiê / ação */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.g2{grid-template-columns:1fr}}
+input,select{font:16px Inter;background:var(--ink2);color:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+.predio{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink2);border-radius:10px;padding:10px 12px;margin:6px 0}
+.selo{border:1px solid rgba(76,201,240,.4);color:var(--cyan)}
+/* demo bar */
+#demo{position:fixed;right:16px;bottom:16px;z-index:2000;background:rgba(18,26,39,.92);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 20px 40px rgba(0,0,0,.6);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:600px){#demo{left:16px}#demo .x{display:none}}
+/* celular */
+.fone{width:360px;max-width:100%;min-height:700px;border-radius:44px;background:#05070B;padding:12px;box-shadow:0 0 0 2px #2A3649,0 0 0 9px #0B0F17,0 0 0 10px #2A3649,0 30px 80px rgba(0,0,0,.7);margin:0 auto}
+.tela{border-radius:34px;background:var(--ink);min-height:676px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.area{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}.area.q{border-color:var(--amber);background:rgba(255,182,39,.1)}.area.q b{color:var(--amber)}
+.botao{width:220px;height:220px;border-radius:50%;margin:14px auto;background:var(--amber);color:var(--ink);font:700 28px "Space Grotesk";border:0;position:relative;box-shadow:0 0 50px rgba(255,182,39,.5)}
+.botao:before,.botao:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--amber);animation:an 2.4s infinite}.botao:after{animation-delay:1.2s}
+@keyframes an{to{transform:scale(1.45);opacity:0}}
+.botao:hover{transform:scale(1.03)}.botao:active{transform:scale(.97)}
+.resp{background:var(--ink2);border-radius:10px;padding:10px 12px;font-size:14px}
+body.semluz header,body.semluz #demo{display:none}body.semluz main{padding:0}body.semluz .fone{box-shadow:none;border-radius:0;padding:0;width:100%;min-height:100vh}body.semluz .tela{border-radius:0;min-height:100vh;max-width:480px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<header>
+  <div class="logo"><i></i><b id="nome">[Nome]</b><span class="soft s13">Registro independente da qualidade da energia · Laranjeiras</span></div>
+  <nav>
+    <a href="#mapa" data-t="mapa">Mapa da queda</a>
+    <a href="#dos" data-t="dos">Seu caso<span class="bd" id="bd-dos">1</span></a>
+    <a href="#rel" data-t="rel">Provas<span class="bd" id="bd-rel">1</span></a>
+    <a href="#mob" data-t="mob">Estou sem luz</a>
+  </nav>
+  <span id="relogio">--:--:--</span>
+</header>
+<main>
+<!-- ================= MAPA ================= -->
+<section id="t-mapa"><div class="g-mapa">
+  <div class="mapbox" id="mapbox">
+    <div id="mapa"></div><div id="blackout"></div>
+    <div class="ov-top"><h2 style="font-size:28px">Laranjeiras agora</h2><div class="soft s13" id="sub-mapa">Todos os trechos com energia · fontes: sensores próprios, relatos e dados públicos</div></div>
+    <div id="banner"><span class="sg" style="font-size:22px">● Queda detectada</span><div class="mono s13" style="font-weight:700" id="banner-l"></div></div>
+    <div class="ov-leg"><span><i class="dot" style="background:var(--cyan)"></i>com energia</span><span><i class="dot" style="background:var(--amber)"></i>sem energia</span><span>◆ sensor âncora</span><span><i class="dot" style="background:#fff"></i>relato de morador</span><span><i class="dot" style="background:var(--green)"></i>chamado 1746 (simulado)</span></div>
+  </div>
+  <div class="col">
+    <div class="painel"><div class="kpis"><div><b class="amber" id="k-sem">0</b><small class="soft">pontos sem energia</small></div><div><b id="k-rel">0</b><small class="soft">avisos de moradores</small></div><div><b class="cyan" id="k-com">0</b><small class="soft">com energia</small></div></div>
+      <div class="s13 soft" style="border-top:1px solid var(--line);margin-top:10px;padding-top:8px"><i class="dot" style="background:var(--green)"></i><span style="color:var(--paper)" id="k-online">0/63 sensores online</span><span id="k-bat"></span></div></div>
+    <div class="painel" id="p-inc"></div>
+    <div class="painel"><div class="ph">Eventos ao vivo</div><div id="eventos"></div></div>
+  </div>
+</div></section>
+
+<!-- ================= RELATÓRIO ================= -->
+<section id="t-rel"></section>
+
+<!-- ================= SEU CASO ================= -->
+<section id="t-dos"></section>
+
+<!-- ================= ESTOU SEM LUZ ================= -->
+<section id="t-mob"><div class="g2" style="align-items:start">
+  <div class="fone"><div class="tela" id="tela"></div></div>
+  <div style="max-width:420px" class="mob-lado"><h2 style="font-size:28px">Página “Estou sem luz”</h2>
+    <p class="soft">Link web, sem app e sem cadastro. O morador recebe pelo grupo do prédio e toca uma vez. Também em <a class="cyan" href="/semluz" target="_blank">/semluz</a>.</p>
+    <p class="soft s13">Não existe botão “voltou”: a volta vem do sensor âncora, do fim dos relatos ou da concessionária.</p></div>
+</div></section>
+</main>
+
+<div id="demo"><span class="s13 soft">Controle da demo <span class="x softd">(simulação)</span></span>
+  <button class="pri" id="b-derrubar">⚡ Derrubar trafo-lrj-07</button>
+  <button id="b-religar" disabled>⏻ Religar trecho</button>
+  <button id="b-reiniciar">Reiniciar</button>
+</div>
+
+<script>
+const API = '';  // mesmo servidor do back
+const CAUSA = {arvore:'Árvore na rede',raio:'Raio',poste_caido:'Poste caído',desgaste:'Desgaste',sobrecarga:'Sobrecarga',agua_camara:'Água na câmara',manutencao_programada:'Manutenção programada',desconhecida:'Desconhecida'};
+const CARGA = {bomba_agua:"bomba d'água",elevador:'elevador',portao:'portão'};
+const SINAL = {chamado_1746:['Chamado de árvore perto','1746'],vento_forte:['Vento forte','Alerta Rio'],simultaneidade:['Trechos caíram juntos','Sensores âncora'],chuva_forte:['Chuva forte','Alerta Rio'],pico_tensao:['Pico de tensão','Sensores âncora'],instabilidade_previa:['Oscilação antes do corte','Sensores âncora'],tensao_baixa:['Tensão baixa antes','Sensores âncora'],calor_pico:['Calor no horário de pico','Alerta Rio']};
+const S = {pontos:{}, inc:null, oc:null, passos:[], relatos:[], eventos:[], erro:null, dossiePredio:null, confirmado:null, fim:null};
+const $ = s => document.querySelector(s);
+const hm = iso => iso ? new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}) : '—';
+const hhmm = iso => iso ? new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '—';
+const mmss = s => { s=Math.max(0,Math.floor(s)); const h=Math.floor(s/3600); const m=Math.floor(s%3600/60); return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+const pct = x => x==null ? '—' : Math.round(x*100)+'%';
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j = (u,o) => fetch(API+u,o).then(async r=>{ const b=await r.json().catch(()=>({})); if(!r.ok) throw new Error(b.detail||r.status); return b; });
+const post = (u,b) => j(u,{method:'POST',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});
+
+/* ---------- abas ---------- */
+function aba(){ const t=(location.hash||'#mapa').slice(1); document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+t)); document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t)); const bd=$('#bd-'+t); if(bd) bd.style.display='none'; if(t==='mapa') setTimeout(()=>mapa.invalidateSize(),50); window.scrollTo(0,0); render(); }
+window.addEventListener('hashchange',aba);
+if(location.pathname==='/semluz'){ document.body.classList.add('semluz'); location.hash='#mob'; }
+
+/* ---------- mapa ---------- */
+const mapa = L.map('mapa',{zoomSnap:.25,minZoom:15.5,maxZoom:18,scrollWheelZoom:false,zoomControl:false,maxBounds:[[-22.9206,-43.2090],[-22.9582,-43.1682]],maxBoundsViscosity:1});
+L.control.zoom({position:'bottomright'}).addTo(mapa);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'}).addTo(mapa);
+const TRECHOS = {};
+mapa.createPane('area').style.zIndex=420; mapa.createPane('brilho').style.zIndex=350;
+const camPontos=L.layerGroup().addTo(mapa), camRel=L.layerGroup().addTo(mapa), camArea=L.layerGroup().addTo(mapa);
+const marc={}; let poli=null, brilho=null, rotulo=null, gota=null, ondas=null;
+function enquadrar(){ mapa.invalidateSize(); const b=L.latLngBounds(Object.values(TRECHOS).map(t=>[t.lat,t.lon])); if(!b.isValid()) return; mapa.fitBounds(b.pad(.08),{paddingTopLeft:[16,96],paddingBottomRight:[16,64],maxZoom:16.75}); }
+new ResizeObserver(()=>{ if(Object.keys(TRECHOS).length) enquadrar(); }).observe(document.getElementById('mapbox'));
+L.marker([-22.93553,-43.18863],{icon:L.divIcon({className:'',html:'<div style="width:18px;height:18px;border-radius:5px;background:var(--ink);border:2px solid var(--soft);font:700 8px JetBrains Mono;display:flex;align-items:center;justify-content:center;color:var(--soft)">AR</div><div class="mono" style="position:absolute;left:-60px;top:-34px;width:140px;text-align:center;font-size:11px;text-shadow:0 0 3px #000">Alerta Rio · Laranjeiras<br><span class="soft">pluviômetro · posição aprox.</span></div>'})}).addTo(mapa);
+function desenharPonto(p){
+  const sem = p.status==='sem_energia';
+  if(p.ancora){
+    const html=`<div class="anc ${sem?'off':''}"><span class="ancl">${p.label||p.trecho_id.replace('trafo-','')}</span></div>`;
+    if(!marc[p.ponto_id]) marc[p.ponto_id]=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html,iconSize:[16,16]}),zIndexOffset:500}).addTo(camPontos).bindTooltip(p.ponto_id+' · âncora '+p.trecho_id);
+    else marc[p.ponto_id].setIcon(L.divIcon({className:'',html,iconSize:[16,16]}));
+  } else {
+    const st = sem?{radius:4.8,fillColor:'#FFB627',fillOpacity:1}:{radius:3.6,fillColor:'#4CC9F0',fillOpacity:.85};
+    if(!marc[p.ponto_id]) marc[p.ponto_id]=L.circleMarker([p.lat,p.lon],{stroke:false,...st}).addTo(camPontos).bindTooltip(p.ponto_id+' · '+p.predio_id);
+    else { marc[p.ponto_id].setStyle(st); if(sem) marc[p.ponto_id].bringToFront(); }
+  }
+}
+function desenharArea(){
+  camArea.clearLayers(); poli=null;
+  const inc=S.inc; if(!inc||inc.status==='fechado'||S.fim) return;
+  const pol=(S.oc&&S.oc.abrangencia.poligono)||inc.poligono;
+  poli=L.polygon(pol,{pane:'area',color:'#FFB627',weight:1.6,dashArray:'6 5',lineJoin:'round',fillColor:'#FFB627',fillOpacity:.10}).addTo(camArea);
+  const c=poli.getBounds().getCenter();
+  L.marker(c,{pane:'brilho',interactive:false,icon:L.divIcon({className:'',html:'<div style="width:340px;height:340px;margin:-170px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,182,39,.30),transparent)"></div>'})}).addTo(camArea);
+  L.marker([poli.getBounds().getSouth(),c.lng],{interactive:false,icon:L.divIcon({className:'',html:`<div class="mono amber" style="font-size:12px;font-weight:700;white-space:nowrap;transform:translate(-50%,6px);text-shadow:0 0 4px var(--ink)">área afetada · ${inc.pontos_afetados} pontos</div>`})}).addTo(camArea);
+  if(inc.trecho_ids.includes('trafo-lrj-07')) L.marker([-22.93995,-43.19445],{icon:L.divIcon({className:'',html:'<div class="gota"></div><div class="mono" style="position:absolute;left:24px;top:-2px;font-size:11px;white-space:nowrap;text-shadow:0 0 3px #000"><span class="green">chamado 1746 · queda de árvore</span><br><span class="soft">simulado</span></div>'})}).addTo(camArea);
+}
+function momentoQueda(inc){
+  const bo=$('#blackout'); bo.classList.remove('go'); void bo.offsetWidth; bo.classList.add('go'); setTimeout(()=>bo.classList.remove('go'),1800);
+  const mb=$('#mapbox'); mb.classList.add('shake'); setTimeout(()=>mb.classList.remove('shake'),500);
+  $('#banner-l').textContent=inc.trecho_ids.join(' · ')+' · '+hm(inc.inicio); $('#banner').classList.add('on'); setTimeout(()=>$('#banner').classList.remove('on'),5200);
+  const anc=Object.values(S.pontos).find(p=>p.ancora&&p.trecho_id===inc.trecho_ids[0]);
+  if(anc){ ondas=L.marker([anc.lat,anc.lon],{interactive:false,icon:L.divIcon({className:'ondas',html:'<i></i><i></i><i></i>'})}).addTo(mapa); setTimeout(()=>{mapa.removeLayer(ondas)},2600); }
+  const pol=L.polygon(inc.poligono); mapa.panTo(pol.getBounds().getCenter(),{animate:true,duration:1.2});
+}
+function desenharRelatos(){ camRel.clearLayers(); S.relatos.forEach(r=>{ const eu=r.relato_id===meuRelato(); (eu? L.marker([r.lat,r.lon],{icon:L.divIcon({className:'',html:'<div style="width:14px;height:14px;border-radius:50%;background:#fff;border:2.5px solid var(--ink)"></div><div style="position:absolute;top:-16px;left:-4px;font:700 11px Inter">você</div>'})}) : L.circleMarker([r.lat,r.lon],{radius:5,color:'#0B0F17',weight:2,fillColor:'#fff',fillOpacity:1})).addTo(camRel); }); }
+
+/* ---------- eventos ao vivo ---------- */
+function ev(txt,cls=''){ S.eventos.unshift({t:new Date().toISOString(),txt,cls}); S.eventos=S.eventos.slice(0,80); const e=$('#eventos'); e.insertAdjacentHTML('afterbegin',`<div class="${cls}"><span class="softd">${hm(new Date())}</span> ${esc(txt)}</div>`); while(e.children.length>80) e.lastChild.remove(); }
+
+/* ---------- estado ---------- */
+async function carregar(){
+  const [e,sp]=await Promise.all([j('/estado'),j('/simulador/pontos')]);
+  Object.assign(TRECHOS,sp.trechos);
+  const st={}; e.pontos.forEach(p=>st[p.ponto_id]=p);
+  sp.pontos.forEach(p=>{ S.pontos[p.ponto_id]={...p,status:(st[p.ponto_id]||{}).status||'sem_sinal',bat:(st[p.ponto_id]||{}).bateria_sensor_pct}; desenharPonto(S.pontos[p.ponto_id]); });
+  // sensores reais (Arduino, notebook) que não são do simulador
+  e.pontos.filter(p=>!sp.pontos.some(q=>q.ponto_id===p.ponto_id)).forEach(p=>{ S.pontos[p.ponto_id]={...p,ancora:true,label:p.canal==='simulador'?p.ponto_id:p.canal+' · '+p.ponto_id.replace('lrj-','')}; desenharPonto(S.pontos[p.ponto_id]); });
+  S.relatos=e.relatos; S.inc=e.incidentes[0]||null; S.oc=e.ocorrencias[0]||null;
+  if(!S.inc&&S.oc){ S.inc=await j('/incidentes').then(l=>l.find(i=>i.incidente_id===S.oc.incidente_id)||null); }
+  if(S.inc&&S.inc.status==='fechado') S.fim={fim:S.inc.fim,duracao_min:S.inc.duracao_min};
+  if(!enquadrado){ enquadrar(); enquadrado=true; }
+  desenharArea(); desenharRelatos(); render();
+}
+let enquadrado=false;
+
+/* ---------- websocket ---------- */
+function conectar(){
+  const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  ws.onclose=()=>setTimeout(conectar,1500);
+  ws.onmessage=m=>{ const d=JSON.parse(m.data); trata(d); };
+}
+function trata(d){
+  switch(d.tipo){
+  case 'ponto_atualizado': { const p=S.pontos[d.ponto_id]; if(!p) return carregar(); const antes=p.status; p.status=d.status; desenharPonto(p);
+      if(antes!==d.status&&d.status==='sem_energia') ev(p.ancora?`last_gasp ${p.trecho_id} (âncora ${p.ponto_id})`:`last_gasp ${p.ponto_id}`, p.ancora?'amber':'');
+      if(antes==='sem_energia'&&d.status==='energizado'&&p.ancora) ev(`energia_voltou ${p.trecho_id} (âncora ${p.ponto_id})`,'cyan');
+      renderKpis(); break; }
+  case 'incidente_aberto': S.inc={...d,status:'aberto',predio_ids:[]}; S.oc=null; prejuizos=null; escada={feito:0,horas:[]}; S.acao=null; S.passos=[]; S.erro=null; S.fim=null; S.confirmado=null;
+      j('/incidentes?abertos=true').then(l=>{ const i=l.find(x=>x.incidente_id===d.incidente_id); if(i){S.inc=i; render();} });
+      ev(`incidente aberto · falha ${d.tipo_falha} · ${d.predios_afetados} prédios`,'amber'); desenharArea(); if(d.tipo_falha==='rede') momentoQueda(d); render(); break;
+  case 'agente_passo': S.passos.push(d); ev(`agente → ${d.ferramenta}`); render(); break;
+  case 'agente_erro': S.erro=d; ev('agente indisponível, tente de novo','red'); render(); break;
+  case 'ocorrencia_enviada': S.oc=d; ev(`POST /ocorrencias → 201 ${d.protocolo}`,'amber'); if(d.acionamentos.includes('comlurb')) ev('Comlurb: pedido de desobstrução e poda enviado');
+      ['rel','dos'].forEach(t=>{ if(location.hash!=='#'+t) $('#bd-'+t).style.display='flex'; }); desenharArea(); render(); break;
+  case 'relato_recebido': S.relatos.push(d); ev(`relato ${d.canal} · ${d.origem_local}${d.relato_id===meuRelato()?' · você':''}`); desenharRelatos(); renderKpis(); break;
+  case 'causa_confirmada': S.confirmado=d; if(S.oc){S.oc.causa_confirmada=d.causa_confirmada;S.oc.confirmado_por=d.confirmado_por;S.oc.confirmado_em=d.confirmado_em;} ev(`causa confirmada · ${d.causa_confirmada} · ${d.confirmado_por}`,'green'); render(); break;
+  case 'energia_voltou': S.fim=d; if(S.inc) S.inc.status='fechado'; if(S.oc){S.oc.fim=d.fim;S.oc.duracao_min=d.duracao_min;} ev(`relatório fechado · duração ${mmss(d.duracao_min*60)} · pergunta ao síndico a causa real`,'cyan'); desenharArea(); render(); break;
+  case 'acao_conjunta_atualizada': S.acao=d; render(); break;
+  }
+}
+
+/* ---------- render ---------- */
+function renderKpis(){ const ps=Object.values(S.pontos); const sem=ps.filter(p=>p.status==='sem_energia').length; const com=ps.filter(p=>p.status==='energizado').length;
+  $('#k-sem').textContent=sem; $('#k-com').textContent=com; $('#k-rel').textContent=S.relatos.length; $('#k-online').textContent=`${sem+com}/${ps.length} sensores online`; $('#k-bat').textContent=sem?` · ${sem} em bateria agora`:'';
+  $('#sub-mapa').textContent = sem&&S.inc ? `Queda em ${S.inc.trecho_ids.length} trecho(s) desde ${hm(S.inc.inicio)}` : S.fim ? `Energia voltou às ${hm(S.fim.fim)} · registro fechado` : 'Todos os trechos com energia · fontes: sensores próprios, relatos e dados públicos';
+}
+function decorrido(){ if(!S.inc) return 0; const fim=S.fim?new Date(S.fim.fim):new Date(); return (fim-new Date(S.inc.inicio))/1000; }
+function tituloCausa(){ if(!S.oc) return 'Falha de rede'; const c=S.oc.causa_confirmada||S.oc.causa_provavel.categoria; const n=CAUSA[c]||c; return S.oc.causa_confirmada? n+' · confirmada' : S.oc.causa_provavel.confianca!=null? n+' · provável' : 'Causa em investigação'; }
+function renderInc(){
+  const p=$('#p-inc'); const i=S.inc;
+  if(!i){ p.className='painel'; p.innerHTML='<div class="ph">Incidente</div><div class="soft">Nenhuma queda agora. Use “Derrubar trafo-lrj-07” para simular o vendaval.</div>'; return; }
+  const fechado=!!S.fim; p.className='painel'+(fechado?'':' glow');
+  const ult=S.passos[S.passos.length-1];
+  const status = S.erro&&!S.oc ? `<span class="red">Agente indisponível, tente de novo</span> <button onclick="tentar()">Tentar de novo</button>`
+    : S.oc ? `<span class="cyan">${S.oc.acionamentos.includes('comlurb')?'Light e Comlurb acionadas':'Light acionada'} · protocolo ${S.oc.protocolo}</span>`
+    : i.tipo_falha!=='rede' ? `<span class="soft">Falha ${i.tipo_falha}${i.regra_aplicada?' ('+i.regra_aplicada+')':''}: aviso ao zelador, sem acionar a concessionária</span>`
+    : `<span class="spin"></span> Agente: ${esc((ult?ult.titulo:'iniciando').toLowerCase())}…`;
+  p.innerHTML=`<div class="ph ${fechado?'cyan':'amber'}">${fechado?'⏻ Energia voltou · registro fechado':'⚡ Sem energia há'}</div>
+   <div class="mono ${fechado?'cyan':'amber'}" style="font-size:28px;font-weight:700" id="crono">${mmss(decorrido())}</div>
+   <div class="sg" style="font-size:20px;margin:6px 0">${esc(i.tipo_falha==='rede'?tituloCausa():'Falha local · um prédio só')}</div>
+   <div class="s13 soft">${i.pontos_afetados} pontos · ${i.predios_afetados} prédios · ${S.relatos.filter(r=>r.incidente_id===i.incidente_id).length} relatos · desde ${hm(i.inicio)}</div>
+   <div class="s13" style="margin:10px 0">${status}</div>
+   ${S.oc?'<a href="#dos"><button class="pri">Ver seu caso</button></a> <a href="#rel"><button>Ver provas</button></a>':''}`;
+}
+function porque(){
+  const ms = S.oc ? S.oc.motivos : [];
+  if(!ms.length){ const vistos=S.passos.filter(p=>/sinal|vento|chamado|simult/.test(p.resultado||'')); if(!vistos.length) return '<div class="item softd">Aguardando os sinais<br><small>Sensores, clima e 1746</small></div>'; return vistos.map(p=>`<div class="item"><b style="font-size:14px">${esc(p.titulo)}</b><br><small class="soft">${esc(p.resultado)}</small></div>`).join(''); }
+  return ms.map(m=>{ const s=SINAL[m.sinal]||[m.sinal,'']; return `<div class="item"><b style="font-size:14px">${esc(s[0])}${m.medida?' · '+esc(m.medida):''}</b><br><small class="soft">${esc(m.fonte||s[1])}</small></div>`; }).join('');
+}
+function renderRel(){
+  const el=$('#t-rel'); const i=S.inc, oc=S.oc;
+  if(!i||i.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><div style="font-size:40px">▤</div><h2 style="font-size:28px;color:var(--paper)">Nenhum relatório ainda</h2><p>O relatório aparece aqui quando o agente diagnostica uma queda de rede.</p></div>'; return; }
+  const cat=oc?(oc.causa_confirmada||oc.causa_provavel.categoria):null;
+  const titulo=!oc?'Analisando queda em Laranjeiras':cat==='arvore'?'Queda por árvore na rede aérea':cat==='desconhecida'?'Queda de rede · causa em investigação':'Queda por '+(CAUSA[cat]||cat).toLowerCase();
+  const g=oc?oc.gravidade:null;
+  const selo=!oc?'':oc.causa_confirmada?(oc.confirmado_por==='concessionaria'?'<span class="chip" style="background:var(--green2);border-color:var(--green2)">✓✓ Confirmada pela concessionária</span>':'<span class="chip green" style="border-color:var(--green);background:rgba(91,214,138,.15)">✓ Confirmada no local</span>'):oc.causa_provavel.confianca!=null?'<span class="chip amber" style="border-color:rgba(255,182,39,.5);background:rgba(255,182,39,.15)">Provável</span>':'<span class="chip softd">Em investigação</span>';
+  const tit=S.passos.map(p=>`<div class="passo"><div class="n">✓</div><div><b style="font-size:15px">${esc(p.titulo)}</b> <span class="mono softd" style="font-size:12px">${esc(p.ferramenta)}</span><div class="soft" style="font-size:15px">${esc(p.resultado)}${p.fonte?` · <span class="mono cyan" style="font-size:12px">${esc(p.fonte)}</span>`:''}</div></div>${p.conclusao?`<span class="pil ${p.ferramenta==='calcular_probabilidades'?'a':''}">${esc(p.conclusao)}</span>`:'<span></span>'}</div>`).join('')
+     + (!oc&&!S.erro?'<div class="passo and"><div class="n">…</div><div class="soft">Agente trabalhando…</div><span></span></div>':'')
+     + (S.erro&&!oc?`<div class="item red">Agente indisponível, tente de novo. <button onclick="tentar()">Tentar de novo</button><br><small class="softd">${esc(S.erro.detalhe||'')}</small></div>`:'');
+  el.innerHTML=`
+  <div class="mono soft s13">${oc?oc.ocorrencia_id:i.incidente_id} · início ${hm(i.inicio)}</div>
+  <h1 style="font-size:clamp(30px,4vw,46px);letter-spacing:-.03em;margin:6px 0 10px">${titulo}</h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="chip selo">● Registro independente</span>
+   <span class="chip ${S.fim?'cyan':oc?'':'amber'}" style="${S.fim?'border-color:var(--cyan)':oc?'':'border-color:var(--amber)'}">${S.fim?'Energia voltou':oc?'Ocorrência aberta':'Em análise'}</span>
+   ${g&&g.nivel==='alta'?'<span class="chip red" style="border-color:var(--red)">Gravidade alta</span>':''}
+   <span class="soft" style="font-size:14px">Falha de rede · Laranjeiras · ${i.trecho_ids.join(' e ')}</span></div>
+  <div class="faixa">
+   <div><small class="soft">${S.fim?'Duração da queda':'Sem energia há'}</small><b class="mono ${S.fim?'cyan':'amber'}" style="font-size:30px" id="crono2">${mmss(decorrido())}</b><small class="soft">desde ${hhmm(i.inicio)}</small></div>
+   <div><small class="soft">Prédios afetados</small><b>${i.predios_afetados}</b><small class="soft">${i.pontos_afetados} pontos de medição</small></div>
+   <div><small class="soft">Com equipamento médico</small><b class="red">${g?g.moradores_com_equipamento_medico:'—'}</b><small class="soft">moradores, com consentimento</small></div>
+   <div><small class="soft">Autonomia das baterias</small><b>${oc&&oc.autonomia_restante_min!=null?oc.autonomia_restante_min+' min':'—'}</b><small class="soft">${g?g.cargas_essenciais_em_bateria.map(c=>CARGA[c]||c).join(', '):''}</small></div>
+  </div>
+  <div class="g-rel"><div class="col">
+   <div class="painel"><div style="display:grid;grid-template-columns:1fr 150px;gap:12px;align-items:center"><div>
+     <div class="ph">Causa ${selo}</div><div class="sg" style="font-size:34px">${oc?(CAUSA[cat]||cat):'Calculando…'}</div>
+     ${oc?`<div class="s13 soft">Categoria <span class="mono">${cat}</span> · uma de 8${oc.causa_confirmada&&oc.causa_confirmada!==oc.causa_provavel.categoria?` · o motor previa <span class="mono">${oc.causa_provavel.categoria}</span>`:''}</div>`:''}
+    </div></div>
+    ${forca()}
+    <div class="ph" style="margin-top:14px">Por quê</div>${porque()}
+    ${oc&&oc.explicacao?`<p class="soft" style="font-size:14px">${esc(oc.explicacao)}</p>`:''}
+    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px" class="s13"><span class="soft">${oc&&oc.causa_confirmada?'':'Causa provável. Uma foto do síndico ou o fechamento da distribuidora confirmam e aumentam o peso.'}</span><a class="cyan" target="_blank" href="https://github.com/ichirofsk/BuildersDay-Energia/blob/main/docs/05b-metodologia-motor-de-causa.md">Ver metodologia ↗</a></div>
+    ${oc?caixaConfirmacao():''}
+   </div>
+   <div class="painel"><div class="ph">Como o agente chegou lá</div>${tit||'<div class="soft">Aguardando</div>'}</div>
+  </div><div class="col">
+   <div class="painel acao"><div class="ph amber">⚡ Ação recomendada</div><div class="sg" style="font-size:21px;font-weight:600;line-height:1.3">${oc?esc(oc.acao_recomendada):'Aguardando o diagnóstico'}</div>
+     ${cat==='arvore'?'<p class="s13 soft">Sem remoção da árvore: ela só entra com avaliação técnica (árvore morta, inclinada ou caída).</p>':''}</div>
+   <div class="painel"><div class="ph">Acionamentos</div>
+     <div class="item" style="display:flex;justify-content:space-between"><span>Light · API proposta</span><span class="mono cyan" style="font-size:12px;font-weight:700">${oc?oc.protocolo:'pendente'}</span></div>
+     <div class="item" style="display:flex;justify-content:space-between"><span>Comlurb · desobstrução e poda</span><span class="mono cyan" style="font-size:12px;font-weight:700">${oc?(oc.acionamentos.includes('comlurb')?'pedido enviado':'não se aplica'):'pendente'}</span></div>
+     </div>
+   ${oc?'<a href="#dos"><button class="pri" style="width:100%">Montar dossiê de ressarcimento →</button></a>':''}
+   <div class="painel" style="border-color:rgba(76,201,240,.25)"><div class="ph cyan">🛡 Registro independente</div><p class="soft" style="font-size:14px;margin-top:0">Medido pelos sensores do bairro, não pela concessionária. Vale como prova para ressarcimento.</p>
+     <div class="tl">
+      <span class="mono cyan">${hhmm(i.inicio)}</span><span>Queda medida por ${i.trecho_ids.length} sensor(es) âncora (${i.trecho_ids.join(', ')})</span>
+      <span class="mono cyan">${hhmm(i.inicio)}</span><span>Incidente aberto: ${i.pontos_afetados} pontos, ${i.predios_afetados} prédios</span>
+      ${oc?`<span class="mono cyan">${hhmm(oc.recebido_em)}</span><span>Ocorrência entregue à Light · ${oc.protocolo}</span>`:'<span class="softd">—</span><span class="softd">Ocorrência ainda não enviada</span>'}
+      ${oc&&oc.causa_confirmada?`<span class="mono green">${hhmm(oc.confirmado_em)}</span><span>Causa confirmada: ${CAUSA[oc.causa_confirmada]} · ${oc.confirmado_por}</span>`:'<span class="softd">—</span><span class="softd">Causa: aguardando confirmação no local ou da concessionária</span>'}
+      ${S.fim?`<span class="mono cyan">${hhmm(S.fim.fim)}</span><span>Energia voltou, medida pelos sensores âncora · ${mmss(S.fim.duracao_min*60)}</span>`:'<span class="softd">—</span><span class="softd">Volta: aguardando os sensores âncora</span>'}
+     </div></div>
+  </div></div>
+  <p class="softd" style="font-size:12px">Relatório gerado pelo agente. Cenário simulado: sensores, quedas, protocolo e histórico. Vento e chuva vêm do Alerta Rio em 29/07/2026.</p>`;
+}
+let modoErrou=false;
+function caixaConfirmacao(){
+  const oc=S.oc;
+  if(oc.causa_confirmada){ const errou=oc.causa_confirmada!==oc.causa_provavel.categoria;
+    return `<div class="item" style="border:1px solid var(--green);background:rgba(91,214,138,.07);margin-top:14px"><b class="green">Confirmada no local: ${CAUSA[oc.causa_confirmada]}</b><br><small class="soft">${oc.confirmado_por} · ${hm(oc.confirmado_em)}</small>
+     ${errou?'<p class="s13">O agente errou a causa. O caso entra no aprendizado para recalibrar o trecho.</p>':''}</div>
+     <div class="item" style="border:1px solid var(--green);background:rgba(91,214,138,.07)"><b class="green">↗ O agente aprendeu</b><p class="s13 soft" style="margin:4px 0 0">+1 em ${CAUSA[oc.causa_confirmada].toLowerCase()} nas contagens do ${oc.trecho_ids[0]}. A próxima queda parecida neste trecho já começa mais perto da causa certa.</p></div>`; }
+  const prev=CAUSA[oc.causa_provavel.categoria]||'';
+  return `<div style="border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:14px">${modoErrou?
+    `<b>Qual foi a causa real?</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${['poste_caido','desgaste','sobrecarga','desconhecida','arvore'].filter(c=>c!==oc.causa_provavel.categoria).map(c=>`<button onclick="confirmar('${c}')">${CAUSA[c]}</button>`).join('')}<button onclick="modoErrou=false;render()">Voltar</button></div>`
+   : `<b>Síndico, você vê a causa?</b><p class="s13 soft" style="margin:4px 0 8px">Uma confirmação no local transforma a causa provável em fato registrado.</p>
+     ${oc.causa_provavel.categoria!=='desconhecida'?`<button class="ok" onclick="confirmar('${oc.causa_provavel.categoria}')">✓ Confirmar: ${prev.toLowerCase()}</button>`:''} <button onclick="modoErrou=true;render()">✕ Não foi isso</button>`}</div>`;
+}
+async function confirmar(c){ modoErrou=false; await j('/ocorrencias/'+S.oc.ocorrencia_id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({causa_confirmada:c,confirmado_por:'sindico'})}); }
+async function tentar(){ S.erro=null; S.passos=[]; render(); try{ await post('/agente/'+S.inc.incidente_id+'/rodar'); }catch(e){ alert(e.message); } }
+
+/* ---------- força da prova (sem %; a confiança fica no back) ---------- */
+function provas(){
+  const oc=S.oc, i=S.inc, ps=S.passos;
+  const passo=f=>ps.find(p=>p.ferramenta===f);
+  const trecho=passo('consultar_trecho'), c1746=passo('buscar_chamados_1746'), vento=passo('buscar_vento'), motor=passo('calcular_probabilidades');
+  const nConf = oc&&oc.motor&&oc.motor.priors_usados ? Object.values(oc.motor.priors_usados.n_confirmadas||{}).reduce((a,b)=>a+b,0) : 0;
+  const motivo = s => oc && (oc.motor&&oc.motor.probabilidades) && (oc.motivos||[]).find(m=>m.sinal===s);
+  return [
+    {txt:'Falha na rede da rua, não no prédio', ok: !!(i&&i.tipo_falha==='rede'&&(trecho||oc)), det: i?`${i.predios_afetados} prédios caíram juntos, medidos pelos sensores âncora`:''},
+    {txt:'Quedas repetidas no mesmo trecho', ok: nConf>0, det: nConf?`${nConf} quedas com causa confirmada no ${i.trecho_ids[0]} (histórico simulado)`:(motor||oc?'sem histórico no trecho':'')},
+    {txt:'Vento abaixo de temporal', ok:false, det: vento?`${(vento.resultado.match(/\(([^)]+)\)/)||[])[1]||''} · limiar de temporal a validar`:''},
+    {txt:'Pedido de poda ignorado (1746)', ok: !!((c1746&&/= 1/.test(c1746.resultado))||motivo('chamado_1746')), det: c1746?c1746.resultado.replace(/^chamado_1746 = \d \(|\)$/g,''):''},
+  ];
+}
+function forca(duas){
+  const pv=provas(), n=pv.filter(p=>p.ok).length, comecou=S.passos.length||S.oc;
+  const [nivel,cor]= !comecou?['—','var(--softd)']: n>=3?['Forte','var(--green)']: n===2?['Média','var(--amber)']:['Fraca','var(--red)'];
+  const oc=S.oc; const regra=oc&&oc.motor&&oc.motor.regra_aplicada;
+  const selo = oc&&oc.causa_confirmada ? (oc.confirmado_por==='concessionaria'?'<span class="chip" style="background:var(--green2);border-color:var(--green2)">✓✓ Confirmada pela concessionária</span>':'<span class="chip green" style="border-color:var(--green);background:rgba(91,214,138,.15)">✓ Confirmada no local</span>') : '';
+  return `<div style="margin-top:12px;max-width:${duas?'none':'420px'}"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><span class="s13 soft">Força da prova</span><span class="sg" style="font-size:30px;color:${cor}">${regra?'Decidido pela regra':nivel}</span>${selo}</div>
+   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0">${[0,1,2,3].map(k=>`<i style="height:8px;border-radius:4px;background:${k<n&&comecou?cor:'var(--ink2)'};transition:background .4s"></i>`).join('')}</div>
+   <div style="display:grid;grid-template-columns:${duas?'1fr 1fr':'1fr'};gap:2px 16px" class="s13">${pv.map(p=>`<div style="color:${p.ok?'var(--paper)':'var(--softd)'}">${p.ok?'✓':'○'} ${p.txt}${p.det?`<br><small class="softd" style="margin-left:16px">${esc(p.det)}</small>`:''}</div>`).join('')}</div></div>`;
+}
+
+/* ---------- Seu caso (#dos) ---------- */
+let dossieCache=null, casosCache=null, escada={feito:0,horas:[]}, prejuizos=null;
+const PREJ_EXEMPLO=[["Bomba d’água: motor queimado na volta da energia",2800],["Placa do portão eletrônico",1200],["Elevador: chamada técnica e reparo",1900],["Alimentos perdidos (4 apartamentos)",950]];
+const DEGRAUS=[["Pedido de ressarcimento à distribuidora","O agente monta o pedido com o dossiê e as provas. O síndico revisa e envia.","Gerar pedido"],["Ouvidoria da distribuidora","Se o pedido for negado ou ficar sem resposta no prazo da distribuidora.","Abrir na ouvidoria"],["ANEEL e Procon","Reclamação com a linha do tempo medida pelos sensores, não pela distribuidora.","Preparar reclamação"],["Advogado parceiro","Se o síndico quiser levar adiante, o agente encaminha o dossiê completo.","Encaminhar dossiê"]];
+const CASOS_DEMO=['J08','J10','J12','J13'];
+const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+async function renderCaso(){
+  const el=$('#t-dos');
+  if(!S.oc||!S.inc||S.inc.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><div style="font-size:40px">🛡</div><h2 style="font-size:28px;color:var(--paper)">Nenhum dossiê ainda</h2><p>Quando os sensores registram uma queda, o agente monta aqui o dossiê do prejuízo do condomínio.</p></div>'; return; }
+  const meu = S.inc.predio_ids.includes('cond-rua-pires-almeida-120')?'cond-rua-pires-almeida-120':S.inc.predio_ids[0];
+  try{ dossieCache=await j(`/dossies/${S.oc.ocorrencia_id}?predio_id=${meu}`); }catch(e){ el.innerHTML='<div class="vazio">'+esc(e.message)+'</div>'; return; }
+  if(!casosCache) casosCache=await j('/casos-semelhantes?categoria='+S.oc.causa_provavel.categoria);
+  if(!S.acao||S.acao.incidente_id!==S.inc.incidente_id) S.acao=await j('/acao-conjunta/'+S.inc.incidente_id);
+  if(prejuizos===null) prejuizos=(dossieCache.danos||[]).map(d=>[d.descricao,d.valor_estimado_pelo_sindico]);
+  const d=dossieCache, m=d.medido, oc=S.oc, a=S.acao;
+  const total=prejuizos.reduce((s,p)=>s+(Number(p[1])||0),0);
+  const dur=m.duracao_min!=null?m.duracao_min*60:decorrido();
+  const hmm=s=>{s=Math.floor(s/60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+  const cat=CAUSA[oc.causa_confirmada||oc.causa_provavel.categoria];
+  const casos=(casosCache.rotulo==='exemplo'?casosCache.casos:CASOS_DEMO.map(id=>casosCache.casos.find(c=>c.id===id)).filter(Boolean));
+  const statusPedido = escada.feito>0?['Pedido enviado às '+escada.horas[0],'prazo de resposta da distribuidora correndo',true]: total?['Pedido pronto para enviar','ressarcimento à distribuidora',false]:['Pedido aguardando os prejuízos','',false];
+  const eu=a.predios.find(p=>p.predio_id===meu);
+  el.innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
+   <div><div class="mono softd s13">${esc(nomeSim(meu))} · ${m.trecho_ids[0]} · ${oc.ocorrencia_id}</div>
+   <h1 style="font-size:30px;margin:6px 0">Seu prédio ficou sem luz às ${hhmm(m.inicio)}</h1>
+   <div class="soft" style="font-size:15px">O agente juntou as provas e montou o pedido. Falta você: confira os prejuízos e envie.</div></div>
+   <span class="chip softd">DADOS DE CENÁRIO</span></div>
+  <div class="faixa">
+   <div><small class="soft">${m.fim?'duração medida':'sem energia até agora'}</small><b class="amber" style="font-size:28px">${hmm(dur)}</b></div>
+   <div><small class="soft">prédios caíram juntos</small><b class="amber" style="font-size:28px">${m.predios_afetados}</b></div>
+   <div>${total?`<small class="soft">prejuízo declarado</small><b class="amber" style="font-size:28px">R$ ${total.toLocaleString('pt-BR')}</b>`:`<small class="soft">prejuízo</small><div style="font-size:16px;margin:6px 0">Ainda não informado</div><small class="softd">liste os danos (elevador, equipamentos, alimentos)</small><br><button class="pri" style="margin-top:6px" onclick="document.getElementById('prej-novo').scrollIntoView({block:'center'});document.getElementById('prej-desc').focus()">Adicionar prejuízo</button>`}</div>
+   <div style="${statusPedido[2]?'border:1px solid var(--green)':''}"><small class="soft">status do pedido</small><div style="font-size:17px;margin:6px 0;${statusPedido[2]?'color:var(--green)':''}">${statusPedido[0]}</div><small class="soft">${statusPedido[1]}</small></div>
+  </div>
+  <div class="painel" style="border-color:rgba(255,182,39,.35);margin-bottom:16px"><div class="ph">🛡 Por que isso fortalece seu caso</div>${forca(true)}
+   <p class="soft" style="font-size:14px">Causa provável: ${cat} (${oc.causa_confirmada?'confirmada':'provável'}). O que importa para você não é o diagnóstico, é que ele derruba as defesas da distribuidora:</p>
+   <div class="g2" style="gap:10px">${argumentos(m).map(x=>`<div class="item"><b style="font-size:14px">${x[0]?'✓':'○'} ${esc(x[1])}</b><div class="s13 soft">${esc(x[2])}</div><div class="amber" style="font-size:12px">derruba: “${esc(x[3])}”</div></div>`).join('')}</div>
+   <p class="s13 softd">Confirmar a causa com foto (em Provas) aumenta o peso. O agente organiza provas; não é orientação jurídica.</p></div>
+  <div class="g2" style="grid-template-columns:1.1fr 1fr"><div class="col">
+   <div class="painel"><div class="ph">▤ Dossiê do prejuízo</div>
+    <div class="cyan s13" style="font-weight:600;text-transform:uppercase">Linha do tempo</div>
+    <div class="tl" style="margin-bottom:12px">
+     <span class="mono cyan">${hhmm(m.inicio)}</span><span>Queda medida pelos sensores âncora (${m.trecho_ids.join(', ')})</span>
+     <span class="mono cyan">${hhmm(m.protocolo_enviado_em)}</span><span>Protocolo ${m.protocolo_concessionaria} entregue à distribuidora</span>
+     ${oc.acionamentos.includes('comlurb')?`<span class="mono cyan">${hhmm(m.protocolo_enviado_em)}</span><span>Pedido à Comlurb: desobstrução e poda (simulado)</span>`:''}
+     ${oc.causa_confirmada?`<span class="mono green">${hhmm(oc.confirmado_em)}</span><span class="green">Causa confirmada: ${CAUSA[oc.causa_confirmada]}</span>`:''}
+     ${m.fim?`<span class="mono cyan">${hhmm(m.fim)}</span><span>Energia voltou, medida pelos sensores âncora</span>`:'<span class="softd">—</span><span class="softd">Volta: aguardando os sensores âncora</span>'}</div>
+    <div class="cyan s13" style="font-weight:600;text-transform:uppercase">Prejuízos (o síndico preenche)</div>
+    <div id="prej">${prejuizos.map((p,k)=>`<div style="display:grid;grid-template-columns:1fr 120px 32px;gap:6px;margin:6px 0;align-items:center"><input value="${esc(p[0])}" onchange="prejuizos[${k}][0]=this.value"><input type="number" value="${p[1]??''}" placeholder="R$" oninput="prejuizos[${k}][1]=this.value?Number(this.value):null;atualizarTotal()" onchange="renderCaso()"><button onclick="prejuizos.splice(${k},1);salvarPrej()">✕</button></div>`).join('')}</div>
+    <div id="prej-novo" style="display:grid;grid-template-columns:1fr 120px auto;gap:6px;margin:6px 0"><input id="prej-desc" placeholder="Outro prejuízo (ex.: geladeira do zelador)"><input id="prej-val" type="number" placeholder="R$"><button onclick="addPrej()">Adicionar</button></div>
+    ${prejuizos.length?'':'<button onclick="prejuizos=PREJ_EXEMPLO.map(x=>[...x]);salvarPrej()">Preencher exemplo (demo)</button>'}
+    <p class="s13 softd">Valores de exemplo. No produto, cada item leva foto e nota fiscal.</p>
+    <div class="cyan s13" style="font-weight:600;text-transform:uppercase">Trilha de evidências</div>
+    <div class="s13">${[
+      [true,`Queda e volta medidas pelos âncoras (registro independente · hash ${d.hash_registro})`],
+      [true,`Protocolo na distribuidora: ${m.protocolo_concessionaria}`],
+      [S.relatos.length>0,`${S.relatos.length} relato(s) pelo link "Estou sem luz"`],
+      [false,'Confirmação do síndico: sem resposta (o dossiê segue sem ela)'],
+      ...(m.causa_provavel.evidencias||[]).map(e=>[true,e]),
+      [false,'Fotos e notas fiscais (ilustrativas)']].map(([ok,t])=>`<div style="color:${ok?'var(--paper)':'var(--softd)'}">${ok?'✓':'○'} ${esc(t)}</div>`).join('')}</div></div>
+  </div><div class="col">
+   <div class="painel"><div class="ph">↗ Seu pedido de ressarcimento</div><p class="soft" style="font-size:14px;margin-top:0">Começa só com o seu prédio: o agente leva o seu dossiê pela via administrativa, um degrau de cada vez.</p>
+    ${DEGRAUS.map((g,k)=>{ const feito=k<escada.feito, atual=k===escada.feito; return `<div style="display:grid;grid-template-columns:30px 1fr;gap:10px;margin:10px 0;opacity:${feito||atual?1:.55}"><div class="n" style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:${feito?'var(--green)':atual?'var(--amber)':'var(--card)'};color:var(--ink)">${feito?'✓':k+1}</div><div><b>${g[0]}</b><div class="s13 soft">${g[1]}</div>${feito?`<div class="s13 green">${k===0?'pedido enviado':'feito'} às ${escada.horas[k]} (simulado)</div>`:atual?`<button class="${k===0?'pri':''}" style="margin-top:6px" onclick="degrau(${k})" ${k===0&&!total?'disabled title="informe os prejuízos primeiro"':''}>${g[2]}</button>`:''}</div></div>`; }).join('')}
+    ${escada.feito===0?`<details class="s13"><summary class="cyan">Ver o pedido pronto</summary><div class="item">${esc(d.escada.pedido_pronto)}${total?` Prejuízo declarado pelo síndico: R$ ${total.toLocaleString('pt-BR')}.`:''}</div></details>`:''}
+    <p class="s13 softd">O agente organiza provas, prazos e documentos. Ele não dá orientação jurídica; a decisão de cada passo é do síndico.</p></div>
+   <div class="painel"><div class="ph">↗ Casos semelhantes</div>
+    ${casos.map(c=>{ const fav=c.favoravel_consumidor!=='nao'; const dt=c.data?MESES[Number(c.data.slice(5,7))-1]+'/'+c.data.slice(0,4):'data a confirmar';
+      return `<div class="item s13"><div style="display:flex;justify-content:space-between;gap:6px"><span class="mono" style="font-size:12px;padding:2px 6px;border-radius:6px;${fav?'color:var(--amber)':'color:var(--red);background:#2A0F0B'}">${esc(c.tribunal)} · ${dt} · ${fav?'favorável':'desfavorável'}</span>${c.link?`<a class="cyan" target="_blank" href="${esc(c.link)}">fonte ↗</a>`:''}</div>
+      <div style="margin:4px 0;color:var(--paper)">${esc(c.resumo)}</div><div class="softd">${c.processo?esc(c.processo)+' · ':''}${esc(c.resultado||'')}${c.valor?' · '+esc(c.valor):''}</div></div>`; }).join('')}
+    <p class="s13 softd">${casosCache.rotulo==='exemplo'?esc(casosCache.aviso):'Amostra de casos públicos, coletada à mão; não é aconselhamento jurídico. Números de processo parciais, como na fonte.'}</p></div>
+   <div class="painel" style="border-style:dashed"><div class="ph">👥 Ação conjunta <span class="chip softd">opcional</span></div>
+    <p style="margin-top:0"><b>${a.predios.length-1} outros prédios tiveram a mesma queda, às ${hhmm(m.inicio)}. Quer agir junto?</b> <span class="soft">Seu pedido individual continua valendo. Juntos, os ${a.predios.length} registros viram um caso só, com mais peso.</span></p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${a.predios.map(p=>{ const sou=p.predio_id===meu; return `<div class="item s13" style="margin:0;border:1px solid ${sou?'var(--amber)':p.aderiu?'var(--green)':'var(--line)'}"><b>${esc(p.nome_simulado.replace('Cond. ',''))}</b><br><span class="${p.aderiu?'green':'softd'}">${sou?(p.aderiu?'você · na ação':'você'):p.aderiu?'na ação':'convidado'}</span></div>`; }).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap"><span>${a.aderiram} de ${a.predios.length} prédios na ação</span>${eu&&eu.aderiu?'<span class="green s13">✓ Você entrou. O agente avisa os outros síndicos pelo WhatsApp (simulado).</span>':`<button class="pri" onclick="aderir('${meu}')">Entrar na ação conjunta</button>`}</div>
+    ${a.aderiram?`<a class="cyan s13" target="_blank" href="${a.dossie_conjunto_url}">Abrir dossiê conjunto ↗</a>`:''}
+    <p class="s13 softd">Cada síndico decide. Os dados de um prédio só entram na ação com o aceite dele. Nomes simulados.</p></div>
+  </div></div>`;
+}
+function argumentos(m){ const pv=provas(); return [
+  [pv[0].ok,'Falha na rede da rua, não dentro do prédio',`${m.predios_afetados} prédios caíram juntos, medidos pelos sensores âncora. Falha interna do prédio não dá pedido; esta dá.`,'o problema é na instalação do prédio'],
+  [pv[3].ok,'Árvore na rede com pedido de poda ignorado',`${pv[3].det||'Chamado de árvore no 1746'}. O TJRJ já tratou vegetação na rede como fortuito interno (caso abaixo).`,'foi força maior'],
+  [pv[2].ok,'Vento abaixo de temporal',`${pv[2].det||'Vento medido pelo Alerta Rio'}. A rede deveria aguentar esse vento.`,'foi um evento climático extremo'],
+  [pv[1].ok,'Quedas repetidas no mesmo trecho',`${pv[1].det||'Histórico do trecho'}. Indica falta de manutenção.`,'foi um caso isolado']]; }
+function atualizarTotal(){ /* total recalcula no próximo render */ }
+async function salvarPrej(){ await j('/dossies/'+S.oc.ocorrencia_id,{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({predio_id:dossieCache.predio_id,danos:prejuizos.map(p=>({tipo:'outro',descricao:p[0],valor_estimado_pelo_sindico:p[1]}))})}); S.acao=null; renderCaso(); }
+function addPrej(){ const dsc=$('#prej-desc').value.trim(); if(!dsc) return; const v=$('#prej-val').value; prejuizos.push([dsc,v?Number(v):null]); salvarPrej(); }
+function degrau(k){ escada.horas[k]=hhmm(new Date()); escada.feito=k+1; ev(`ressarcimento · ${DEGRAUS[k][0].toLowerCase()} (simulado)`); renderCaso(); }
+function nomeSim(p){ const a=p.replace(/^cond-/,'').split('-'); const n=/^\d+$/.test(a[a.length-1])?a.pop():''; return 'Cond. '+a.filter(w=>w!=='rua').map(w=>['da','das','de','do','dos'].includes(w)?w:w[0].toUpperCase()+w.slice(1)).join(' ')+(n?' '+n:''); }
+async function aderir(p){ S.acao=await post('/acao-conjunta/'+S.inc.incidente_id+'/adesao',{predio_id:p}); render(); }
+
+/* ---------- Estou sem luz ---------- */
+function disp(){ try{ let d=localStorage.getItem('dispositivo_id'); if(!d){ d='cookie-'+Math.random().toString(16).slice(2,8); localStorage.setItem('dispositivo_id',d);} return d; }catch(e){ return window._d||(window._d='cookie-'+Math.random().toString(16).slice(2,8)); } }
+function meuRelato(){ try{ return localStorage.getItem('meu_relato'); }catch(e){ return null; } }
+let mob={estado:'inicial',resp:null};
+function cartaoArea(){ const sem=Object.values(S.pontos).filter(p=>p.status==='sem_energia').length;
+  if(S.inc&&!S.fim&&sem) return `<div class="area q"><b>Queda em Laranjeiras desde ${hhmm(S.inc.inicio)}</b><br>${sem} pontos sem energia · ${S.relatos.length} vizinhos já avisaram</div>`;
+  if(S.fim) return `<div class="area"><b class="cyan">A energia voltou às ${hhmm(S.fim.fim)}</b><br>Queda de ${mmss(S.fim.duracao_min*60)} registrada pelos sensores.</div>`;
+  return '<div class="area"><b>Laranjeiras</b><br>Nenhuma queda registrada agora pelos sensores.</div>'; }
+function renderMob(){
+  const t=$('#tela'); if(!t) return; const c=cartaoArea(); const r=mob.resp;
+  if(mob.estado==='inicial') t.innerHTML=`${c}<h2 style="font-size:26px">Faltou luz aí?</h2><div class="soft">Um toque avisa o bairro e ajuda a provar a queda. Sem cadastro, sem app.</div>
+    <button class="botao" onclick="relatar()">Estou<br>sem luz</button><div class="softd" style="font-size:12px">Usamos a localização do aparelho só para marcar a área sem energia. Não pedimos nome nem telefone. <a class="soft" href="#" onclick="alert('LGPD: guardamos só a posição aproximada e um identificador aleatório do aparelho, para contar um aviso por aparelho. Nunca usamos IP.');return false">Como usamos seus dados (LGPD)</a></div>`;
+  else if(mob.estado==='localizando') t.innerHTML=`${c}<h2 style="font-size:24px">Enviando seu aviso</h2><div class="item"><span class="spin"></span> Localizando pelo GPS do aparelho</div><div class="item softd">Enviando o relato</div><div class="item softd">Cruzando com os sensores</div><button onclick="mob.estado='endereco';renderMob()">Prefiro digitar o endereço</button>`;
+  else if(mob.estado==='endereco') t.innerHTML=`${c}<h2 style="font-size:24px">Onde você está?</h2><div class="soft">Sem GPS, o endereço basta: rua e número.</div><input id="end" autocomplete="street-address" placeholder="Endereço" list="ruas"><datalist id="ruas">${['Rua das Laranjeiras','Rua Pires de Almeida','Rua General Glicério','Rua Cardoso Júnior','Rua Alice','Rua Gago Coutinho','Rua Ipiranga','Rua Soares Cabral','Rua Pereira da Silva'].map(x=>`<option value="${x}, ">`).join('')}</datalist>
+    <div class="softd s13">Nunca usamos o endereço de internet (IP) para localizar você.</div><button class="pri" onclick="enviar({origem_local:'endereco',endereco:$('#end').value})">Enviar aviso</button><div id="erro-end" class="red s13"></div>`;
+  else if(mob.estado==='offline') t.innerHTML=`${c}<h2 style="font-size:24px"><span class="red">●</span> Sem internet agora</h2><div class="soft">Seu aviso ficou salvo neste aparelho e vai ser enviado sozinho quando a conexão voltar.</div><button class="pri" onclick="reenviar()">Tentar de novo</button><small class="softd">Não precisa tocar de novo no botão: o aviso já conta a partir de agora.</small>`;
+  else if(mob.estado==='enviado'&&r){ const oc=S.oc&&S.oc.ocorrencia_id===r.ocorrencia_id?S.oc:(S.oc||null);
+    const causa=oc?(oc.causa_confirmada?`<b>${CAUSA[oc.causa_confirmada]}</b> · confirmada`:oc.causa_provavel.confianca!=null?`<b>${CAUSA[oc.causa_provavel.categoria]}</b> · provável`:'<b>Em investigação</b>'):null;
+    t.innerHTML=`${c}<h2 style="font-size:24px"><span class="cyan">✓</span> ${r.ja_relatado?'Você já avisou':'Aviso recebido'}</h2>
+    <div class="soft">${r.ja_relatado?`Seu aviso das ${hhmm(r.recebido_em)} já conta para esta queda. Vale um por aparelho.`:r.vizinhos_na_area?`Você e mais ${r.vizinhos_na_area} vizinhos avisaram nesta área.`:'Você é o primeiro aviso nesta área.'}</div>
+    ${S.fim?`<div class="resp"><small class="soft">Situação</small><br><b>Energia voltou às ${hhmm(S.fim.fim)}</b> · queda de ${mmss(S.fim.duracao_min*60)}</div>`:oc?`<div class="resp"><small class="soft">Causa</small><br>${causa}</div><div class="resp"><small class="soft">Concessionária</small><br><b>Avisada às ${hhmm(oc.recebido_em)}</b> · ${oc.protocolo}</div><div class="resp"><small class="soft">Previsão de volta</small><br><b>Ainda não informada</b></div>`
+      :`<div class="resp"><small class="soft">O que sabemos</small><br><b>Estamos verificando a área</b> com os sensores do bairro.</div>`}
+    ${oc&&oc.mensagem_relato&&!S.fim?`<div class="resp s13">${esc(oc.mensagem_relato)}</div>`:''}
+    <div class="s13 soft"><b style="color:var(--paper)">O que acontece agora</b><br>1. O agente junta seu aviso aos sensores do bairro.<br>2. A concessionária recebe a ocorrência com as evidências.<br>3. A queda fica registrada. Guarde este link como prova para ressarcimento.</div>
+    <small class="softd">Não precisa avisar quando a luz voltar: os sensores registram.</small>`; }
+}
+function relatar(){ mob.estado='localizando'; renderMob();
+  if(!navigator.geolocation){ mob.estado='endereco'; return renderMob(); }
+  navigator.geolocation.getCurrentPosition(p=>enviar({origem_local:'gps',lat:p.coords.latitude,lon:p.coords.longitude}),
+    ()=>{ if(!document.body.classList.contains('semluz')) enviar({origem_local:'gps',lat:-22.938,lon:-43.1911,_demo:true}); else { mob.estado='endereco'; renderMob(); } },{timeout:8000}); }
+async function enviar(dados){
+  const corpo={dispositivo_id:disp(),canal:'web',...dados}; delete corpo._demo;
+  try{ const r=await post('/relatos',corpo); mob.resp=r; try{localStorage.setItem('meu_relato',r.relato_id); localStorage.removeItem('fila_relato');}catch(e){} mob.estado='enviado'; renderMob(); desenharRelatos(); }
+  catch(e){ if(e instanceof TypeError){ try{localStorage.setItem('fila_relato',JSON.stringify(corpo));}catch(_){} mob.estado='offline'; renderMob(); } else { const x=$('#erro-end'); if(x) x.textContent=e.message; else alert(e.message); } }
+}
+function reenviar(){ try{ const c=JSON.parse(localStorage.getItem('fila_relato')); if(c) enviar(c); }catch(e){} }
+window.addEventListener('online',reenviar);
+
+/* ---------- controle da demo ---------- */
+$('#b-derrubar').onclick=async()=>{ try{ await post('/simulador/vendaval'); location.hash='#mapa'; }catch(e){ alert(e.message); } };
+$('#b-religar').onclick=async()=>{ try{ await post('/simulador/religar'); }catch(e){ alert(e.message); } };
+$('#b-reiniciar').onclick=async()=>{ await post('/reiniciar'); Object.assign(S,{inc:null,oc:null,passos:[],relatos:[],erro:null,fim:null,confirmado:null,acao:null,dossiePredio:null}); casosCache=null; prejuizos=null; escada={feito:0,horas:[]}; mob={estado:'inicial',resp:null}; try{localStorage.removeItem('meu_relato')}catch(e){} $('#eventos').innerHTML=''; Object.values(S.pontos).forEach(p=>{p.status='energizado';desenharPonto(p);}); desenharArea(); desenharRelatos(); enquadrar(); render(); };
+
+function render(){
+  renderKpis(); renderInc();
+  const t=(location.hash||'#mapa').slice(1);
+  if(t==='rel') renderRel(); if(t==='dos') renderCaso(); if(t==='mob') renderMob();
+  const sem=Object.values(S.pontos).some(p=>p.status==='sem_energia');
+  $('#b-derrubar').disabled=sem; $('#b-religar').disabled=!sem;
+}
+setInterval(()=>{ $('#relogio').textContent=new Date().toLocaleTimeString('pt-BR'); const s=mmss(decorrido()); ['#crono','#crono2'].forEach(x=>{const e=$(x); if(e&&!S.fim) e.textContent=s;}); },1000);
+carregar().then(()=>{ aba(); conectar(); }).catch(e=>{ document.body.insertAdjacentHTML('afterbegin',`<div class="red" style="padding:12px">Backend indisponível: ${esc(e.message)}</div>`); });
+</script>
+</body></html>

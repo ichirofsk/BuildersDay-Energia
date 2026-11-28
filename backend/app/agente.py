@@ -1,0 +1,334 @@
+"""Agente de diagnóstico: o LLM orquestra ferramentas; o motor calcula a causa.
+
+Roda AO VIVO a cada incidente de rede (regra do evento). Se o LLM falhar, publica
+"agente indisponível, tente de novo" e não grava nada como se fosse ao vivo.
+Falha local / indeterminada não gasta LLM: as regras duras do motor decidem.
+"""
+import asyncio
+import json
+import os
+import traceback
+from datetime import datetime
+from pathlib import Path
+
+import anthropic
+
+from . import contexto
+from .motor import CATEGORIAS, SINAIS
+from .tempo_real import agora_iso
+
+MODELO = os.getenv("LLM_MODELO", "claude-sonnet-5-5")
+ESFORCO = os.getenv("LLM_ESFORCO", "low")
+MAX_VOLTAS = 12
+SISTEMA = (Path(__file__).parent / "prompt_agente.md").read_text(encoding="utf-8")
+BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
+
+_CONCL = {"conclusao": {"type": "string", "description": "Uma frase curta do que você conclui até aqui."}}
+
+
+def _tool(nome, descricao, props=None, req=None):
+    return {"name": nome, "description": descricao,
+            "input_schema": {"type": "object", "properties": {**(props or {}), **_CONCL},
+                             "required": req or []}}
+
+
+_SINAL = {"type": "object", "properties": {
+    "valor": {"description": "1, 0 ou \"sem_dado\""}, "medida": {"type": "string"},
+    "fonte": {"type": "string"}, "horario": {"type": ["string", "null"]}}, "required": ["valor"]}
+
+FERRAMENTAS = [
+    _tool("consultar_manutencao_programada", "Agenda pública de desligamentos programados da concessionária para os trechos do incidente. Chame antes de tudo."),
+    _tool("consultar_trecho", "Estado do incidente e sinais dos sensores âncora: pico_tensao, instabilidade_previa, tensao_baixa e simultaneidade (sensores simulados)."),
+    _tool("consultar_tipo_rede", "Tipo de rede (aérea ou subterrânea) e conjunto ANEEL do trecho.",
+          {"trecho_id": {"type": "string"}}, ["trecho_id"]),
+    _tool("buscar_vento", "Vento máximo nas 2 h antes do corte (Alerta Rio, snapshot de 29/07/2026). Devolve o sinal vento_forte."),
+    _tool("buscar_chuva", "Chuva na hora anterior ao corte (Alerta Rio, estação Laranjeiras, snapshot). Devolve o sinal chuva_forte."),
+    _tool("buscar_calor", "Temperatura e horário de pico (Alerta Rio, snapshot). Devolve o sinal calor_pico."),
+    _tool("buscar_chamados_1746", "Chamados de árvore do 1746 a até 500 m, de 6 h antes a 2 h depois do corte. Devolve o sinal chamado_1746."),
+    _tool("consultar_predios", "Cadastro dos prédios afetados (simulado): moradores com equipamento médico (só contagem), cargas essenciais e autonomia da bateria."),
+    _tool("consultar_relatos", "Relatos 'Estou sem luz' recebidos na área do incidente."),
+    _tool("calcular_probabilidades",
+          "Motor de causa: regras R1–R5, Naive Bayes e contagens Dirichlet do trecho. É a ÚNICA fonte de probabilidade e confiança.",
+          {"trecho_id": {"type": "string"},
+           "sinais": {"type": "object", "properties": {s: _SINAL for s in SINAIS}, "required": SINAIS},
+           "contexto": {"type": "object", "properties": {
+               "trechos_afetados": {"type": "integer"}, "predios_afetados": {"type": "integer"},
+               "inicio": {"type": "string"}, "manutencao_programada": {"type": "boolean"},
+               "ponto_unico_no_trecho": {"type": "boolean"}, "relatos_convergentes": {"type": "boolean"},
+               "confirmacao_direta": {"type": "boolean"}, "modo": {"type": "string", "enum": ["ao_vivo", "cache"]}}}},
+          ["trecho_id", "sinais", "contexto"]),
+    _tool("enviar_ocorrencia",
+          "Envia a ocorrência à API (mock) da concessionária e, se a causa for árvore com decisão acionar, o pedido à Comlurb. Causa, confiança, abrangência e motor são preenchidos pelo backend a partir do motor.",
+          {"evidencias": {"type": "array", "items": {"type": "string"},
+                          "description": "3 a 5 frases curtas, cada uma com número e fonte vindos das ferramentas."},
+           "acao_recomendada": {"type": "string", "description": "Até 3 linhas. Árvore: desobstrução e poda de afastamento, nunca remoção."},
+           "tipo_pedido_comlurb": {"type": "string", "enum": ["desobstrucao_rede", "poda_afastamento", "poda_limpeza", "avaliacao_remocao"]},
+           "explicacao": {"type": "string", "description": "1 ou 2 frases explicando as contas do motor, sem fórmulas."},
+           "mensagem_relato": {"type": "string", "description": "Mensagem curta para quem relatar 'Estou sem luz' na área. Sem previsão de volta."}},
+          ["evidencias", "acao_recomendada", "mensagem_relato"]),
+]
+
+TITULOS = {
+    "consultar_manutencao_programada": "Conferindo a agenda de manutenção",
+    "consultar_trecho": "Lendo os sensores âncora",
+    "consultar_tipo_rede": "Tipo de rede do trecho",
+    "buscar_vento": "Vento no Alerta Rio",
+    "buscar_chuva": "Chuva no Alerta Rio",
+    "buscar_calor": "Calor e horário de pico",
+    "buscar_chamados_1746": "Chamados de árvore no 1746",
+    "consultar_predios": "Prédios afetados e gravidade",
+    "consultar_relatos": "Relatos dos moradores",
+    "calcular_probabilidades": "Motor de causa",
+    "enviar_ocorrencia": "Acionando a concessionária",
+}
+
+
+def _resumo(nome: str, r: dict) -> tuple[str, str | None]:
+    if "medida" in r and "sinal" in r:
+        return f"{r['sinal']} = {r['valor']} ({r['medida']})", r.get("fonte")
+    if nome == "calcular_probabilidades":
+        if r.get("regra_aplicada"):
+            return f"Regra {r['regra_aplicada']}: {r.get('descricao_regra')}", "motor de causa"
+        return (f"{r['causa_mais_provavel']} {r['posterior_topo']:.1%} · confiança reportada "
+                f"{r['confianca_reportada']:.0%} · {r['decisao']}"), "motor de causa"
+    if nome == "consultar_manutencao_programada":
+        return ("Manutenção programada no trecho" if r["manutencao_programada"] else
+                f"Sem manutenção programada nos trechos ({len(r['avisos_no_bairro'])} aviso(s) no bairro)"), r["fonte"]
+    if nome == "consultar_trecho":
+        s = r["sinais_sensores"]
+        return (f"{r['pontos_afetados']} pontos, {r['predios_afetados']} prédios, {len(r['trecho_ids'])} trecho(s); "
+                + ", ".join(f"{k}={v['valor']}" for k, v in s.items())), "sensores âncora (simulados)"
+    if nome == "consultar_predios":
+        return (f"{r['total_equipamento_medico']} morador(es) com equipamento médico; autonomia mínima "
+                f"{r['autonomia_minima_min']} min"), r["fonte"]
+    if nome == "consultar_relatos":
+        return f"{r['total']} relato(s) na área", "página Estou sem luz"
+    if nome == "consultar_tipo_rede":
+        return f"Rede {r['tipo_rede']} · {r['conjunto_aneel']}", r["fonte"]
+    if nome == "enviar_ocorrencia":
+        return f"POST /ocorrencias → 201 · protocolo {r.get('protocolo')}", "API mock da concessionária (simulação)"
+    return json.dumps(r, ensure_ascii=False)[:160], None
+
+
+class Agente:
+    def __init__(self, con, motor, agrupador, repo, publicar):
+        self.con, self.motor, self.agrupador, self.repo, self.publicar = con, motor, agrupador, repo, publicar
+        self._cliente = None
+        self.em_execucao: set[str] = set()
+
+    @property
+    def cliente(self):
+        if self._cliente is None:
+            self._cliente = anthropic.AsyncAnthropic()
+        return self._cliente
+
+    # ---------- sinais dos sensores ----------
+    def sinais_sensores(self, inc: dict) -> dict:
+        ini = inc["inicio"]
+        trechos = inc["trecho_ids"]
+        marc = ",".join("?" * len(trechos))
+        t0 = datetime.fromisoformat(ini)
+
+        def leituras(minutos):
+            desde = (t0.timestamp() - minutos * 60)
+            rs = self.con.execute(
+                f"SELECT tensao_v, timestamp FROM eventos WHERE tipo='heartbeat' AND trecho_id IN ({marc})", trechos)
+            return [r["tensao_v"] for r in rs if desde <= datetime.fromisoformat(r["timestamp"]).timestamp() <= t0.timestamp()]
+
+        l5, l15, l60 = leituras(5), leituras(15), leituras(60)
+        fora = [v for v in l60 if v < 117 or v > 133]
+        quedas = self.con.execute(
+            f"SELECT trecho_id, MIN(timestamp) t FROM eventos WHERE tipo='last_gasp' AND trecho_id IN ({marc}) "
+            "GROUP BY trecho_id", trechos).fetchall()
+        ts = sorted(datetime.fromisoformat(q["t"]) for q in quedas)
+        simult = len(ts) >= 2 and (ts[-1] - ts[0]).total_seconds() <= 120
+        janela = f"{int((ts[-1] - ts[0]).total_seconds())} s" if len(ts) >= 2 else "1 trecho"
+        fonte = "sensores âncora (simulados)"
+
+        def s(v, medida):
+            return {"valor": v, "medida": medida, "fonte": fonte, "horario": ini}
+        return {
+            "pico_tensao": s(int(any(v > 133 for v in l5)), f"máx {max(l5):.0f} V nos 5 min antes" if l5 else "sem leitura") if l5 else s("sem_dado", "sem leitura nos 5 min antes"),
+            "instabilidade_previa": s(int(len(fora) >= 3), f"{len(fora)} leituras fora de 117–133 V na hora anterior") if l60 else s("sem_dado", "sem leitura na hora anterior"),
+            "tensao_baixa": s(int(any(v < 117 for v in l15)), f"mín {min(l15):.0f} V nos 15 min antes") if l15 else s("sem_dado", "sem leitura nos 15 min antes"),
+            "simultaneidade": {"valor": int(simult), "medida": f"{len(ts)} trechos com last_gasp em {janela}",
+                               "fonte": "agrupador", "horario": ini},
+        }
+
+    def _centro(self, inc):
+        pol = inc["poligono"]
+        return sum(p[0] for p in pol) / len(pol), sum(p[1] for p in pol) / len(pol)
+
+    # ---------- execução das ferramentas ----------
+    async def executar(self, nome: str, args: dict, inc: dict, estado: dict) -> dict:
+        if nome == "consultar_manutencao_programada":
+            return contexto.consultar_manutencao_programada(inc["trecho_ids"])
+        if nome == "consultar_trecho":
+            return {"incidente_id": inc["incidente_id"], "trecho_ids": inc["trecho_ids"], "inicio": inc["inicio"],
+                    "pontos_afetados": inc["pontos_afetados"], "predios_afetados": inc["predios_afetados"],
+                    "tipo_falha_agrupador": inc["tipo_falha"], "sinais_sensores": self.sinais_sensores(inc)}
+        if nome == "consultar_tipo_rede":
+            return contexto.consultar_tipo_rede(args.get("trecho_id") or inc["trecho_ids"][0])
+        if nome == "buscar_vento":
+            return contexto.buscar_vento()
+        if nome == "buscar_chuva":
+            return contexto.buscar_chuva()
+        if nome == "buscar_calor":
+            return contexto.buscar_calor()
+        if nome == "buscar_chamados_1746":
+            lat, lon = self._centro(inc)
+            return contexto.buscar_chamados_1746(lat, lon, inc["trecho_ids"])
+        if nome == "consultar_predios":
+            r = contexto.consultar_predios(inc["predio_ids"])
+            estado["predios"] = r
+            return r
+        if nome == "consultar_relatos":
+            rs = [r for r in self.repo.relatos() if r.get("incidente_id") == inc["incidente_id"]]
+            return {"total": len(rs), "relatos": rs[:20]}
+        if nome == "calcular_probabilidades":
+            trecho = args.get("trecho_id") or inc["trecho_ids"][0]
+            ctx = {"trechos_afetados": len(inc["trecho_ids"]), "predios_afetados": inc["predios_afetados"],
+                   "inicio": inc["inicio"], **(args.get("contexto") or {})}
+            ctx["trechos_afetados"], ctx["predios_afetados"] = len(inc["trecho_ids"]), inc["predios_afetados"]
+            r = self.motor.calcular_probabilidades(trecho, args.get("sinais") or {}, ctx)
+            estado["motor"] = r
+            estado["trecho_motor"] = trecho
+            return r
+        if nome == "enviar_ocorrencia":
+            if "motor" not in estado:
+                return {"erro": "Chame calcular_probabilidades antes de enviar a ocorrência."}
+            if "ocorrencia" in estado:
+                return {"erro": "Ocorrência já enviada.", "protocolo": estado["ocorrencia"]["protocolo"]}
+            oc = await self.enviar_ocorrencia(inc, estado, args)
+            return {"protocolo": oc["protocolo"], "ocorrencia_id": oc["ocorrencia_id"], "acionamentos": oc["acionamentos"]}
+        return {"erro": f"ferramenta desconhecida: {nome}"}
+
+    async def enviar_ocorrencia(self, inc: dict, estado: dict, args: dict) -> dict:
+        m = estado["motor"]
+        predios = estado.get("predios") or contexto.consultar_predios(inc["predio_ids"])
+        acionar = m.get("decisao") == "acionar"
+        if m.get("regra_aplicada") == "R2":
+            categoria, conf = "manutencao_programada", None
+        elif acionar:
+            categoria, conf = m["causa_mais_provavel"], m["confianca_reportada"]
+        else:
+            categoria, conf = "desconhecida", None
+        probs = m.get("probabilidades") or []
+        alternativas = probs[1:3] if acionar else probs[:2]
+        medico = predios["total_equipamento_medico"]
+        decorrido = (datetime.fromisoformat(agora_iso()) - datetime.fromisoformat(inc["inicio"])).total_seconds() / 60
+        autonomia = predios["autonomia_minima_min"]
+        comlurb = categoria == "arvore" and acionar
+        oc_id = self.repo.nova_ocorrencia_id(inc["inicio"][:10])
+        oc = {
+            "ocorrencia_id": oc_id, "incidente_id": inc["incidente_id"], "status": "aberta",
+            "tipo_falha": inc["tipo_falha"], "inicio": inc["inicio"], "trecho_ids": inc["trecho_ids"],
+            "abrangencia": {"bairro": "Laranjeiras", "pontos_afetados": inc["pontos_afetados"],
+                            "predios_afetados": inc["predios_afetados"], "poligono": inc["poligono"]},
+            "causa_provavel": {"categoria": categoria, "confianca": conf, "evidencias": args.get("evidencias") or [],
+                               "nivel_confirmacao": "estimada"},
+            "gravidade": {"nivel": "alta" if medico or inc["predios_afetados"] >= 5 else "media",
+                          "moradores_com_equipamento_medico": medico,
+                          "cargas_essenciais_em_bateria": sorted({c for p in predios["predios"] for c in p["cargas_essenciais_em_bateria"]})},
+            "autonomia_restante_min": max(0, round(autonomia - decorrido)) if autonomia else None,
+            "acao_recomendada": args.get("acao_recomendada", ""),
+            "acionamentos": ["light"] + (["comlurb"] if comlurb else []),
+            "relatorio_url": f"{BACKEND_URL}/ocorrencias/{oc_id}",
+            "motivos": m.get("motivos", []), "hipoteses_alternativas": alternativas,
+            "motor": {k: m.get(k) for k in ("regra_aplicada", "probabilidades", "priors_usados", "parametros",
+                                             "posterior_topo", "decisao", "sinais_sem_dado")},
+            "explicacao": args.get("explicacao"), "mensagem_relato": args.get("mensagem_relato"),
+        }
+        oc = self.repo.criar_ocorrencia(oc, inc["incidente_id"])
+        self.agrupador.vincular_ocorrencia(inc["incidente_id"], oc_id)
+        estado["ocorrencia"] = oc
+        await self.publicar("ocorrencia_enviada", **oc)
+        if comlurb:
+            lat, lon = self._centro(inc)
+            pedido = self.repo.criar_pedido_comlurb({
+                "ocorrencia_id": oc_id, "tipo_pedido": args.get("tipo_pedido_comlurb") or "poda_afastamento",
+                "endereco": "R. das Laranjeiras, Laranjeiras, Rio de Janeiro (trechos " + ", ".join(inc["trecho_ids"]) + ")",
+                "lat": round(lat, 6), "lon": round(lon, 6), "evidencias": oc["causa_provavel"]["evidencias"],
+                "prioridade": "alta" if medico else "media"})
+            await self.publicar("agente_passo", passo=estado["passo"] + 1, ferramenta="enviar_pedido_comlurb",
+                                titulo="Pedido à Comlurb", resultado=f"{pedido['tipo_pedido']} · {pedido['pedido_id']}",
+                                fonte="API mock da Comlurb (simulação)", conclusao=None,
+                                incidente_id=inc["incidente_id"])
+        return oc
+
+    # ---------- orquestração ----------
+    async def ao_abrir_incidente(self, inc: dict) -> None:
+        if inc["incidente_id"] in self.em_execucao:
+            return
+        self.em_execucao.add(inc["incidente_id"])
+        try:
+            if inc["tipo_falha"] != "rede":
+                await self.sem_llm(inc)
+            else:
+                await self.rodar_llm(inc)
+        finally:
+            self.em_execucao.discard(inc["incidente_id"])
+
+    async def sem_llm(self, inc: dict) -> None:
+        """Falha local (R3) ou ponto único (R4): regra dura decide, aviso ao condomínio (simulado)."""
+        ctx = {"predios_afetados": inc["predios_afetados"], "trechos_afetados": len(inc["trecho_ids"]),
+               "ponto_unico_no_trecho": inc["regra_aplicada"] == "R4", "inicio": inc["inicio"]}
+        r = self.motor.calcular_probabilidades(inc["trecho_ids"][0], {}, ctx)
+        await self.publicar("agente_passo", passo=1, ferramenta="calcular_probabilidades", titulo="Motor de causa",
+                            resultado=f"Regra {r['regra_aplicada']}: {r['descricao_regra']}", fonte="motor de causa",
+                            conclusao="Falha local: não aciona a concessionária.", incidente_id=inc["incidente_id"])
+        await self.publicar("agente_passo", passo=2, ferramenta="notificar_condominio", titulo="Aviso ao zelador",
+                            resultado=f"Mensagem ao síndico de {', '.join(inc['predio_ids'])} (simulada): "
+                                      "queda só no seu prédio, verifique o quadro de entrada.",
+                            fonte="simulação", conclusao=None, incidente_id=inc["incidente_id"])
+
+    async def rodar_llm(self, inc: dict) -> None:
+        estado = {"passo": 0}
+        pedido = (f"Incidente {inc['incidente_id']}: falha de rede em {', '.join(inc['trecho_ids'])}, "
+                  f"{inc['pontos_afetados']} pontos em {inc['predios_afetados']} prédios, início {inc['inicio']}. "
+                  "Diagnostique e acione.")
+        msgs = [{"role": "user", "content": pedido}]
+        try:
+            for _ in range(MAX_VOLTAS):
+                resp = await self._chamar(msgs)
+                if resp.stop_reason == "refusal":
+                    raise RuntimeError("o modelo recusou")
+                msgs.append({"role": "assistant", "content": resp.content})
+                usos = [b for b in resp.content if b.type == "tool_use"]
+                if not usos:
+                    break
+                resultados = []
+                for u in usos:
+                    args = u.input if isinstance(u.input, dict) else {}
+                    try:
+                        r = await self.executar(u.name, args, inc, estado)
+                        erro = "erro" in r
+                    except Exception as e:  # ferramenta quebrou: o agente vê o erro
+                        r, erro = {"erro": str(e)}, True
+                    estado["passo"] += 1
+                    res, fonte = (r["erro"], None) if erro else _resumo(u.name, r)
+                    await self.publicar("agente_passo", passo=estado["passo"], ferramenta=u.name,
+                                        titulo=TITULOS.get(u.name, u.name), resultado=res, fonte=fonte,
+                                        conclusao=args.get("conclusao"), incidente_id=inc["incidente_id"])
+                    resultados.append({"type": "tool_result", "tool_use_id": u.id,
+                                       "content": json.dumps(r, ensure_ascii=False, default=str), "is_error": erro})
+                msgs.append({"role": "user", "content": resultados})
+                if "ocorrencia" in estado and resp.stop_reason != "tool_use":
+                    break
+            if "ocorrencia" not in estado:
+                raise RuntimeError("o agente terminou sem enviar a ocorrência")
+        except Exception as e:
+            traceback.print_exc()
+            await self.publicar("agente_erro", incidente_id=inc["incidente_id"],
+                                mensagem="agente indisponível, tente de novo", detalhe=str(e)[:200])
+
+    async def _chamar(self, msgs):
+        base = dict(model=MODELO, max_tokens=8000, system=SISTEMA, tools=FERRAMENTAS, messages=msgs,
+                    output_config={"effort": ESFORCO})
+        try:
+            return await self.cliente.beta.messages.create(
+                **base, betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+        except (TypeError, anthropic.BadRequestError) as e:
+            if isinstance(e, anthropic.BadRequestError) and "fallback" not in str(e).lower():
+                raise
+            return await self.cliente.messages.create(**base)
