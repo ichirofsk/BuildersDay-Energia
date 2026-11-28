@@ -27,7 +27,7 @@ Pode chamar várias ferramentas na mesma volta quando uma não depende da outra.
 
 ## 3. Escolher os casos reais mais próximos
 - Chame `buscar_casos_semelhantes` com a categoria do motor.
-- Escolha 2 ou 3, e inclua um desfavorável quando houver (ele mostra por que a prova independente importa). Para cada um, diga em uma frase o que há em comum (causa, dano, condomínio, duração). Nunca preveja resultado. Se a ferramenta disser que é exemplo, diga que é exemplo.
+- Escolha 2 ou 3 favoráveis e, quando houver, 1 desfavorável (ele mostra por que a prova independente importa). Todo caso citado no relatório entra em `casos_escolhidos`. Para cada um, diga em uma frase o que há em comum (causa, dano, condomínio, duração). Nunca preveja resultado. Se a ferramenta disser que é exemplo, diga que é exemplo.
 
 ## 4. Montar o dossiê e o pedido de ressarcimento
 - Chame `montar_dossie` para os prédios afetados. O dossiê traz só o medido e o que veio de ferramenta.

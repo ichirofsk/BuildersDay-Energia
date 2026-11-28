@@ -105,7 +105,7 @@ FERRAMENTAS = [
                "description": "As 4 provas, cada uma uma vez."},
            "casos_escolhidos": {"type": "array", "items": {"type": "object", "properties": {
                "id": {"type": "string"}, "em_comum": {"type": "string"}}, "required": ["id", "em_comum"]},
-               "description": "2 ou 3 ids devolvidos por buscar_casos_semelhantes, incluindo um desfavorável se houver."},
+               "description": "Até 3 favoráveis e, se houver, 1 desfavorável: todos os casos citados no relatório entram aqui, só ids devolvidos por buscar_casos_semelhantes."},
            "falta_de_prova": {"type": "array", "items": {"type": "string"}},
            "relatorio_texto": {"type": "string", "description": "Para o síndico: o que aconteceu, por que isso fortalece o caso, casos parecidos, o que falta, próximo passo. Sem porcentagem."},
            "pendencias": {"type": "array", "items": {"type": "string"}}},
@@ -319,7 +319,7 @@ class Agente:
         nivel = "forte" if n >= 3 else "media" if n == 2 else "fraca"
         vistos = estado.get("casos", {})
         escolhidos = [{**vistos[c["id"]], "em_comum": c.get("em_comum")} for c in args.get("casos_escolhidos") or []
-                      if c.get("id") in vistos][:3]
+                      if c.get("id") in vistos][:4]
         entrega = {
             "versao_agente": "v1", "incidente_id": inc["incidente_id"],
             "caso": caso, "fortalece_o_caso": lista,
