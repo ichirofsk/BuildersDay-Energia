@@ -71,6 +71,10 @@ from .levantamento import criar_router as _lev_router  # noqa: E402
 lev = _lev_router(con, repo, prova, agrupador)
 app.include_router(lev)
 
+# Modelo de negócio (simulado): relatório avulso R$27,90, carteira da administradora, visão da seguradora
+from .negocio import criar_router as _neg_router  # noqa: E402
+app.include_router(_neg_router(con, repo, prova))
+
 
 @app.get("/saude")
 def saude():

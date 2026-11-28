@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BREU · Administradora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Mesmos tokens do app.html. Página própria (visão B2B, dados simulados). */
+:root{--ink:#0B0F17;--ink2:#121A27;--card:#18212F;--line:#2A3649;--paper:#F2EEE4;--soft:#A9B4C2;--softd:#6E7A8C;--amber:#FFB627;--cyan:#4CC9F0;--green:#5BD68A;--red:#FF6B57}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#16213A 0,transparent 60%),var(--ink);color:var(--paper);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+.mono{font-family:"JetBrains Mono",monospace}.soft{color:var(--soft)}.softd{color:var(--softd)}.amber{color:var(--amber)}.cyan{color:var(--cyan)}.green{color:var(--green)}
+.s13{font-size:13px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,15,23,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}.logo i{width:14px;height:14px;border-radius:4px;background:var(--amber);box-shadow:0 0 14px var(--amber)}.logo b{font:700 19px "Space Grotesk"}
+header a{color:var(--cyan);font-size:14px;text-decoration:none}header .dir{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.painel{background:linear-gradient(180deg,#1A2433,#161E2B);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+.chip{display:inline-flex;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--softd)}
+button{font:600 15px Inter;border-radius:10px;padding:11px 16px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--paper)}
+button.pri{background:var(--amber);color:var(--ink);border-color:var(--amber)}button:disabled{opacity:.4;cursor:not-allowed}
+button.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
+.preco{font:700 44px "Space Grotesk";color:var(--amber)}
+ul{padding-left:20px;margin:8px 0}li{margin:4px 0}
+.metodos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.vazio{text-align:center;padding:60px 16px;color:var(--soft)}
+.doc h2{font-size:18px;margin:18px 0 6px}
+@media print{
+  header,.noprint{display:none!important}
+  body{background:#fff;color:#111;font-size:12pt}.painel{background:#fff;border:1px solid #bbb;break-inside:avoid}
+  .soft,.softd{color:#444}.amber,.cyan,.green{color:#111}td,th{border-color:#ccc}
+}
+</style></head>
+<body>
+<header><div class="logo"><i></i><b>BREU</b><span class="soft s13">Visão da administradora</span></div>
+<div class="dir"><a href="/app#dos">Seu caso</a><a href="/administradora">Administradora</a><a href="/seguradora">Seguradora</a></div></header>
+<main id="m"><div class="vazio">Carregando…</div></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:Number.isInteger(Number(v||0))?0:2,maximumFractionDigits:2});
+const COR={'queda agora':'var(--amber)','ressarcido':'var(--green)','pedido enviado':'var(--cyan)','na ouvidoria':'var(--cyan)','dossiê pronto':'var(--amber)','pedido pronto':'var(--amber)'};
+fetch('/administradora/carteira').then(r=>r.json()).then(c=>{ const t=c.totais;
+ $('#m').innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start"><div><div class="mono softd s13">${esc(c.administradora)}</div>
+  <h1 style="font-size:30px;margin:6px 0">Carteira de prédios</h1><p class="soft" style="margin:0">Quedas e prejuízo de todos os condomínios, num lugar só.</p></div><span class="chip">DADOS DE DEMONSTRAÇÃO</span></div>
+ <div class="painel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+  ${[['prédios',t.predios],['quedas (90 dias)',t.quedas_90d],['horas sem luz (90 dias)',t.horas_sem_luz_90d.toLocaleString('pt-BR')],['prejuízo declarado',brl(t.prejuizo_declarado_brl)],['pedidos abertos',t.pedidos_abertos]].map(([k,v])=>`<div><div class="s13 soft">${k}</div><div style="font:700 30px 'Space Grotesk'" class="${k==='prejuízo declarado'?'amber':''}">${v}</div></div>`).join('')}</div>
+ <div class="painel" style="overflow-x:auto"><table><tr><th>Prédio</th><th>Trecho</th><th>Plano</th><th>Quedas</th><th>Horas</th><th style="text-align:right">Prejuízo</th><th>Status</th><th></th></tr>
+  ${c.predios.map(p=>`<tr><td><b>${esc(p.nome)}</b>${p.origem==='ao_vivo'?' <span class="chip" style="color:var(--amber);border-color:var(--amber)">AO VIVO</span>':''}</td><td class="mono s13">${esc(p.trecho_id)}</td><td class="s13">${esc(p.plano)}</td><td>${p.quedas_90d}</td><td>${p.horas_sem_luz_90d.toLocaleString('pt-BR')}</td><td style="text-align:right">${p.prejuizo_declarado_brl?brl(p.prejuizo_declarado_brl):'—'}</td><td class="s13" style="color:${COR[p.status]||'var(--soft)'}">${esc(p.status)}</td>
+   <td class="s13">${p.origem==='ao_vivo'?`<a class="cyan" href="/app#dos">abrir caso</a> · <a class="cyan" href="/relatorio?oc=${encodeURIComponent(p.ocorrencia_id)}&predio=${encodeURIComponent(p.predio_id)}">relatório</a>`:'<span class="softd">demo</span>'}</td></tr>`).join('')}</table>
+  <p class="s13 softd">${esc(c.aviso)} Quedas e horas nos últimos 90 dias; prejuízo informado pelos síndicos.</p></div>
+ <div class="painel"><b>Como funciona a cobrança</b><p class="soft" style="margin:6px 0">Cada condomínio assina de R$${c.assinatura.faixa_mensal_brl[0]} a R$${c.assinatura.faixa_mensal_brl[1]} por mês, com o sensor do prédio em comodato e piloto grátis por ${c.assinatura.piloto_gratis_meses} meses. Prédio sem assinatura pode pedir um relatório avulso por ${brl(c.preco_relatorio_brl)} (preço fixo, nunca porcentagem da indenização).</p>
+  <p class="s13 softd">O BREU organiza a prova e os documentos; não dá parecer jurídico.</p></div>`;
+}).catch(e=>$('#m').innerHTML='<div class="vazio">'+esc(e.message)+'</div>');
+</script>
+</body></html>

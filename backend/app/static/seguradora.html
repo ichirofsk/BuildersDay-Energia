@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BREU · Seguradora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Mesmos tokens do app.html. Página própria (visão B2B, dados simulados). */
+:root{--ink:#0B0F17;--ink2:#121A27;--card:#18212F;--line:#2A3649;--paper:#F2EEE4;--soft:#A9B4C2;--softd:#6E7A8C;--amber:#FFB627;--cyan:#4CC9F0;--green:#5BD68A;--red:#FF6B57}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#16213A 0,transparent 60%),var(--ink);color:var(--paper);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.02em;line-height:1.15;margin:0}
+.mono{font-family:"JetBrains Mono",monospace}.soft{color:var(--soft)}.softd{color:var(--softd)}.amber{color:var(--amber)}.cyan{color:var(--cyan)}.green{color:var(--green)}
+.s13{font-size:13px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,15,23,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px}.logo i{width:14px;height:14px;border-radius:4px;background:var(--amber);box-shadow:0 0 14px var(--amber)}.logo b{font:700 19px "Space Grotesk"}
+header a{color:var(--cyan);font-size:14px;text-decoration:none}header .dir{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.painel{background:linear-gradient(180deg,#1A2433,#161E2B);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+.chip{display:inline-flex;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--softd)}
+button{font:600 15px Inter;border-radius:10px;padding:11px 16px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--paper)}
+button.pri{background:var(--amber);color:var(--ink);border-color:var(--amber)}button:disabled{opacity:.4;cursor:not-allowed}
+button.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
+.preco{font:700 44px "Space Grotesk";color:var(--amber)}
+ul{padding-left:20px;margin:8px 0}li{margin:4px 0}
+.metodos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.vazio{text-align:center;padding:60px 16px;color:var(--soft)}
+.doc h2{font-size:18px;margin:18px 0 6px}
+@media print{
+  header,.noprint{display:none!important}
+  body{background:#fff;color:#111;font-size:12pt}.painel{background:#fff;border:1px solid #bbb;break-inside:avoid}
+  .soft,.softd{color:#444}.amber,.cyan,.green{color:#111}td,th{border-color:#ccc}
+}
+</style></head>
+<body>
+<header><div class="logo"><i></i><b>BREU</b><span class="soft s13">Visão da seguradora · roadmap</span></div>
+<div class="dir"><a href="/app#dos">Seu caso</a><a href="/administradora">Administradora</a><a href="/seguradora">Seguradora</a></div></header>
+<main id="m"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start"><div><div class="mono softd s13">Seguradora Exemplo (simulada)</div>
+ <h1 style="font-size:30px;margin:6px 0">Dossiê pronto para o regresso</h1>
+ <p class="soft" style="margin:0;max-width:720px">A seguradora paga o sinistro do condomínio (bomba, elevador, portão queimados) e depois cobra da distribuidora. Para isso precisa provar o nexo entre a falha da rede e o dano. O BREU entrega essa prova já organizada.</p></div>
+ <span class="chip" style="color:var(--amber);border-color:var(--amber)">ROADMAP · HIPÓTESE, NÃO CONSTRUÍDO</span></div>
+<div class="painel"><b>Por que isso interessa à seguradora</b><ul class="soft">
+ <li>Depois de pagar a indenização, a seguradora fica no lugar do segurado e pode cobrar o causador do dano (sub-rogação, art. 94 da Lei 15.040/2024, a lei do contrato de seguro).</li>
+ <li>A Súmula 188 do STF garante esse direito de regresso até o limite do que foi pago.</li>
+ <li>Na ação de regresso, quem precisa provar o nexo entre a falha da rede e o dano é a seguradora. Hoje ela costuma ter só o laudo do equipamento queimado.</li></ul>
+ <p class="s13 softd">Referências citadas como contexto de mercado. O BREU não dá parecer jurídico.</p></div>
+<div class="painel"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Exemplo de sinistro</b><span class="chip">EXEMPLO ILUSTRATIVO</span></div>
+ <table style="margin-top:8px"><tr><th>Segurado</th><td>Cond. Rua Alice 88 (nome simulado)</td></tr>
+ <tr><th>Sinistro</th><td>Danos elétricos: motor da bomba d’água e placa do portão</td></tr>
+ <tr><th>Indenização paga</th><td>R$ 4.000 (valor ilustrativo)</td></tr>
+ <tr><th>O que o BREU anexa</th><td><ul style="margin:0">
+  <li>Queda e volta medidas por sensor independente no trecho da rede, com hash de cada evento</li>
+  <li>Vários prédios do mesmo trecho caíram juntos: falha na rede da rua, não na instalação do prédio</li>
+  <li>Protocolo de aviso à distribuidora e linha do tempo</li>
+  <li>Causa provável com fontes públicas (Alerta Rio, 1746) e quedas repetidas no trecho</li></ul></td></tr>
+ <tr><th>Status</th><td class="amber">Dossiê pronto para o regresso (exemplo)</td></tr></table></div>
+<div class="painel"><b>Hipótese de negócio a validar</b><p class="soft" style="margin:6px 0">A seguradora assina o acesso aos dossiês dos condomínios segurados que já usam o BREU, com o aceite do síndico. Ainda não falamos com nenhuma seguradora; preço e formato ficam para depois do evento.</p>
+ <p class="s13 softd">Hoje o cliente é o condomínio, via administradora. Esta tela é visão de roadmap.</p></div></main>
+
+</body></html>
