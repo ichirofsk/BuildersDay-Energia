@@ -242,7 +242,7 @@ cp ../.env.example ../.env    # coloque a ANTHROPIC_API_KEY (o .env nunca vai pa
 .venv/bin/uvicorn app.main:app --port 8000
 ```
 
-Abra http://localhost:8000/app. Da raiz do repositório, o comando do deploy é `uvicorn backend.main:app`. Testes do motor: `cd backend && .venv/bin/python -m pytest -q tests`. Arduino: [`hardware/arduino/README.md`](hardware/arduino/README.md).
+Abra http://localhost:8000/app. Da raiz do repositório, o comando do deploy é `uvicorn backend.main:app`. Testes (motor e fumaça da API): `cd backend && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m pytest -q tests`. Arduino: [`hardware/arduino/README.md`](hardware/arduino/README.md).
 
 ## O que veio pronto
 
