@@ -1,0 +1,17 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Dados brutos grandes da ANEEL (passam de 100 MB; links em dataset/README.md)
+dataset/datasetBuildersDay_aneel_indicadores-continuidade-coletivos-*.zip
+dataset/datasetBuildersDay_aneel_interrupcoes-energia-eletrica-*.zip
+dataset/datasetBuildersDay_aneel_ocorrencias-emergenciais-*.zip
+
+# Ambiente
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+.DS_Store

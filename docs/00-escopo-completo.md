@@ -1,0 +1,63 @@
+# 00 · Escopo completo do produto: o que a banca vê, e onde
+
+**Para quem é este arquivo:** todos, e qualquer Claude que escreva README, slide, vídeo ou fala. Ele garante que **o produto completo aparece inteiro**, e não só o que dá para programar em 6h30.
+
+Cada funcionalidade aparece amanhã numa de três camadas:
+
+- **Construído:** código funcionando no repositório e na demo.
+- **Mostrado:** aparece para a banca no protótipo visual, no README, no vídeo ou num slide, sem código por trás (ou com dado simulado, rotulado).
+- **Documentado:** está especificado nesta pasta e no README como roadmap.
+
+O build é o núcleo, e o resto do produto não some: ele é mostrado e documentado, com o mesmo cuidado. Frase do pitch, depois da demo: **"O que vocês viram funcionando é o núcleo. Aqui está o produto completo."** Em seguida vem o slide do mapa do produto (a tabela abaixo, resumida).
+
+## Mapa do produto completo
+
+| Frente | Funcionalidade | Camada amanhã | Onde a banca vê | Spec |
+|---|---|---|---|---|
+| Remediação | Detecção por sensor âncora (heartbeat, `last_gasp`, `energia_voltou`) | **Construído** | Demo ao vivo, mapa, vídeo | `04`, `07` §3 |
+| Remediação | Notebook do palco como sensor real (carregador) | **Construído** (1º corte; plano B: botão) | Demo ao vivo | `07` §6.4 |
+| Remediação | Agrupador: falha da rede vs. falha do prédio | **Construído** | Relatório ("falha de rede"), passo 2 do agente | `04`, `05` |
+| Remediação | Motor de causa (R1–R5, Naive Bayes, prior por trecho) com 8 categorias | **Construído** | Anel de 85%, barras, "Por quê", "Ver metodologia" | `05`, `05b` |
+| Remediação | Agente LLM que orquestra 17 ferramentas e escreve o relatório | **Construído** | Painel "Como o agente chegou lá", relatório | `06` |
+| Remediação | Relatório de ocorrência (gravidade, autonomia, equipamento médico, ação) | **Construído** | Tela Relatório, vídeo, README | `07` §4 |
+| Remediação | Acionamento da concessionária (`POST /ocorrencias`) e da Comlurb (desobstrução e poda) | **Construído** (mocks rotulados) | Painel da concessionária, linha "Comlurb" | `04` |
+| Remediação | Escalonamento em dois degraus: reiterar a cobrança em 30 min; ANEEL e Procon em 2 h, até +2 h em crise | **Construído** no agente (preparar, não enviar); degrau 1 ao vivo na demo, degrau 2 a ~12 min reais (narrado no pitch se não der tempo) | Faixa de SLA da concessionária, acionamentos do relatório, README | `06`, `07` §5 |
+| Remediação | Registro independente (prova só de acréscimo) | **Construído** | Painel "Registro independente", README | `06`, `07` §4.7 |
+| Morador | Link "Estou sem luz" (um toque, GPS ou endereço, nunca IP, um por aparelho, LGPD) | **Construído** | Celular na demo, vídeo | `07` §6 |
+| Morador | Resposta ao morador (causa, protocolo, sem previsão inventada), fila offline | **Construído** (P0/P1) | Celular | `07` §6 |
+| Aprendizado | Confirmação da causa em 3 níveis (provável, no local, concessionária) | **Construído** (P1) | Selo e caixa de confirmação, painel da concessionária | `07` §4.5, §5 |
+| Aprendizado | Contagens Dirichlet por trecho ("o agente aprendeu") | **Construído** (P1) | Caixa "O agente aprendeu", placar 23/29 → 24/30 (histórico simulado) | `05` |
+| Aprendizado | Backtest sobre casos reais (vendaval 29/07, Copacabana jan/2026, Laranjeiras out/2025) | **Construído** se couber (P1); senão **Mostrado** no README e no slide | Slide "Validação", README | `08` |
+| Distribuidora | Painel da distribuidora (P0): fila, detalhe com causa, evidências e ação, "Aceitar" e "Fechar com causa real" | **Construído** | Tela "Concessionária (simulação)" | `07` §5 |
+| Distribuidora | Centro de operações (P1): fila priorizada (equipamento médico, depois prédios, depois autonomia da bateria), cronômetro de SLA de 30 min, "Despachar equipe", KPIs do dia (incluindo DEC evitado, estimativa), linha do tempo e mapa de calor das ocorrências | **Construído** com dado simulado, rotulado; o que não couber até 14h é **Mostrado** no protótipo e no slide (ordem de corte em `07` §0) | Tela da concessionária, slide | `07` §5 |
+| Distribuidora | Extras do centro de operações (P2): trechos com queda recorrente, saúde dos sensores (63/63 online) e KPI "Sensores" | **Construído** só se sobrar tempo; senão **Mostrado** | Tela da concessionária, mapa do condomínio | `07` §5, §3.6 |
+| Distribuidora | API de ocorrências integrada à concessionária (real) | **Documentado** (a do evento é proposta mockada) | README, fala "esta API é a nossa proposta" | `04` |
+| Prevenção | Mapa de risco do bairro (ANEEL + 1746 + tipo de rede) | **Mostrado** (slide e README) | Slide de prevenção, README "Visão" | `02` |
+| Prevenção | Poda priorizada e documentada antes do temporal | **Mostrado** | Slide de prevenção, README | `02` |
+| Prevenção | Alerta de desgaste por tensão (`tipo_falha: tensao_irregular`, `status: preventivo`) | **Mostrado**; o contrato já aceita os valores | Slide, README, contrato | `04` |
+| Prevenção | Agenda de manutenção programada avisando o prédio com antecedência | **Construído** como regra R2 (não tratar como falha); aviso antecipado **Documentado** | Passo 1 do agente, README | `05`, `06` |
+| Resiliência | Modelador de bateria do prédio (kWh = kW essenciais × horas ÷ 0,8; faixa de custo) | **Mostrado** (slide com exemplo de cálculo, rotulado estimativa) | Slide, README | `02`, CLAUDE.md §7 |
+| Resiliência | Autonomia restante das cargas essenciais na queda | **Construído** | Faixa de números do relatório (190 min) | `07` §4.3 |
+| Sensores | Hardware de produção (ESP32 + ZMPT101B ou PZEM-004T, supercap, R$100–150) | **Mostrado** (README, resposta da banca) | README "Do MVP ao produto" | `04` §9 |
+| Sensores | Conectividade LoRaWAN ou NB-IoT/4G para o `last_gasp` | **Documentado** | README | `04` §9 |
+| Sensores | Saúde dos sensores (sensor mudo = regra R1), gestão de dispositivos e OTA, token por dispositivo | R1 **Construído**; gestão, OTA e token **Documentados** | README | `04` §9, `05` |
+| Plataforma | Stack de produção IoT (MQTT, séries temporais) | **Documentado** | README | `04` §9 |
+| Plataforma | Compatibilidade MVP → sensor real pelo mesmo `POST /eventos` | **Construído** (o contrato é o mesmo) | README, fala dos sensores | `04` §8 |
+| Subterrânea | Água em câmara: categoria de baixa confiança | **Construído** (categoria do motor) | Barras de causa | `05` |
+| Subterrânea | Sensor de nível d'água nas câmaras (com a distribuidora) | **Documentado** | README | `04` §9 |
+| Negócio | Seguradoras: prova de hora e duração para sinistro, desconto para prédio com sensor | **Mostrado** (slide de mercado) | Slide TAM/SAM/SOM, banca | `10` |
+| Negócio | Compensação automática na fatura (DIC, FIC, DMIC) conferida pelo registro | **Documentado** (resposta de reserva) | Resposta à banca, README | `11` |
+| Negócio | Mercado: TAM R$526 mi, SAM R$47 mi, SOM R$1,1 mi (Cenário 2) | **Mostrado** | Slide de mercado, README | `10` |
+| Negócio | Canais: administradoras (Masset como apresentação possível), comodato, piloto grátis, seguradoras | **Mostrado** | Slide de negócio | `10` |
+| Cidade | Prefeitura e Defesa Civil: mapa de quedas em temporal, chamados estruturados no 1746 | **Mostrado** (slide de mercado, fala) | Slide, banca | `10` |
+
+## Fora do produto (dito com honestidade)
+
+Furto de cabos e ligação clandestina: o sistema só detecta e registra. Previsão de quedas com modelo treinado: não. "Energia limpa": cortado.
+
+## Como isso aparece em cada entregável
+
+- **README:** a seção "Do MVP ao produto" traz esta tabela, com as três camadas como coluna.
+- **Vídeo (opcional, até 60 s):** só o construído, gravado do deploy, com a legenda "cenário simulado".
+- **Pitch (5 finalistas, 18h30, 6 min):** demo do construído e depois um slide do mapa do produto completo, com a frase acima. O pitch tem 6 minutos cravados; prevenção e resiliência ganham um slide próprio.
+- **Banca:** cada pergunta do tipo "e X?" tem a camada e o lugar nesta tabela.
