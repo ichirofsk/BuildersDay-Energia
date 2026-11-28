@@ -2,7 +2,7 @@
 
 **Um prédio sozinho não consegue provar nada; nove prédios com a mesma prova medida conseguem.**
 
-Um sensor por trecho de rede mede a hora exata da queda e da volta. Um agente transforma essa medida em **prova**: diagnostica a causa com fontes públicas, monta o **dossiê do prejuízo** do condomínio, mostra **casos semelhantes reais** e junta os prédios atingidos numa **ação conjunta**. Começamos por Laranjeiras, no Rio, que tem rede aérea.
+Um sensor em cada prédio mede a hora exata da queda e da volta. Um agente transforma essa medida em **prova**: diagnostica a causa com fontes públicas, monta o **dossiê do prejuízo** do condomínio, mostra **casos semelhantes reais** e junta os prédios atingidos numa **ação conjunta**. Começamos por Laranjeiras, no Rio, que tem rede aérea.
 
 Builders Day Rio · 1565 × Taicor · 28/11/2026 · **Trilha 2 (Aberta)**
 
@@ -86,7 +86,7 @@ Três fontes de verdade:
 
 | Fonte | O que dá |
 |---|---|
-| **Sensor âncora** (um por trecho, em comodato) | Hora exata da queda e da volta, com hash, num registro só de acréscimo |
+| **Sensor do prédio** (um por condomínio, em comodato) | Hora exata da queda e da volta, com hash, num registro só de acréscimo |
 | **Relato gratuito** ("Estou sem luz": um toque, GPS ou endereço digitado, nunca IP) | Abrangência em tempo real e a voz de quem não paga |
 | **Dados públicos** (Alerta Rio, 1746, agenda de manutenção da Light, ANEEL) | Evidência da causa e o histórico do trecho |
 
@@ -148,12 +148,14 @@ Assinatura mensal do condomínio, com o **sensor em comodato** incluído (decidi
 
 A conta de luz do condomínio cobre só a área comum (elevador, bomba, portão, iluminação, portaria), por isso o kWh mede o que está em risco numa queda. No prédio entrevistado, a assinatura seria de R$100, cerca de 2% da conta de luz declarada pelo síndico.
 
-**Custo de atender um prédio (estimativa do time, a conferir com cotação):** de R$15 a R$25 por mês, contando o sensor amortizado em 24 meses, o chip quando precisa e o agente rodando nas quedas. Instalação e suporte ainda não estão nessa conta.
+**Custo de atender um prédio (estimativa do time, a conferir com cotação):** o sensor custa cerca de **R$250** instalado (peças e plano 4G entre R$100 e R$150, mais bateria e caixa). Por mês, de R$15 a R$25, contando o sensor amortizado em 24 meses, o chip quando precisa e o agente rodando nas quedas. Instalação e suporte ainda não estão nessa conta.
 
 **Canais:**
 - **Administradoras de condomínio** (canal principal): um acordo abre a carteira inteira. Ainda não há conversa nem parceria.
 - **Venda direta** a síndicos profissionais, depois do piloto.
-- **Hipóteses ainda sem conversa:** empresas de portaria remota e seguradoras (prova de hora e duração para sinistro).
+- **Seguradoras (roadmap, sem conversa e sem número):** canal de venda junto do seguro condominial. O dossiê também serve à seguradora que paga o sinistro e cobra da distribuidora pelo direito de regresso.
+- **Hipótese ainda sem conversa:** empresas de portaria remota.
+- **Piloto grátis de 3 meses** para o primeiro prédio de cada administradora.
 - **Advogados e associações de consumidores:** são parceiros, não clientes. Recebem o caso com o dossiê quando a via administrativa não resolve; a remuneração segue as regras da OAB e fica para depois do evento.
 
 Vender para a Light está fora. Outras concessionárias, com menos controle regulatório, são roadmap.
