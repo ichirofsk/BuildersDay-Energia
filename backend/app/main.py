@@ -1,9 +1,14 @@
 """Backend BREU — ingestão de eventos, estado ao vivo e tempo real."""
 import asyncio
 import os
+import time
+import unicodedata
+from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
 # .env local (nunca vai para o git); no deploy as variáveis vêm do serviço.
+# Carregado ANTES dos imports do app, porque os módulos leem o ambiente ao importar.
 for _env in (Path(__file__).resolve().parents[1] / ".env", Path(__file__).resolve().parents[2] / ".env"):
     if _env.exists():
         for _l in _env.read_text().splitlines():
@@ -11,22 +16,26 @@ for _env in (Path(__file__).resolve().parents[1] / ".env", Path(__file__).resolv
                 _k, _v = _l.split("=", 1)
                 if _v.strip():
                     os.environ.setdefault(_k.strip(), _v.strip())
-import time
-from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect  # noqa: E402
+from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
+from fastapi.responses import FileResponse, RedirectResponse  # noqa: E402
 
-from . import db
-from .agrupador import Agrupador
-from .agente import Agente
-from .contratos import STATUS_POR_TIPO, Evento, PatchOcorrencia, Relato
-from .motor import CATEGORIAS, Motor
-from .ocorrencias import Repositorio
-from .prova import Prova, casos_semelhantes
-from .agrupador import distancia_m
-from .simulador import PONTOS, TRECHOS, Simulador
-from .tempo_real import agora_iso, hub
+from . import db  # noqa: E402
+from .agente import Agente  # noqa: E402
+from .agrupador import Agrupador, distancia_m  # noqa: E402
+from .contratos import STATUS_POR_TIPO, Evento, PatchOcorrencia, Relato  # noqa: E402
+from .levantamento import criar_router as criar_router_levantamento  # noqa: E402
+from .motor import CATEGORIAS, Motor  # noqa: E402
+from .negocio import criar_router as criar_router_negocio  # noqa: E402
+from .ocorrencias import Repositorio  # noqa: E402
+from .prova import Prova, casos_semelhantes  # noqa: E402
+from .simulador import PONTOS, TRECHOS, Simulador  # noqa: E402
+from .tempo_real import agora_iso, hub  # noqa: E402
+
+STATIC = Path(__file__).parent / "static"
+SEM_CACHE = {"Cache-Control": "no-store"}
+
 
 
 async def _enviar_simulado(dado: dict) -> None:
@@ -67,13 +76,11 @@ async def _fechar_ocorrencia(inc: dict) -> None:
 agrupador.ao_fechar.append(_fechar_ocorrencia)
 
 # Levantamento de danos do síndico (contrato v1.4, aditivo; rotas em levantamento.py)
-from .levantamento import criar_router as _lev_router  # noqa: E402
-lev = _lev_router(con, repo, prova, agrupador)
+lev = criar_router_levantamento(con, repo, prova, agrupador)
 app.include_router(lev)
 
 # Modelo de negócio (simulado): relatório avulso R$27,90, carteira da administradora, visão da seguradora
-from .negocio import criar_router as _neg_router  # noqa: E402
-app.include_router(_neg_router(con, repo, prova))
+app.include_router(criar_router_negocio(con, repo, prova))
 
 
 @app.get("/saude")
@@ -302,7 +309,6 @@ RUAS = {"rua das laranjeiras": (-22.93800, -43.19110), "rua pires de almeida": (
 
 
 def _geocodificar(endereco: str):
-    import unicodedata
     e = unicodedata.normalize("NFKD", endereco.lower()).encode("ascii", "ignore").decode().replace("r.", "rua")
     for rua, coord in RUAS.items():
         if rua.replace("rua ", "") in e:
@@ -312,7 +318,6 @@ def _geocodificar(endereco: str):
 
 @app.post("/relatos", status_code=201)
 async def receber_relato(r: Relato):
-    from datetime import datetime as _dt
     if r.origem_local == "endereco" and (r.lat is None or r.lon is None):
         coord = _geocodificar(r.endereco or "")
         if not coord:
@@ -342,10 +347,10 @@ async def receber_relato(r: Relato):
         con.commit()
         await hub.publicar("relato_recebido", relato_id=relato_id, lat=r.lat, lon=r.lon,
                            origem_local=r.origem_local, canal=r.canal, incidente_id=inc["incidente_id"] if inc else None)
-    t = _dt.fromisoformat(ts).timestamp()
+    t = datetime.fromisoformat(ts).timestamp()
     vizinhos = sum(1 for x in repo.relatos() if x["relato_id"] != relato_id
                    and distancia_m((r.lat, r.lon), (x["lat"], x["lon"])) <= 500
-                   and abs(_dt.fromisoformat(x["timestamp"]).timestamp() - t) <= 600)
+                   and abs(datetime.fromisoformat(x["timestamp"]).timestamp() - t) <= 600)
     causa = None
     if oc:
         cp = oc["causa_provavel"]
@@ -372,13 +377,10 @@ async def rodar_agente(incidente_id: str):
     return {"ok": True, "incidente_id": incidente_id}
 
 
-from fastapi.responses import FileResponse  # noqa: E402
-
-
 @app.get("/debug", include_in_schema=False)
 def debug():
     """Front de DEBUG do Samuel (não é o front oficial)."""
-    return FileResponse(Path(__file__).parent / "static" / "debug.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(STATIC / "debug.html", headers=SEM_CACHE)
 
 
 # ---------- pivô: prova e ação conjunta (contrato v1.3, proposta) ----------
@@ -433,23 +435,21 @@ def listar_casos(categoria: str | None = None, dano: str | None = None):
 @app.get("/app", include_in_schema=False)
 @app.get("/semluz", include_in_schema=False)
 def front():
-    return FileResponse(Path(__file__).parent / "static" / "app.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(STATIC / "app.html", headers=SEM_CACHE)
 
 
 @app.get("/m", include_in_schema=False)
 def front_mobile():
     """Front mobile (390 px): mesmas rotas e o mesmo WebSocket do /app."""
-    return FileResponse(Path(__file__).parent / "static" / "mobile.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(STATIC / "mobile.html", headers=SEM_CACHE)
 
 
 @app.get("/trilha.js", include_in_schema=False)
 def trilha_js():
     """Trilha do caso (fluxos possíveis, simulação rotulada), usada pelo /app e pelo /m."""
-    return FileResponse(Path(__file__).parent / "static" / "trilha.js", media_type="text/javascript",
-                        headers={"Cache-Control": "no-store"})
+    return FileResponse(STATIC / "trilha.js", media_type="text/javascript", headers=SEM_CACHE)
 
 
 @app.get("/", include_in_schema=False)
 def inicio():
-    from fastapi.responses import RedirectResponse
     return RedirectResponse("/app")
