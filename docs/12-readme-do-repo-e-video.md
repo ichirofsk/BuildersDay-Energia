@@ -32,7 +32,7 @@
 12. **Metodologia do motor de causa:** resumo de `05` e link para `docs/05b-metodologia-motor-de-causa.md`, com as fórmulas. É para onde aponta o "Ver metodologia" do front.
 13. **Backtest:** o resultado do vendaval, se houver, ou "próximo passo" com o plano. Nunca inventar acerto.
 14. **Do MVP ao produto:** a tabela de `00-escopo-completo.md` (Construído, Mostrado ou Documentado), por que o MVP já é compatível com o sensor real (o mesmo `POST /eventos`) e a stack de produção de `04` §9, como proposta.
-15. **Mercado em uma linha** (Cenário 1, só condomínios: TAM R$393 mi, SAM R$41 mi, SOM R$480 mil, estimativas; ver `10`) e o modelo de preço (proporcional ao m² do bairro, R$100/mês em Laranjeiras, sensor em comodato).
+15. **Mercado em uma linha** (Cenário 1, só condomínios: TAM R$393 mi, SAM R$41 mi, SOM R$480 mil, estimativas; ver `10`) e o modelo de preço (de R$100 a R$300/mês pela faixa de consumo da área comum e estrutura de internet; R$100 no prédio entrevistado; sensor em comodato).
 16. **Rodar local** (secundário): o comando, as variáveis de `.env.example` e a porta. O deploy é a entrega; local é só para quem quiser ver o código rodando.
 17. **Links:** `docs/readmefirst.md` e os demais `.md` de `docs/`. Não usar links do claude.ai, porque são privados e a banca não abre.
 

@@ -101,3 +101,8 @@ E geralmente você não consegue unificar as informações dos moradores, não t
 1. **"[Umas 3] por mês, são 36 [quedas no ano]... a mais longa deve ter sido mais de 4 horas."** (00:49) A dor é frequente e real, num prédio residencial do Rio. A última queda foi na sexta passada: 2h30 sem luz.
 2. **Nunca pediu ressarcimento à Light, e o motivo é "burocracia"** (02:58 e 03:44). É exatamente o atrito que o agente automatiza.
 3. **Prejuízo dos moradores "não dá pra mensurar"** (02:36). Justifica o formulário unificado e o dossiê coletivo.
+4. **"Pago R$ 5.000 por mês de luz; R$ 100 não é problema"** (depois da gravação, relato do entrevistador). A assinatura equivale a cerca de 2% da conta de energia do prédio.
+
+## Depois da gravação (relato do entrevistador, 28/11)
+
+Com a gravação encerrada, o síndico disse que o condomínio paga cerca de **R$ 5.000 por mês** de energia e que, por isso, não teria problema nenhum em contratar o serviço por R$ 100/mês. A fala não foi gravada; o registro é do entrevistador (Ichiro). O valor da conta é declarado, não conferido em fatura.

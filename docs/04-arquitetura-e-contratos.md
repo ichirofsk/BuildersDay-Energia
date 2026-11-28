@@ -213,7 +213,7 @@ O sensor do modelo de negócio entra pelo mesmo contrato `POST /eventos` (`trech
 | Camada | Proposta | Por quê |
 |---|---|---|
 | Hardware | ESP32 + ZMPT101B (tensão) ou PZEM-004T (tensão, corrente, potência), com bateria ou supercapacitor para o `last_gasp` | Peças de prateleira; o capacitor segura o envio depois que a luz cai |
-| Custo estimado | R$100 a R$150 por sensor (estimativa, a mesma do modelo de negócio); em comodato na assinatura | Coerente com `10-mercado-e-estrategia.md` |
+| Custo estimado | R$100 a R$150 por sensor só com Wi-Fi; ~R$200 a R$300 com módulo celular, bateria e caixa (estimativas a conferir com cotação). Prédio sem internet no nobreak paga +R$20/mês pelo 4G (`10` §Premissas); em comodato na assinatura | Coerente com `10-mercado-e-estrategia.md` |
 | Conectividade | Wi-Fi do prédio + LoRaWAN ou NB-IoT/4G como canal do `last_gasp` | O Wi-Fi cai junto com a luz |
 | Ingestão | Broker MQTT, com uma ponte que publica no mesmo `POST /eventos` (ou no mesmo schema) | Escala para milhares de sensores sem mudar o contrato |
 | Armazenamento | Banco de séries temporais (TimescaleDB ou similar) para a tensão; o relacional fica para ocorrências | Tensão a cada heartbeat vira série longa |

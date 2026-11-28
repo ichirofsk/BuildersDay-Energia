@@ -38,13 +38,25 @@ O Cenário 1 é o número do slide: é o mercado de quem paga. O Cenário 2 só 
 
 | Premissa | Valor | Observação |
 |---|---|---|
-| Ticket | **Proporcional ao R$/m² do bairro (decidido em 28/11).** Referência: R$100/mês em Laranjeiras, com ~R$13 mil/m². Fórmula: R$100 × (R$/m² do bairro ÷ 13.000), com **piso de R$60 e teto de R$180** por mês | Os três valores (referência, piso, teto) são parâmetros ajustáveis. O R$/m² de Laranjeiras é aproximado; o Plácido confere numa fonte pública de preço de imóvel antes de citar. O TAM/SAM/SOM continua usando R$100 como média (R$1.200/ano); recalcular por bairro é próximo passo |
+| Ticket | **Por faixa de consumo da área comum (média de 12 meses da fatura; decidido em 28/11, tarde).** Base: até 6.000 kWh/mês **R$100**; 6.000 a 12.000 kWh/mês **R$130**; acima de 12.000 kWh/mês **R$160**. Adicionais: **+R$20/mês** se a internet do prédio cai junto com a luz (sensor com módulo 4G/NB-IoT e chip M2M; decidido por teste na instalação, desligando o disjuntor da área comum); **+R$30/mês por sensor extra** em condomínio com mais de uma entrada de energia. **Piso R$100, teto R$300**; acima disso, proposta sob consulta. Portaria remota não aumenta o preço, só costuma dispensar o 4G. Geração solar: usar o consumo bruto, se informado, ou o piso. Nenhum peso usa dado de vulnerabilidade de morador | Substitui a regra por R$/m² (que dependia da média de Laranjeiras, um bairro de alto padrão). A conta de luz do condomínio é só a área comum (elevadores, bombas, portão, iluminação, portaria remota), por isso o kWh mede o que está em risco numa queda. Exemplos (estimativas): prédio da entrevista, ~5.000 kWh com nobreak → R$100 (~2% da conta); prédio pequeno, ~1.500 kWh, sem nobreak → R$120; condomínio grande, ~15.000 kWh, 2 blocos, sem nobreak → R$210. O TAM/SAM/SOM continua com R$1.200/ano por condomínio, que agora é o **ticket mínimo** (piso de R$100): a conta de mercado fica conservadora, sem recalcular |
 | Sensor âncora | R$100 a R$150 de custo | O estudo conta como venda única de R$150 (R$60 mil para 400 prédios). A estratégia diz **comodato**. **Decidido (28/11): comodato incluído na assinatura**, e os R$60 mil viram custo nosso |
 | Apartamentos por prédio | 30 | Sem contagem pública |
 | Adoção em 24 meses | 5% dos prédios da Zona Sul (~400) | Conservador |
 | Distribuidora | 10% das compensações evitadas (TAM); R$1 por unidade/ano (SAM, SOM) | Estimativa |
 | Seguradora | R$1 por apólice/ano | Estimativa |
 | Prefeitura | R$300 mil/ano por capital | Estimativa |
+
+
+### Custo de atender um prédio (estimativa)
+
+| Item | Por mês |
+|---|---|
+| Sensor (~R$250 com bateria e caixa) amortizado em 24 meses | ~R$10 |
+| Chip M2M, só quando há adicional de 4G | ~R$10 |
+| Agente rodando ~3 quedas por mês | poucos reais |
+| **Total** | **~R$15 a R$25**, sem contar instalação e suporte |
+
+Contra R$100 a R$300 de receita, a margem por prédio fica confortável; instalação e suporte ficam de fora desta conta e precisam de número antes de citar.
 
 Contas: TAM C1 = 327.248 × R$1.200. SAM C1 = 1.025.417 ÷ 30 ≈ 34.200 prédios × R$1.200. SOM C1 = 259.933 × 93% ÷ 30 ≈ 8.060 prédios × 5% ≈ 400 × R$1.200. Cenário 2 soma distribuidora (112 mi / 4,3 mi / 260 mil), seguradora (12,7 mi / 0,9 mi / 44 mil) e Prefeitura (8,1 mi / 0,3 mi / 300 mil). SOM otimista: a Light fecha a área inteira (4,3 mi de unidades × R$1) → ~R$5,1 mi.
 
@@ -58,6 +70,7 @@ Contas: TAM C1 = 327.248 × R$1.200. SAM C1 = 1.025.417 ÷ 30 ≈ 34.200 prédio
 | Venda direta | Secundário | Autogestão ou síndico profissional | Depois do piloto |
 | Seguradoras | Canal e pagador | Desconto no seguro do condomínio com sensor; prova de hora e duração para sinistro | Hipótese, sem conversa |
 | Seguradoras (direito de regresso) | Modelo possível, roadmap, não moat | O seguro condominial costuma cobrir dano elétrico. Quem paga o sinistro pode cobrar da distribuidora (Lei 15.040/2024 art. 94; Súmula 188 do STF), mas precisa provar o nexo causal, porque não herda a inversão do ônus do CDC (STJ Tema 1282, J15 da amostra). Dois ângulos: (1) dossiê e prova B2B para a seguradora instruir o regresso; (2) canal de venda junto do seguro condominial. O condomínio recebe mais rápido e a seguradora recupera o que pagou | Verificado na lei e na amostra (10 de 15 casos são de seguradora); sem conversa, sem número de receita |
+| Empresas de portaria remota | Hipótese de canal, sem conversa feita | Atendem dezenas de prédios, costumam ter o roteador no nobreak (o que dispensa o 4G e dá a melhor margem) e a central é a confirmadora natural da queda. O síndico entrevistado avisa a Light e a portaria remota quando a luz cai (`entrevista-sindico.md`, 01:34) | Sem conversa |
 | Advogados e associações de consumidores | Parceiros, não clientes | Recebem casos com o dossiê conjunto quando o administrativo não resolve | Modelo de remuneração depois do evento, dentro das regras da OAB; o produto não capta cliente |
 | Add-on "Medição" (assinatura) | Roadmap, fora do build de hoje | TC (alicate de corrente) nas fases do quadro geral do condomínio e um chip de medição de energia junto do ESP32, para calcular o consumo em kWh; a instalação exige eletricista. Dá um registro independente de consumo para contestar conta inconsistente e pedir a aferição do medidor à distribuidora. Limites: não tem certificação do INMETRO, então é evidência de apoio e não substitui o medidor da distribuidora em juízo; e cobre só o medidor do condomínio (áreas comuns), não os apartamentos | Ideia aprovada em 28/11; sem preço |
 | Outras concessionárias | Roadmap, não moat | Com a base de quedas medidas, concessionárias com menos controle regulatório | Não é o plano de hoje |
@@ -76,7 +89,7 @@ Frase do pitch: "Vendemos via administradoras, sem custo de entrada pro condomí
 | Hardware | Um sensor por trecho, não por prédio; o produto funciona antes do sensor com dados públicos e relatos |
 | Resistência da concessionária | Ela é destinatária, não cliente: o produto vale para o condomínio sem ela, e o caminho é a escada administrativa (ressarcimento, ouvidoria, ANEEL, Procon) |
 | "Isso é advocacia?" | Não: o produto mede, organiza e prepara pedidos administrativos que o síndico envia. O judicial é do advogado parceiro |
-| Ticket incerto | Validar com o síndico de Laranjeiras e os 10 primeiros prédios |
+| Ticket incerto | Validado com um síndico (conta de ~R$5.000/mês, disse que R$100 não seria problema); próximo passo: testar as faixas com a carteira de uma administradora |
 
 ## Respostas curtas para a banca
 

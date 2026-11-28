@@ -97,7 +97,7 @@ Além das 17 ferramentas anteriores (o `06` reescrito, em 28/11 12h15, organiza 
 
 ## 7. Negócio
 
-- **Quem paga:** o condomínio, via administradora (assinatura, mesma regra de preço por R$/m²). A administradora ganha um argumento de serviço para a carteira inteira.
+- **Quem paga:** o condomínio, via administradora (assinatura, de R$100 a R$300/mês, por faixa de consumo da área comum e estrutura de internet (regra em `10` §Premissas)). A administradora ganha um argumento de serviço para a carteira inteira.
 - **Parcerias:** advogados e associações de consumidores recebem casos com prova organizada; o modelo de remuneração com eles segue as regras da OAB e fica para depois do evento.
 - **Roadmap, não moat:** com a base de quedas medidas, chegar a outras concessionárias com menos controle regulatório. Fala do pitch: "isso é roadmap; hoje defendemos o que já fazemos: a prova e a ação conjunta".
 - **Add-on "Medição" da assinatura (roadmap, fora do build; aprovado em 28/11):** TC (alicate de corrente) nas fases do quadro geral do condomínio e um chip de medição de energia junto do ESP32, para calcular o consumo em kWh; a instalação exige eletricista. Uso: registro independente de consumo para contestar conta inconsistente e pedir a aferição do medidor à distribuidora. Limites: não tem certificação do INMETRO, então é evidência de apoio e não substitui o medidor da distribuidora em juízo; e cobre só o medidor do condomínio (áreas comuns), não os apartamentos. Frase: "o mesmo sensor, com um alicate a mais, também audita a conta". Sem preço.
