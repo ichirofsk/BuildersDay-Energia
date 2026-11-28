@@ -2,29 +2,33 @@
 
 Bases públicas para o Builders Day (28/11/2026), baixadas em **28/11/2026, entre 1h e 1h40 (horário de Brasília)** pelo Chrome do Ichiro.
 
-**Onde estão os arquivos:** na pasta de Downloads do Chrome, com o prefixo `dados-hackathon_` (a primeira leva) ou `datasetBuildersDay_` (a segunda). O Chrome não deixa criar subpastas pelo navegador, então é preciso mover todos para `datasetBuildersDay/` junto com este README.
+**Onde estão os arquivos:** os baixados estão em `dataset/` (no repositório) ou em `Legacy/dataset/` (na pasta do projeto). Originalmente, na pasta de Downloads do Chrome, com o prefixo `dados-hackathon_` (a primeira leva) ou `datasetBuildersDay_` (a segunda). O Chrome não deixa criar subpastas pelo navegador, então é preciso mover todos para `datasetBuildersDay/` junto com este README.
 
 Nenhum código de limpeza foi escrito para o projeto. Os dados chegam brutos; o único filtro foi o da Light nos dois CSVs que vieram da API da ANEEL.
+
+> **Correção de 28/11, 11h15 (Rio): o status abaixo foi revisado.** A pasta de Downloads do Chrome só tem **5 arquivos** dessa madrugada: o CSV do 1746 (`job_FBWvheUss-O_yFEWCAmnT3fH-VG3.csv`), `dm-indicadores-continuidade.pdf`, `dados-hackathon_light_manutencao-programada.csv`, `dados-hackathon_alertario_estacoes.geojson` e `dados-hackathon_aneel_atributos-conjuntos_LIGHT.csv`. Os outros estavam marcados "OK", mas **nunca foram salvos**. Eles estão marcados como **"Não baixado"**, com o link da fonte, e precisam ser baixados hoje (dado bruto pode ser baixado durante o evento).
+>
+> **Números que dependem de arquivo não baixado e precisam ser conferidos antes de ir para o README, a tela ou o pitch:** vento máximo de 60,4 km/h no Vidigal e 0,0 mm de chuva em 29/07/2026 (meteorológicos e pluviométricos de 2026 do Alerta Rio); interrupções e causas (prior por trecho e backtest); limites de DEC/FEC; limite de bairros.
 
 ## Resumo
 
 | Arquivo | Fonte | Período | Coordenada? | Status |
 |---|---|---|---|---|
-| `dados-hackathon_aneel_limites-DEC-FEC_LIGHT.csv` | ANEEL | 1990 em diante | Não | OK |
-| `dados-hackathon_aneel_atributos-conjuntos_LIGHT.csv` | ANEEL | 2008 em diante | Não | OK |
-| `datasetBuildersDay_aneel_indicadores-continuidade-coletivos-2020-2029.zip` | ANEEL | 2020 a 2026 (Brasil) | Não | OK (146 MB) |
-| `datasetBuildersDay_aneel_indicadores-continuidade-coletivos-compensacao-2020-2029.zip` | ANEEL | 2020 a 2026 (Brasil) | Não | OK (316 MB) |
-| `datasetBuildersDay_aneel_interrupcoes-energia-eletrica-2024/2025/2026.zip` | ANEEL | 2024 a 2026 (Brasil) | Não | OK (256 + 411 + 265 MB) |
-| `datasetBuildersDay_aneel_ocorrencias-emergenciais-rede-distribuicao-2024/2025/2026.zip` | ANEEL | 2024 a 2026 (Brasil) | Não | OK (~352 MB cada) |
-| `datasetBuildersDay_aneel_*.pdf` | ANEEL | dicionários de dados | — | OK |
-| `datasetBuildersDay_datario_limite-bairros.geojson` | data.rio / IPP | (cadastro) | Sim (polígonos) | OK |
-| `dados-hackathon_alertario_estacoes.geojson` | Alerta Rio / GeoRio | (cadastro) | Sim | OK |
-| `dados-hackathon_alertario_pluviometricos_2026_33estacoes.zip` | Alerta Rio | jan–nov/2026 | Via estações | OK |
-| `dados-hackathon_alertario_pluviometricos_2025_33estacoes.zip` | Alerta Rio | 2025 | Via estações | OK |
-| `dados-hackathon_alertario_meteorologicos_2026_8estacoes.zip` | Alerta Rio | jan–nov/2026 | Via estações | OK |
-| `dados-hackathon_alertario_meteorologicos_2025_8estacoes.zip` | Alerta Rio | 2025 | Via estações | OK |
-| `dados-hackathon_light_manutencao-programada.csv` | Light | jan–nov/2026 | Não (endereço) | OK |
-| `bquxjob_*.csv` (renomear para `datasetBuildersDay_1746_poda-arvore_zonasul_2024-2026.csv`) | data.rio / BigQuery | 2024 a 2026 | Sim (lat/long) | OK (13.358 linhas) |
+| `dados-hackathon_aneel_limites-DEC-FEC_LIGHT.csv` | ANEEL | 1990 em diante | Não | **Não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/indicadores-coletivos-de-continuidade-dec-e-fec)) |
+| `dados-hackathon_aneel_atributos-conjuntos_LIGHT.csv` | ANEEL | 2008 em diante | Não | **Baixado** (1,9 MB) |
+| `datasetBuildersDay_aneel_indicadores-continuidade-coletivos-2020-2029.zip` | ANEEL | 2020 a 2026 (Brasil) | Não | **Não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/indicadores-coletivos-de-continuidade-dec-e-fec); ~146 MB, fora do git) |
+| `datasetBuildersDay_aneel_indicadores-continuidade-coletivos-compensacao-2020-2029.zip` | ANEEL | 2020 a 2026 (Brasil) | Não | **Não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/indicadores-coletivos-de-continuidade-dec-e-fec); ~316 MB, fora do git) |
+| `datasetBuildersDay_aneel_interrupcoes-energia-eletrica-2024/2025/2026.zip` | ANEEL | 2024 a 2026 (Brasil) | Não | **Não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/interrupcoes-de-energia-eletrica-nas-redes-de-distribuicao); 256 + 411 + 265 MB, fora do git) |
+| `datasetBuildersDay_aneel_ocorrencias-emergenciais-rede-distribuicao-2024/2025/2026.zip` | ANEEL | 2024 a 2026 (Brasil) | Não | **Não baixado** (portal de dados abertos da ANEEL; ~352 MB cada, fora do git) |
+| `datasetBuildersDay_aneel_*.pdf` | ANEEL | dicionários de dados | — | Só `dm-indicadores-continuidade.pdf` baixado; os outros dicionários **não baixado** ([fonte](https://dadosabertos.aneel.gov.br/dataset/interrupcoes-de-energia-eletrica-nas-redes-de-distribuicao)) |
+| `datasetBuildersDay_datario_limite-bairros.geojson` | data.rio / IPP | (cadastro) | Sim (polígonos) | **Não baixado** (portal data.rio, camada "Limite de Bairros") |
+| `dados-hackathon_alertario_estacoes.geojson` | Alerta Rio / GeoRio | (cadastro) | Sim | **Baixado** (6,8 KB) |
+| `dados-hackathon_alertario_pluviometricos_2026_33estacoes.zip` | Alerta Rio | jan–nov/2026 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/plv/)) |
+| `dados-hackathon_alertario_pluviometricos_2025_33estacoes.zip` | Alerta Rio | 2025 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/plv/)) |
+| `dados-hackathon_alertario_meteorologicos_2026_8estacoes.zip` | Alerta Rio | jan–nov/2026 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/met/)) |
+| `dados-hackathon_alertario_meteorologicos_2025_8estacoes.zip` | Alerta Rio | 2025 | Via estações | **Não baixado** ([fonte](https://websempre.rio.rj.gov.br/dados/pluviometricos/met/)) |
+| `dados-hackathon_light_manutencao-programada.csv` | Light | jan–nov/2026 | Não (endereço) | **Baixado** (383 KB) |
+| `job_FBWvheUss-O_yFEWCAmnT3fH-VG3.csv` (renomear para `datasetBuildersDay_1746_poda-arvore_zonasul_2024-2026.csv`) | data.rio / BigQuery | 2024 a 2026 | Sim (lat/long) | **Baixado** (2,9 MB; 13.358 linhas) |
 | INMET horário (vento/rajada) | INMET | — | — | **Faltou** |
 | Descargas atmosféricas | INPE/ELAT | — | — | **Faltou** |
 

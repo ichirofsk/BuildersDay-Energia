@@ -4,6 +4,8 @@
 
 Regra oficial do evento: dado bruto pode vir pronto, **dado tratado antes do evento fica de fora**, e scraping não é permitido. Os dados chegaram **brutos**. Nenhum código de leitura, limpeza ou filtro existe antes das 10h; tudo isso é escrito no evento. Este arquivo descreve os dados, não traz código.
 
+> **Correção de 28/11, 11h15 (Rio).** Só 5 arquivos foram de fato salvos na madrugada: o 1746, a manutenção programada da Light, as estações do Alerta Rio, os atributos dos conjuntos da ANEEL e o dicionário `dm-indicadores-continuidade.pdf`. **Todo o resto está "Não baixado"** (status e links no `README.md` desta pasta) e precisa ser baixado hoje. Até lá, **o achado de 29/07 (seção 4) e tudo que depende das interrupções, dos limites de DEC/FEC e do limite de bairros é "a conferir"**: não vai para README, tela ou pitch como dado real antes do download.
+
 ## 1. Onde os arquivos estão e como organizar
 
 Os arquivos foram baixados em 28/11/2026, entre 1h e 1h40, pelo Chrome do Ichiro, com os prefixos `dados-hackathon_` (primeira leva) e `datasetBuildersDay_` (segunda). Eles ficam nesta pasta, `Legacy/dataset/`, ao lado de `Legacy/docs/`.
@@ -118,7 +120,7 @@ Legacy/
 
 **Como o produto usa:** recortar Laranjeiras no mapa, atribuir bairro a chamados e estações, e validar a lista fixa de ruas usada quando o morador digita o endereço.
 
-## 4. O achado de 29/07/2026: não choveu, só ventou
+## 4. O achado de 29/07/2026: não choveu, só ventou (a conferir: os arquivos do Alerta Rio não foram salvos)
 
 - **Chuva:** 0,0 mm em todas as estações meteorológicas.
 - **Vento máximo:** **60,4 km/h no Vidigal** (referência da Zona Sul), 64,2 km/h em Guaratiba, 43 km/h em São Cristóvão.

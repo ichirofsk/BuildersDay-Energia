@@ -34,7 +34,9 @@ Formatos: ANEEL com `;`, vírgula decimal e BOM UTF-8. Alerta Rio em `.txt` lati
 - **Descargas atmosféricas (INPE/ELAT)**: "500 Proxy Error". `buscar_descargas_atmosfericas` devolve `erro: indisponivel` e o sinal vira `sem_dado`.
 - **Inventário arbóreo**: não existe no data.rio.
 
-## Achado principal: em 29/07/2026 não choveu, só ventou
+> **Atenção (28/11, 11h15):** só 5 arquivos foram salvos (1746, manutenção da Light, estações do Alerta Rio, atributos dos conjuntos e um dicionário da ANEEL). O resto da tabela acima está **não baixado**; ver o status em `Legacy/dataset/README.md` e baixar hoje, começando pelos meteorológicos e pluviométricos de 2026 do Alerta Rio, as interrupções da ANEEL, os limites de DEC/FEC e o limite de bairros.
+
+## Achado principal: em 29/07/2026 não choveu, só ventou (a conferir no download de hoje)
 
 - Chuva: **0,0 mm** em todas as estações.
 - Vento máximo: **60,4 km/h no Vidigal** (referência da Zona Sul), 64,2 km/h em Guaratiba, 43 km/h em São Cristóvão. O **Jardim Botânico estava sem dado** de vento (ND).
