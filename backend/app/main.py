@@ -438,6 +438,13 @@ def front_mobile():
     return FileResponse(Path(__file__).parent / "static" / "mobile.html", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/trilha.js", include_in_schema=False)
+def trilha_js():
+    """Trilha do caso (fluxos possíveis, simulação rotulada), usada pelo /app e pelo /m."""
+    return FileResponse(Path(__file__).parent / "static" / "trilha.js", media_type="text/javascript",
+                        headers={"Cache-Control": "no-store"})
+
+
 @app.get("/", include_in_schema=False)
 def inicio():
     from fastapi.responses import RedirectResponse
