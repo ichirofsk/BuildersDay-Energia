@@ -416,7 +416,7 @@ const CASOS_DEMO=['J08','J10','J12','J13'];
 const MESES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 async function renderCaso(){
   const el=$('#t-dos');
-  if(!S.oc||!S.inc||S.inc.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><div style="font-size:40px">🛡</div><h2 style="font-size:28px;color:var(--paper)">Nenhum dossiê ainda</h2><p>Quando os sensores registram uma queda, o agente monta aqui o dossiê do prejuízo do condomínio.</p><p><a class="cyan" href="/sindico/levantamento">Levantamento de danos dos moradores ↗</a></p></div><div class="painel" id="trilha" style="max-width:1100px;margin:0 auto 16px"></div>'; if(window.Trilha) Trilha.montar($('#trilha'),{}); return; }
+  if(!S.oc||!S.inc||S.inc.tipo_falha!=='rede'){ el.innerHTML='<div class="vazio"><div style="font-size:40px">🛡</div><h2 style="font-size:28px;color:var(--paper)">Nenhum dossiê ainda</h2><p>Quando os sensores registram uma queda, o agente monta aqui o dossiê do prejuízo do condomínio.</p><p><a class="cyan" href="/sindico/levantamento">Levantamento de danos dos moradores ↗</a></p><p class="s13"><a class="cyan" href="/administradora">Visão da administradora ↗</a> · <a class="cyan" href="/seguradora">Visão da seguradora (roadmap) ↗</a></p></div><div class="painel" id="trilha" style="max-width:1100px;margin:0 auto 16px"></div>'; if(window.Trilha) Trilha.montar($('#trilha'),{}); return; }
   const meu = S.inc.predio_ids.includes('cond-rua-pires-almeida-120')?'cond-rua-pires-almeida-120':S.inc.predio_ids[0];
   try{ dossieCache=await j(`/dossies/${S.oc.ocorrencia_id}?predio_id=${meu}`); }catch(e){ el.innerHTML='<div class="vazio">'+esc(e.message)+'</div>'; return; }
   if(!casosCache) casosCache=await j('/casos-semelhantes?categoria='+S.oc.causa_provavel.categoria);
@@ -434,7 +434,7 @@ async function renderCaso(){
    <div><div class="mono softd s13">${esc(nomeSim(meu))} · ${m.trecho_ids[0]} · ${oc.ocorrencia_id}</div>
    <h1 style="font-size:30px;margin:6px 0">Seu prédio ficou sem luz às ${hhmm(m.inicio)}</h1>
    <div class="soft" style="font-size:15px">O agente juntou as provas e montou o pedido. Falta você: confira os prejuízos e envie.</div></div>
-   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a href="/sindico/levantamento?predio=${encodeURIComponent(meu)}&oc=${encodeURIComponent(oc.ocorrencia_id)}"><button class="pri">📋 Levantamento de danos</button></a><span class="chip softd">DADOS DE CENÁRIO</span></div></div>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a href="/sindico/levantamento?predio=${encodeURIComponent(meu)}&oc=${encodeURIComponent(oc.ocorrencia_id)}"><button class="pri">📋 Levantamento de danos</button></a><a href="/relatorio?oc=${encodeURIComponent(oc.ocorrencia_id)}&predio=${encodeURIComponent(meu)}"><button>📄 Pedir relatório · R$ 27,90</button></a><span class="chip softd">DADOS DE CENÁRIO</span></div></div>
   <div class="faixa">
    <div><small class="soft">${m.fim?'duração medida':'sem energia até agora'}</small><b class="amber" style="font-size:28px">${hmm(dur)}</b></div>
    <div><small class="soft">prédios caíram juntos</small><b class="amber" style="font-size:28px">${m.predios_afetados}</b></div>
