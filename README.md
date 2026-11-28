@@ -47,7 +47,7 @@ Builders Day Rio · 1565 × Taicor · 28/11/2026 · **Trilha 2 (Aberta)**
    - **Provas:** a causa provável, a "Força da prova" e o "Por quê";
    - **Seu caso:** o dossiê com a linha do tempo medida, os prejuízos (que o síndico preenche), o pedido de ressarcimento, os casos semelhantes reais (com link) e a ação conjunta com os 9 prédios.
 
-Para repetir, clique em **"Reiniciar"**. É um disparo por vez, com limite por minuto, para proteger os créditos quando vários jurados testam juntos.
+Se o mapa já mostrar uma queda em andamento, ela é de outro jurado: clique em **"Reiniciar"** e comece do passo 2. Para repetir, clique em **"Reiniciar"** também. É um disparo por vez, com limite por minuto, para proteger os créditos quando vários jurados testam juntos.
 
 ## O usuário: um síndico de Laranjeiras
 
@@ -61,6 +61,8 @@ Entrevistamos o síndico de um prédio residencial de Laranjeiras em 28/11. A tr
 - Nunca falou com outros síndicos para agir junto (04:02).
 
 **Quanto custa hoje:** ele não soube estimar o prejuízo, e o README não estima por ele. Depois da gravação, disse que o condomínio paga cerca de **R$5.000/mês de energia** e que R$100/mês pelo serviço não seria problema. Essa fala não foi gravada: o registro é do entrevistador e o valor é declarado, não conferido em fatura.
+
+**Quanto custa um dano, com fonte:** nas decisões públicas que levantamos, o conserto de elevador de condomínio queimado por falha na rede custou de **R$3.240 a R$38.196** por caso (J05, J03, J02, J04 e J10 em [`dataset/jurisprudencia.csv`](dataset/jurisprudencia.csv)), com mediana de cerca de **R$12 mil**. Uma queda dessas paga mais de 10 anos da assinatura de R$100/mês, e só foi ressarcida porque alguém provou na Justiça.
 
 ## O problema, com números
 
@@ -92,7 +94,7 @@ Três fontes de verdade:
 
 O agente termina em quatro entregas para o síndico:
 1. **Dossiê do prejuízo:** a parte medida pelos sensores, mais os danos que o síndico informa (o agente nunca estima valor).
-2. **Casos semelhantes:** 13 decisões públicas reais, lidas na fonte, com link ([`dataset/jurisprudencia.md`](dataset/jurisprudencia.md)).
+2. **Casos semelhantes:** 15 decisões públicas reais, lidas na fonte, com link ([`dataset/jurisprudencia.md`](dataset/jurisprudencia.md)).
 3. **Ação conjunta:** os prédios da mesma queda entram com um toque, e os registros viram um dossiê conjunto. É opcional: o pedido individual continua valendo.
 4. **Escada de reclamação:** pedido de ressarcimento à distribuidora, depois ouvidoria, depois ANEEL e Procon, e por fim o advogado ou a associação parceira.
 
@@ -176,7 +178,7 @@ A conta usa R$1.200/ano por condomínio, que é o **ticket mínimo** (piso de R$
 
 | | O que é |
 |---|---|
-| **Real e público** | Vento de 60,4 km/h no Vidigal e 0,0 mm de chuva em 29/07/2026 (Alerta Rio); chamados de árvore do 1746; agenda pública de manutenção da Light; atributos dos conjuntos da ANEEL; 13 decisões judiciais lidas na fonte, com link; mapa OpenStreetMap; a entrevista com o síndico |
+| **Real e público** | Vento de 60,4 km/h no Vidigal e 0,0 mm de chuva em 29/07/2026 (Alerta Rio); chamados de árvore do 1746; agenda pública de manutenção da Light; atributos dos conjuntos da ANEEL; 15 decisões judiciais lidas na fonte, com link; mapa OpenStreetMap; a entrevista com o síndico |
 | **Simulado (e rotulado na tela)** | Os 63 pontos e 7 trechos, a queda, o chamado 1746 a ~300 m do trafo-lrj-07, o cadastro dos prédios (equipamento médico, autonomia da bateria), o histórico de confirmações do trecho, o protocolo e as APIs da concessionária e da Comlurb, os nomes dos prédios e as adesões dos outros síndicos, os prejuízos de exemplo |
 | **Ao vivo** | O agente (LLM e motor de causa) a cada queda de rede; nada é resposta gravada |
 | **Protótipo físico** | Arduino Uno com botão, LEDs e ponte serial para a mesma API (não é o sensor de produção) |
